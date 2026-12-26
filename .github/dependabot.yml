@@ -1,0 +1,21 @@
+# Avisa una vez al mes cuando hay arreglos para lo que se usa. Los saltos a otra versión de los paquetes de Rust se hacen
+# a mano, porque suelen cambiar cosas y dejan de compilar. Las fallas de seguridad las revisa dependencias.yml.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      paquetes:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      acciones:
+        patterns: ["*"]

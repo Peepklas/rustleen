@@ -1,0 +1,48 @@
+name: Avisar de un error
+description: Algo no funciona, se ve mal o se cerró.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. Lo que escribas aquí es público: antes de adjuntar una captura, tapa lo que no quieras mostrar.
+
+        Si es una falla de seguridad, [avísala en privado](https://github.com/Peepklas/rustleen/security/advisories/new).
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué pasó?
+      description: Cuenta también qué esperabas que pasara.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: ¿Cómo se repite?
+      placeholder: |
+        1. Abro los ajustes
+        2. Aprieto…
+        3. Pasa esto
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de RUSTLEEN
+      description: Sale al final de la página General.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Versión de Windows
+      description: Aprieta Windows + R, escribe winver y dale Intro.
+      placeholder: Windows 11, versión 25H2
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Algo más
+      description: Capturas, cuántas pantallas tienes, o qué tarjeta de video. Si la app se cerró sola, sirve lo que diga el archivo `errores.txt`, en `%APPDATA%\RUSTLEEN`.
