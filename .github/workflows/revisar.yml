@@ -4,7 +4,9 @@ name: Revisar
 on:
   push:
     branches: [main]
+    paths-ignore: ["web/**"]
   pull_request:
+    paths-ignore: ["web/**"]
   workflow_dispatch:
 
 permissions:

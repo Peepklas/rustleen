@@ -7,6 +7,8 @@ RUSTLEEN es de Peepklas y se publica con la licencia GPL, versión 3 o posterior
 
 El resto de los paquetes de `Cargo.lock` solo se usa para compilar, y no va en el programa.
 
+Los títulos de [la página](https://peepklas.github.io/rustleen/) usan un recorte de **Krona One**, de Sorkin Type Co, con licencia SIL Open Font 1.1. Su texto está en [web/fuentes/LICENCIA.txt](web/fuentes/LICENCIA.txt).
+
 ## Licencia MIT
 
 Este es el texto original, en inglés:

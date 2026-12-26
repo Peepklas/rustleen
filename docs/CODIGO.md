@@ -53,6 +53,12 @@ Con cada cambio, GitHub corre esas pruebas y después usa la app en tres version
 
 Qué se probó a mano, y qué falta, está en [PRUEBAS.md](PRUEBAS.md).
 
+## La página
+
+La carpeta `web` es [la página del proyecto](https://peepklas.github.io/rustleen/). Cada cambio que llega a la rama principal se publica solo. No usa bibliotecas ni hay que compilarla.
+
+Los fondos son los de la app: la página lee `src/fondos.hlsl` y lo pasa a WebGL. Para verla en tu equipo, copia ese archivo a `web` y abre la carpeta con un servidor, por ejemplo `python -m http.server -d web`.
+
 ## Publicar una versión
 
 1. Cambia el número en `Cargo.toml`, `recursos/app.rc` y `recursos/app.manifest`. Una prueba avisa si alguno quedó distinto.

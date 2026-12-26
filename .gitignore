@@ -1,1 +1,3 @@
 /target
+# La copia que usa la página: sale de src al publicarla
+/web/fondos.hlsl

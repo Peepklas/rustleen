@@ -6,7 +6,7 @@ Una barra, un dock, widgets y fondos animados para Windows 10 y 11. Está escrit
 
 ![El escritorio con la barra arriba, el dock abajo, cuatro widgets y el fondo Aurora](docs/imagenes/escritorio.jpg)
 
-**[Descargar](https://github.com/Peepklas/rustleen/releases/latest)** · [Guía de uso](docs/GUIA.md) · [Avisar de un error o pedir una mejora](https://github.com/Peepklas/rustleen/issues/new/choose)
+**[Descargar](https://github.com/Peepklas/rustleen/releases/latest)** · [Página, para probar los fondos y el dock](https://peepklas.github.io/rustleen/) · [Guía de uso](docs/GUIA.md) · [Avisar de un error o pedir una mejora](https://github.com/Peepklas/rustleen/issues/new/choose)
 
 ## Qué trae
 
