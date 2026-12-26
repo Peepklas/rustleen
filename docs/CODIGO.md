@@ -57,4 +57,4 @@ Qué se probó a mano, y qué falta, está en [PRUEBAS.md](PRUEBAS.md).
 
 1. Cambia el número en `Cargo.toml`, `recursos/app.rc` y `recursos/app.manifest`. Una prueba avisa si alguno quedó distinto.
 2. Escribe qué cambió en `NOVEDADES.md`.
-3. Crea una etiqueta con ese número, como `v1.0.1`, y súbela. GitHub prueba el código, arma el instalador y publica la versión.
+3. En la pestaña Actions de GitHub, entra a **Publicar** y aprieta **Run workflow**. GitHub prueba el código, arma el instalador y publica la versión.

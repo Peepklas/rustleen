@@ -1,18 +1,24 @@
-# Al subir una etiqueta como v1.0.1: prueba el código, arma el instalador y publica la versión.
+# Se usa con el botón «Run workflow» de la pestaña Actions. Prueba el código, arma el instalador y publica la
+# versión que dice Cargo.toml, con lo que cuenta de ella NOVEDADES.md.
 name: Publicar
 
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 permissions: {}
 
+concurrency:
+  group: publicar
+
 jobs:
   armar:
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
     timeout-minutes: 45
     permissions:
       contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     env:
       CARGO_TERM_COLOR: always
       RUSTUP_TOOLCHAIN: "1.97.0"
@@ -22,22 +28,26 @@ jobs:
           persist-credentials: false
       - name: Preparar Rust
         run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal
-      - name: La etiqueta y el programa dicen la misma versión
+      - name: Qué versión es
+        id: version
         run: |
           $version = (cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
-          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "La etiqueta es $env:GITHUB_REF_NAME, pero el programa dice $version" }
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "No se entiende la versión: $version" }
+          if (git ls-remote --tags origin "refs/tags/v$version") { throw "La $version ya está publicada. Falta subir el número en Cargo.toml" }
+          "version=$version" >> $env:GITHUB_OUTPUT
       - name: Pruebas
         run: cargo test --locked -- --test-threads=1
       - name: Programa terminado
         run: cargo build --locked --release
       - name: Instalador y notas de la versión
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           New-Item listo -ItemType Directory | Out-Null
           Copy-Item target/release/rustleen.exe listo/Instalar-RUSTLEEN.exe
           $huella = (Get-FileHash listo/Instalar-RUSTLEEN.exe -Algorithm SHA256).Hash.ToLower()
-          $version = $env:GITHUB_REF_NAME.TrimStart('v')
-          $parte = (Get-Content NOVEDADES.md -Raw -Encoding utf8) -split '(?m)^## ' | Where-Object { $_ -match "^$([regex]::Escape($version))\s" }
-          if (-not $parte) { throw "Falta contar qué trae la $version en NOVEDADES.md" }
+          $parte = (Get-Content NOVEDADES.md -Raw -Encoding utf8) -split '(?m)^## ' | Where-Object { $_ -match "^$([regex]::Escape($env:VERSION))\s" }
+          if (-not $parte) { throw "Falta contar qué trae la $env:VERSION en NOVEDADES.md" }
           $notas = ($parte -replace '^[^\n]*\n', '').Trim()
           $notas += "`n`n---`n`nHuella SHA-256 del instalador: ``$huella``"
           Set-Content listo/notas.md $notas -Encoding utf8
@@ -66,4 +76,5 @@ jobs:
       - name: Publicar la versión
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" Instalar-RUSTLEEN.exe --repo "$GITHUB_REPOSITORY" --verify-tag --title "RUSTLEEN ${GITHUB_REF_NAME#v}" --notes-file notas.md
+          VERSION: ${{ needs.armar.outputs.version }}
+        run: gh release create "v$VERSION" Instalar-RUSTLEEN.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "RUSTLEEN $VERSION" --notes-file notas.md
