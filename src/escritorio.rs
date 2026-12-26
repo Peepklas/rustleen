@@ -8,7 +8,7 @@
 //! ese espacio cabe otra ventana. Desde Windows 11 24H2 la separación es distinta, y se
 //! siguen las instrucciones que dio Microsoft para ella.
 
-use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT, WPARAM};
+use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::MapWindowPoints;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{BOOL, Error, Result, w};
@@ -55,16 +55,17 @@ unsafe extern "system" fn con_iconos(v: HWND, salida: LPARAM) -> BOOL {
 }
 
 impl Lugar {
-    /// En las versiones nuevas la ventana debe ser "por capas" (así lo pide Microsoft).
-    pub fn por_capas(&self) -> bool {
-        self.iconos.is_some()
-    }
-
     /// Mete la ventana detrás de los íconos, cubriendo un monitor.
     pub fn poner(&self, v: HWND, monitor: RECT) -> Result<()> {
         unsafe {
             SetWindowLongPtrW(v, GWL_STYLE, (WS_CHILD | WS_CLIPSIBLINGS).0 as isize);
             SetParent(v, Some(self.padre))?;
+            // En las versiones nuevas la ventana debe ser «por capas» (así lo pide Microsoft). Tiene que hacerse cuando ya
+            // está adentro: si venía así desde antes, Windows no la muestra.
+            if self.iconos.is_some() {
+                SetWindowLongPtrW(v, GWL_EXSTYLE, GetWindowLongPtrW(v, GWL_EXSTYLE) | WS_EX_LAYERED.0 as isize);
+                SetLayeredWindowAttributes(v, COLORREF(0), 255, LWA_ALPHA)?;
+            }
             let mut esquina = [POINT { x: monitor.left, y: monitor.top }];
             MapWindowPoints(None, Some(self.padre), &mut esquina);
             let (w, h) = (monitor.right - monitor.left, monitor.bottom - monitor.top);

@@ -9,6 +9,14 @@ Primera versión pública. Hasta la 0.6.4 la app se llamaba Barra Nativa: el ins
 - Las configuraciones se guardan como `.rustleen`. Las `.barranativa` se siguen pudiendo cargar.
 - Antes de cargar una configuración, la app dice a qué páginas se van a conectar sus widgets.
 
+Arreglos:
+
+- El fondo animado se ve en Windows 11 24H2 y posteriores. Antes quedaba tapado por la foto de Windows.
+- El clima llega. Antes podía quedarse en «Sin conexión», porque el servicio mandaba la respuesta de una forma que Windows no entiende.
+- Los widgets siguen a la vista al mostrar el escritorio con Win+D.
+- La app se abre aunque la hayas cerrado recién.
+- En un equipo sin tarjeta de video, el fondo animado usa mucho menos procesador.
+
 Seguridad:
 
 - Los pedidos a internet tienen un tiempo máximo en total, no entregan credenciales de Windows y no pasan de una página pública a un equipo de tu red.

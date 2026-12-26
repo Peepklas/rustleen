@@ -284,6 +284,7 @@ impl App {
         let colores = Colores { tema: &self.estado.tema, textos: &self.textos };
         self.mesa.fijos = self.ajustes.si(Si::WidgetsFijos);
         self.mesa.acomodar(self.instancia, CLASE_WIDGET, &pantallas, self.ajustes.si(Si::VerWidgets), &self.estado.datos, colores);
+        self.vigilar_escritorio(); // puede que ya estuviera adelante
         temporizador(T_WIDGETS, 30);
     }
 
@@ -897,10 +898,19 @@ impl App {
         }
     }
 
+    /// Con Win+D el escritorio pasa adelante, y los widgets tienen que seguirlo. Windows avisa cuando cambia la ventana
+    /// activa, pero no cuándo termina de pasar, ni si el escritorio ya era la activa: mientras lo sea, se mira seguido.
+    pub fn vigilar_escritorio(&mut self) {
+        if self.mesa.revisar_escritorio() {
+            temporizador(T_ESCRITORIO, 400);
+        }
+    }
+
     /// Cambió la ventana activa (`otra`) o solo su título.
     pub fn cambio_ventana(&mut self, otra: bool) {
         if otra {
-            self.mesa.revisar_escritorio();
+            self.mesa.cambio_ventana();
+            self.vigilar_escritorio();
             temporizador(T_WIDGETS, 120); // los que quedaron a la vista se ponen al día
             if self.se_ve_una_barra() {
                 self.vigia.seguir_titulo();

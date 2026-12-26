@@ -77,11 +77,13 @@ pub fn pedir_hasta(url: &str, tipo: Tipo, tope: usize) -> Result<Recibido> {
         WinHttpSetTimeouts(sesion.0, 6000, 6000, 8000, 10_000)?;
         // Lo que esta versión de Windows no sepa hacer, queda como estaba.
         let poner = |opcion, valor: u32| drop(WinHttpSetOption(Some(sesion.0), opcion, Some(&valor.to_ne_bytes())));
-        poner(WINHTTP_OPTION_DECOMPRESSION, WINHTTP_DECOMPRESSION_FLAG_GZIP | WINHTTP_DECOMPRESSION_FLAG_DEFLATE);
         poner(WINHTTP_OPTION_SECURE_PROTOCOLS, WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2 | WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_3);
         // Si un sitio no contesta por el camino nuevo (IPv6), se prueba enseguida por el de siempre.
         poner(WINHTTP_OPTION_IPV6_FAST_FALLBACK, 1);
         if tipo != Tipo::Dato {
+            // Comprimido, pero sin ofrecer la forma «deflate»: hay servidores que la mandan de un modo que Windows no entiende,
+            // y en vez de la respuesta queda un error.
+            poner(WINHTTP_OPTION_DECOMPRESSION, WINHTTP_DECOMPRESSION_FLAG_GZIP);
             poner(WINHTTP_OPTION_ENABLE_HTTP_PROTOCOL, WINHTTP_PROTOCOL_FLAG_HTTP2);
         }
         let (mut url, limite) = (url.trim().to_string(), Instant::now() + PLAZO);

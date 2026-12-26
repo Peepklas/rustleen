@@ -180,14 +180,26 @@ impl Mesa {
         }
     }
 
-    /// Cambió la ventana activa: puede que se haya apretado Win+D, o que se haya salido de ahí.
-    pub fn revisar_escritorio(&mut self) {
+    /// Cambió la ventana activa: hay que mirar de nuevo cuáles quedaron tapados.
+    pub fn cambio_ventana(&mut self) {
         self.revisada = None;
-        let al_frente = !self.ventanas.is_empty() && escritorio_encima(|v| self.ventanas.iter().any(|x| x.v == v), self.escritorio_al_frente);
+    }
+
+    /// Si con Win+D el escritorio pasó adelante, los widgets también, y al revés. Devuelve si el escritorio es la ventana
+    /// activa, porque entonces puede cambiar en cualquier momento.
+    pub fn revisar_escritorio(&mut self) -> bool {
+        if self.ventanas.is_empty() {
+            return false;
+        }
+        let (activo, encima) = escritorio_encima(|v| self.ventanas.iter().any(|x| x.v == v));
+        // Una vez adelante, sigue ahí mientras no se vaya a otra ventana.
+        let al_frente = activo && (encima || self.escritorio_al_frente);
         if al_frente != self.escritorio_al_frente {
             self.escritorio_al_frente = al_frente;
+            self.revisada = None;
             (0..self.ventanas.len()).for_each(|i| self.ordenar(i));
         }
+        activo
     }
 
     // ---- Dibujo ----
@@ -584,33 +596,26 @@ fn huella(w: &Widget, d: &Datos, mes: i32) -> u64 {
     h.finish().max(1)
 }
 
-/// ¿El escritorio está encima de nuestras ventanas? Pasa al apretar Win+D.
+/// Si el escritorio es la ventana activa, y si además está encima de las nuestras, como pasa al apretar Win+D.
 ///
-/// Normalmente el escritorio es lo último de la lista de ventanas. Si aparece antes que las
-/// demás ventanas normales, es que Windows lo trajo adelante.
-fn escritorio_encima(es_nuestra: impl Fn(HWND) -> bool, antes: bool) -> bool {
+/// Normalmente el escritorio es lo último de la lista de ventanas. Si aparece antes que las nuestras, es que Windows lo
+/// trajo adelante.
+fn escritorio_encima(es_nuestra: impl Fn(HWND) -> bool) -> (bool, bool) {
     unsafe {
         let frente = GetForegroundWindow();
         let mut nombre = [0u16; 32];
         let n = GetClassNameW(frente, &mut nombre).max(0) as usize;
-        let es_escritorio = |c: &[u16]| c == w!("WorkerW").as_wide() || c == w!("Progman").as_wide();
-        if !es_escritorio(&nombre[..n]) {
-            return false;
-        }
-        if antes {
-            return true; // sigue adelante mientras no se vaya a otra ventana
+        if nombre[..n] != *w!("WorkerW").as_wide() && nombre[..n] != *w!("Progman").as_wide() {
+            return (false, false);
         }
         let mut v = GetTopWindow(None).unwrap_or_default();
-        while !v.is_invalid() {
-            if v == frente {
-                return true;
-            }
+        while !v.is_invalid() && v != frente {
             if es_nuestra(v) {
-                return false;
+                return (true, false);
             }
             v = GetWindow(v, GW_HWNDNEXT).unwrap_or_default();
         }
-        false
+        (true, !v.is_invalid())
     }
 }
 

@@ -24,6 +24,18 @@ public static class Ventanas {
         }, IntPtr.Zero);
         return lista.ToArray();
     }
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    // Las ventanas vienen de adelante hacia atrás. ¿Están los widgets antes que el escritorio?
+    public static bool WidgetsAdelante() {
+        var orden = new List<string>();
+        EnumWindows((v, l) => {
+            var s = new StringBuilder(80); GetClassNameW(v, s, 80); Lugar r; GetWindowRect(v, out r);
+            if (IsWindowVisible(v) && r.X1 - r.X0 > 100) orden.Add(s.ToString());
+            return true;
+        }, IntPtr.Zero);
+        int widget = orden.FindLastIndex(c => c == "RustleenWidget"), escritorio = orden.FindIndex(c => c == "WorkerW" || c == "Progman");
+        return widget >= 0 && (escritorio < 0 || widget < escritorio);
+    }
     // Responde un aviso de Windows: aprieta Sí, o lo cierra si solo tiene Aceptar.
     public static bool Responder(string titulo, bool si) {
         var v = FindWindowW("#32770", titulo);
@@ -43,12 +55,26 @@ function Comprobar([string]$que, [bool]$bien) {
     if ($bien) { Write-Host "  bien  $que" } else { Write-Host "  MAL   $que"; $script:fallas += $que }
 }
 function Abiertos { @(Get-Process RUSTLEEN -ErrorAction SilentlyContinue).Count }
+function Despejar {
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+    (New-Object -ComObject Shell.Application).MinimizeAll()
+    Start-Sleep 2
+}
 function Foto([string]$nombre) {
     $p = [System.Windows.Forms.SystemInformation]::VirtualScreen
     $imagen = [System.Drawing.Bitmap]::new($p.Width, $p.Height)
     [System.Drawing.Graphics]::FromImage($imagen).CopyFromScreen($p.Location, [System.Drawing.Point]::Empty, $p.Size)
     $imagen.Save((Join-Path (Resolve-Path $Fotos) "$nombre.png"))
     [Ventanas]::DeLaApp() | ForEach-Object { Write-Host "        $_" }
+}
+# De qué color es, en promedio, un pedazo despejado del centro de la pantalla.
+function Centro {
+    $imagen = [System.Drawing.Bitmap]::new(300, 200)
+    $p = [System.Windows.Forms.SystemInformation]::PrimaryMonitorSize
+    [System.Drawing.Graphics]::FromImage($imagen).CopyFromScreen([int]($p.Width * 0.42), [int]($p.Height * 0.62), 0, 0, $imagen.Size)
+    $suma = 0, 0, 0
+    for ($x = 0; $x -lt 300; $x += 20) { for ($y = 0; $y -lt 200; $y += 20) { $c = $imagen.GetPixel($x, $y); $suma[0] += $c.R; $suma[1] += $c.G; $suma[2] += $c.B } }
+    $suma | ForEach-Object { [int]($_ / 150) }
 }
 function Cerrar {
     Start-Process $programa '--cerrar' -Wait
@@ -70,6 +96,9 @@ if (Get-Command Set-DisplayResolution -ErrorAction SilentlyContinue) { Set-Displ
 Start-Sleep 2
 $so = Get-CimInstance Win32_OperatingSystem
 Write-Host "== $($so.Caption) $($so.Version), $env:PROCESSOR_ARCHITECTURE, pantalla de $([System.Windows.Forms.SystemInformation]::PrimaryMonitorSize)"
+# En algunos equipos queda abierta la bienvenida de Windows, o un aviso, y tapan todo lo demás.
+Get-Process WWAHost, CloudExperienceHostBroker, UserOOBEBroker -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+$null = [Ventanas]::Responder('System Properties', $false)
 (New-Object -ComObject Shell.Application).MinimizeAll()
 
 Write-Host '== Instalar'
@@ -84,11 +113,12 @@ Comprobar 'aparece entre las apps de Windows' ((Get-ItemProperty $registro -Erro
 Cerrar
 
 Write-Host '== Con widgets, sin fondo'
-$base = 'esconder_barra = no', 'esconder_dock = no', 'pausar_bateria = no', 'barra_derecha = clima | peso | red | volumen | bateria | avisos'
+$base = 'esconder_barra = no', 'esconder_dock = no', 'pausar_bateria = no', 'ciudad = Santiago, Chile', 'barra_derecha = clima | peso | red | volumen | bateria | avisos'
 Ajustar $base
 Copy-Item "$PSScriptRoot\widgets.txt" "$carpeta\widgets.txt" -Force
 Start-Process $programa '--inicio'
-Start-Sleep 25
+Start-Sleep 23
+Despejar
 Foto '2 widgets'
 Comprobar 'sigue abierta' ((Abiertos) -eq 1)
 Comprobar 'se ven la barra, el dock y seis widgets' (@([Ventanas]::DeLaApp() | Where-Object { $_ -match '^Rustleen(Barra|Dock|Widget)' }).Count -eq 8)
@@ -97,16 +127,32 @@ Comprobar 'descansa cuando no cambia nada' ($procesador -lt 5)
 (New-Object -ComObject Shell.Application).ToggleDesktop()
 Start-Sleep 3
 Foto '3 mostrar el escritorio'
+Comprobar 'los widgets siguen a la vista al mostrar el escritorio' ([Ventanas]::WidgetsAdelante())
+$sinFondo = Centro
 Cerrar
 
 Write-Host '== Con fondo animado'
 Ajustar ($base + 'fondo = animado aurora')
 Start-Process $programa '--inicio'
-Start-Sleep 20
+Start-Sleep 18
+Despejar
 Foto '4 fondo animado'
 Comprobar 'el fondo se abre en su propio proceso' ((Abiertos) -eq 2)
+$conFondo = Centro
+Write-Host "        el centro de la pantalla pasó de $($sinFondo -join ', ') a $($conFondo -join ', ')"
+Comprobar 'el fondo se ve' ((0..2 | ForEach-Object { [Math]::Abs($sinFondo[$_] - $conFondo[$_]) } | Measure-Object -Sum).Sum -gt 60)
+Comprobar 'los widgets siguen a la vista si se abre con el escritorio al frente' ([Ventanas]::WidgetsAdelante())
 Medir 'con el fondo animado'
 Comprobar 'el fondo no se come el procesador, aunque aquí no haya tarjeta de video' ($procesador -lt 60)
+Cerrar
+
+Write-Host '== Abrirla apenas se cierra'
+Start-Process $programa '--inicio'
+Start-Sleep 8
+Start-Process $programa '--cerrar' -Wait
+Start-Process $programa '--inicio'
+Start-Sleep 12
+Comprobar 'vuelve a abrirse' ((Abiertos) -eq 2)
 Cerrar
 
 Write-Host '== Con los ajustes dañados'

@@ -352,13 +352,9 @@ impl Motor {
         for monitor in monitores() {
             let (w, h) = (monitor.right - monitor.left, monitor.bottom - monitor.top);
             unsafe {
-                let por_capas = lugar.as_ref().is_ok_and(|l| l.por_capas());
-                let estilo = WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | if por_capas { WS_EX_LAYERED } else { WINDOW_EX_STYLE(0) };
+                let estilo = WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
                 let ventana =
                     CreateWindowExW(estilo, CLASE_PANTALLA, w!("Fondo"), WS_POPUP, monitor.left, monitor.top, w, h, None, None, Some(self.instancia), None)?;
-                if por_capas {
-                    SetLayeredWindowAttributes(ventana, COLORREF(0), 255, LWA_ALPHA)?;
-                }
                 if !lugar.as_ref().is_ok_and(|l| l.poner(ventana, monitor).is_ok()) {
                     // Sin escritorio (en las pruebas, o mientras el Explorador se abre): al fondo de todas las ventanas.
                     SetWindowPos(ventana, Some(HWND_BOTTOM), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW)?;

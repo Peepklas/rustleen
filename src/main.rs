@@ -132,6 +132,7 @@ pub const T_PANEL: usize = 7;
 const T_DEMO: usize = 8;
 pub const T_WIDGETS: usize = 9;
 const T_CERRAR: usize = 10;
+pub const T_ESCRITORIO: usize = 11;
 
 pub const CLASE_CONTROL: PCWSTR = w!("RustleenControl");
 pub const CLASE_BARRA: PCWSTR = w!("RustleenBarra");
@@ -177,9 +178,10 @@ fn correr() -> Result<()> {
         let caidas = caidas::cuantas(std::env::args());
         let mut _unica = CreateMutexW(None, false, w!("Local\\Rustleen"))?;
         let mut ya_estaba = GetLastError() == ERROR_ALREADY_EXISTS;
-        // Si viene de una caída, la anterior todavía se está cerrando.
-        for _ in 0..if caidas > 0 { 50 } else { 0 } {
-            if !ya_estaba {
+        // Puede que la anterior todavía se esté cerrando: si viene de una caída, o si ya no tiene su ventana. O que recién
+        // esté partiendo, y aún no la tenga.
+        for _ in 0..50 {
+            if !ya_estaba || caidas == 0 && FindWindowW(CLASE_CONTROL, None).is_ok() {
                 break;
             }
             let _ = CloseHandle(_unica);
@@ -342,6 +344,7 @@ unsafe extern "system" fn proc_control(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                                 con_app(App::actualizar_ventana)
                             }
                             T_UBICAR => con_app(App::ubicar),
+                            T_ESCRITORIO => con_app(App::vigilar_escritorio),
                             T_MONITORES => con_app(|a| {
                                 let _ = a.crear_superficies();
                             }),

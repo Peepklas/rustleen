@@ -45,7 +45,8 @@ pub struct Dia {
 pub enum Falla {
     /// Ninguna ciudad se llama así.
     NoEsta,
-    SinConexion,
+    /// No se pudo hablar con el servicio, y con qué error de Windows.
+    SinConexion(u32),
     /// El servicio contestó con un error, y con cuál.
     Respondio(u32),
     NoSeEntiende,
@@ -55,7 +56,7 @@ impl Falla {
     /// Cuánto se espera para preguntar de nuevo, sin molestar a un servicio que es gratis.
     fn espera(self) -> Duration {
         match self {
-            Falla::SinConexion => Duration::from_secs(60),
+            Falla::SinConexion(_) => Duration::from_secs(60),
             Falla::NoSeEntiende | Falla::Respondio(500..) => Duration::from_secs(5 * 60),
             Falla::NoEsta | Falla::Respondio(_) => CADA,
         }
@@ -66,7 +67,9 @@ impl Falla {
         let quien = "Open-Meteo.com, de donde viene el clima,";
         match self {
             Falla::NoEsta => "No encontré esa ciudad. Prueba escribiéndola junto con su país, como «Santiago, Chile».".into(),
-            Falla::SinConexion => format!("{quien} no contesta. Puede ser la conexión a internet: se vuelve a preguntar en un minuto."),
+            Falla::SinConexion(n) => {
+                format!("{quien} no contesta (error {n}). Puede ser la conexión a internet: se vuelve a preguntar en un minuto.")
+            }
             Falla::Respondio(n) => format!("{quien} contestó con el error {n}. Se vuelve a preguntar en un rato."),
             Falla::NoSeEntiende => format!("{quien} contestó algo que no se entiende. Se vuelve a preguntar en un rato."),
         }
@@ -98,7 +101,7 @@ pub fn en_su_lugar(ciudad: &str) -> &'static str {
         _ if ciudad.is_empty() => "Elige tu ciudad en los ajustes",
         None => "Buscando el clima…",
         Some(Falla::NoEsta) => "No encontré esa ciudad",
-        Some(Falla::SinConexion) => "Sin conexión",
+        Some(Falla::SinConexion(_)) => "Sin conexión",
         Some(_) => "El clima no responde",
     }
 }
@@ -137,11 +140,11 @@ fn servidor(cual: &str) -> String {
 
 /// Pregunta como un programa y, si no resulta, una vez más como lo haría un navegador.
 fn leer(url: String) -> Result<Json, Falla> {
-    let mut falla = Falla::SinConexion;
+    let mut falla = Falla::SinConexion(0);
     for tipo in [Tipo::Dato, Tipo::Pagina] {
         match internet::pedir_hasta(&url, tipo, TOPE) {
             Ok(r) => return Json::leer(&String::from_utf8_lossy(&r.datos)).ok_or(Falla::NoSeEntiende),
-            Err(e) => falla = internet::respondio(&e).map_or(Falla::SinConexion, Falla::Respondio),
+            Err(e) => falla = internet::respondio(&e).map_or(Falla::SinConexion(e.code().0 as u32 & 0xFFFF), Falla::Respondio),
         }
     }
     Err(falla)
@@ -248,6 +251,24 @@ mod pruebas {
         assert_eq!((dia_de_la_semana("0000-00-00"), dia_de_la_semana("20262026-12-23"), dia_de_la_semana("0001-01-01")), (None, None, Some("lun")));
     }
 
+    /// Le pregunta al servicio de verdad. Se corre aparte, con `cargo test contesta -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "usa internet"]
+    fn contesta_el_servicio() {
+        let pronostico = "/v1/forecast?latitude=-33.46&longitude=-70.65&current=temperature_2m";
+        for url in [servidor("geocoding-api") + "/v1/search?name=Santiago%2C%20Chile&count=1", servidor("api") + pronostico] {
+            for (cual, tipo) in [("dato", Tipo::Dato), ("página", Tipo::Pagina)] {
+                match internet::pedir_hasta(&url, tipo, TOPE) {
+                    Ok(r) => eprintln!("{url} como {cual}: {}", String::from_utf8_lossy(&r.datos)),
+                    Err(e) => eprintln!("{url} como {cual}: falló {e:?}"),
+                }
+            }
+        }
+        let c = pedir("Santiago, Chile");
+        eprintln!("{c:?}");
+        assert!(c.is_ok_and(|c| c.dias.len() == 6 && (-30.0..50.0).contains(&c.temperatura)));
+    }
+
     #[test]
     fn dice_por_que_no_hay_clima() {
         assert_eq!(en_su_lugar(""), "Elige tu ciudad en los ajustes");
@@ -258,7 +279,7 @@ mod pruebas {
         assert_eq!((en_su_lugar("A"), Falla::Respondio(429).espera()), ("El clima no responde", CADA));
         assert!(Falla::Respondio(429).explicada().contains("error 429"));
         // Mientras haya algo anterior que mostrar, no se dice nada.
-        poner(Some(Clima::default()), Some(Falla::SinConexion));
+        poner(Some(Clima::default()), Some(Falla::SinConexion(12007)));
         assert_eq!((falla("A"), actual("A").is_some()), (None, true));
     }
 }

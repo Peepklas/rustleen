@@ -61,7 +61,7 @@ En [SECURITY.md](SECURITY.md) está cómo se protege la app y cómo avisar en pr
 
 ## Estado
 
-La 1.0.0 es la primera versión pública. Falta probar varias cosas en equipos distintos: en [docs/PRUEBAS.md](docs/PRUEBAS.md) está lo que se revisó y lo que no. Si algo no te funciona, [cuéntalo](https://github.com/Peepklas/rustleen/issues/new/choose).
+La 1.0.0 es la primera versión pública. Con cada cambio se prueba en tres versiones de Windows, pero faltan cosas que necesitan un PC con tarjeta de video, sonido o batería: en [docs/PRUEBAS.md](docs/PRUEBAS.md) está lo que se revisó y lo que no. Si algo no te funciona, [cuéntalo](https://github.com/Peepklas/rustleen/issues/new/choose).
 
 ## Colaborar
 
