@@ -371,8 +371,13 @@ function dock() {
     if (ahora !== cerca) { cerca = ahora; ver(); }
   }, { passive: true });
   d.addEventListener("focusin", ver);
-  new IntersectionObserver(([e]) => { en_su_parte = e.isIntersecting; ver(); }, { threshold: 0.6 }).observe(uno("#dock .texto"));
+  new IntersectionObserver(([e]) => { en_su_parte = e.isIntersecting; ver(); }, { threshold: 0.6, rootMargin: "0px 0px -84px" }).observe(uno("#dock .texto"));
 }
+
+// La barra y el dock se transparentan solo al comienzo, donde no les pasan textos por detrás.
+function tapar() { document.body.classList.toggle("con-texto-detras", scrollY > 40); }
+addEventListener("scroll", tapar, { passive: true });
+tapar();
 
 // ---- Los widgets se arrastran ----
 
