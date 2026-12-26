@@ -1,0 +1,13 @@
+# Protecciones del programa terminado, con el compilador de Microsoft.
+#
+# - Va completo en un solo archivo, sin depender de otra instalación.
+# - Las bibliotecas de Windows se buscan solo en su carpeta (0x800 es LOAD_LIBRARY_SEARCH_SYSTEM32). Así nadie puede
+#   poner una falsa al lado del instalador.
+# - Con «control-flow-guard» y «CETCOMPAT», Windows corta el programa si algo intenta desviarlo de su camino.
+[target.x86_64-pc-windows-msvc]
+rustflags = [
+  "-C", "target-feature=+crt-static",
+  "-C", "control-flow-guard",
+  "-C", "link-arg=/DEPENDENTLOADFLAG:0x800",
+  "-C", "link-arg=/CETCOMPAT",
+]

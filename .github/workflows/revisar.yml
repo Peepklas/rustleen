@@ -1,0 +1,73 @@
+# Con cada cambio: que compile sin avisos, que pasen las pruebas, y que la app funcione en tres versiones de Windows.
+name: Revisar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revisar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codigo:
+    name: Código
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+      RUSTUP_TOOLCHAIN: "1.97.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Preparar Rust
+        run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --component rustfmt --component clippy
+      - name: Formato
+        run: cargo fmt --check
+      - name: Avisos del compilador
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Pruebas
+        run: cargo test --locked -- --test-threads=1
+      - name: Programa terminado
+        run: |
+          cargo build --locked --release
+          Copy-Item target/release/rustleen.exe Instalar-RUSTLEEN.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instalador
+          path: Instalar-RUSTLEEN.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  # La instala, la usa, le saca fotos y la quita. Las fotos quedan al final de la página de esta revisión.
+  usar:
+    name: Usarla en ${{ matrix.equipo }}
+    needs: codigo
+    strategy:
+      fail-fast: false
+      matrix:
+        equipo: [windows-2022, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.equipo }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: instalador
+      - name: Instalar, usar y quitar
+        shell: pwsh
+        run: ./pruebas/en_windows.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: fotos-${{ matrix.equipo }}
+          path: fotos
+          retention-days: 14

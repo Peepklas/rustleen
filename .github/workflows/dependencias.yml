@@ -1,0 +1,25 @@
+# Revisa si alguno de los paquetes que se usan tiene una falla de seguridad conocida.
+name: Dependencias
+
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.lock, .github/workflows/dependencias.yml]
+  pull_request:
+    paths: [Cargo.lock]
+  schedule:
+    - cron: "17 9 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  fallas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit

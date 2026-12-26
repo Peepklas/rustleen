@@ -1,0 +1,20 @@
+name: Pedir una mejora
+description: Algo que te gustaría que hiciera, o que hiciera mejor.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: meta
+    attributes:
+      label: ¿Qué quieres lograr?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: ¿Cómo te lo imaginas?
+      description: Dónde iría y qué opciones tendría. Un dibujo o una captura ayudan.
+  - type: textarea
+    id: hoy
+    attributes:
+      label: ¿Cómo lo haces hoy?
+      description: Con otra app, a mano, o no se puede.
