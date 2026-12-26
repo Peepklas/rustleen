@@ -122,12 +122,12 @@ impl Drop for Menu {
 
 fn general(lugar: Lugar) {
     let Some(m) = Menu::nuevo() else { return };
-    m.opcion(1, "Personalizar…");
-    m.opcion(2, "Agregar un widget…");
-    m.opcion(3, "Fondo de pantalla…");
-    m.opcion(4, "Comparar RAM con Seelen UI");
+    m.opcion(1, tr("Personalizar…"));
+    m.opcion(2, tr("Agregar un widget…"));
+    m.opcion(3, tr("Fondo de pantalla…"));
+    m.opcion(4, tr("Comparar RAM con Seelen UI"));
     m.linea();
-    m.opcion(5, "Cerrar RUSTLEEN");
+    m.opcion(5, tr("Cerrar RUSTLEEN"));
     match m.elegir(lugar) {
         1 => enviar(WM_ABRIR_AJUSTES, 0),
         2 => enviar(WM_ABRIR_AJUSTES, Pestana::Widgets as usize + 1),
@@ -141,14 +141,14 @@ fn general(lugar: Lugar) {
 fn de_widget(id: u32, lugar: Lugar) {
     let Some(m) = Menu::nuevo() else { return };
     let Some(Some((encima, fijos))) = con_app(|a| Some((a.mesa.widget(id)?.encima, a.ajustes.si(Si::WidgetsFijos)))) else { return };
-    m.opcion(1, "Personalizar…");
-    m.opcion(2, "Duplicar");
-    m.marcable(3, "Encima de las ventanas", encima);
+    m.opcion(1, tr("Personalizar…"));
+    m.opcion(2, tr("Duplicar"));
+    m.marcable(3, tr("Encima de las ventanas"), encima);
     m.linea();
-    m.opcion(4, "Agregar otro widget…");
-    m.marcable(5, "Dejar todos fijos en su lugar", fijos);
+    m.opcion(4, tr("Agregar otro widget…"));
+    m.marcable(5, tr("Dejar todos fijos en su lugar"), fijos);
     m.linea();
-    m.opcion(6, "Quitar");
+    m.opcion(6, tr("Quitar"));
     match m.elegir(lugar) {
         1 => {
             let _ = unsafe { PostMessageW(Some(control()), WM_ABRIR_AJUSTES, WPARAM(0), LPARAM(id as isize)) };
@@ -181,18 +181,18 @@ fn de_app(i: usize, lugar: Lugar) {
     if !a.ventanas.is_empty() {
         m.linea();
     }
-    m.opcion(ABRIR, if a.ventanas.is_empty() { "Abrir" } else { "Abrir otra ventana" });
+    m.opcion(ABRIR, if a.ventanas.is_empty() { tr("Abrir") } else { tr("Abrir otra ventana") });
     if a.se_puede_fijar() {
-        m.opcion(FIJAR, if a.fijada { "Quitar del dock" } else { "Fijar en el dock" });
+        m.opcion(FIJAR, if a.fijada { tr("Quitar del dock") } else { tr("Fijar en el dock") });
     }
-    m.opcion(IMAGEN, "Cambiar imagen…");
+    m.opcion(IMAGEN, tr("Cambiar imagen…"));
     if con_otra {
-        m.opcion(SU_IMAGEN, "Volver a su imagen");
+        m.opcion(SU_IMAGEN, tr("Volver a su imagen"));
     }
     match a.ventanas.len() {
         0 => {}
-        1 => m.opcion(CERRAR, "Cerrar la ventana"),
-        n => m.opcion(CERRAR, &format!("Cerrar las {n} ventanas")),
+        1 => m.opcion(CERRAR, tr("Cerrar la ventana")),
+        n => m.opcion(CERRAR, &tr_con("Cerrar las {n} ventanas", &[("n", &n)])),
     }
     match m.elegir(lugar) {
         ABRIR => apps::abrir(&a.fija.abrir, &a.fija.argumentos),
@@ -224,8 +224,8 @@ fn de_app(i: usize, lugar: Lugar) {
 
 fn de_papelera(lugar: Lugar) {
     let Some(m) = Menu::nuevo() else { return };
-    m.opcion(1, "Abrir la papelera");
-    m.opcion(2, "Vaciar la papelera…");
+    m.opcion(1, tr("Abrir la papelera"));
+    m.opcion(2, tr("Vaciar la papelera…"));
     match m.elegir(lugar) {
         1 => apps::abrir("shell:RecycleBinFolder", ""),
         // Windows pregunta antes de borrar.

@@ -32,6 +32,7 @@ mod fuentes;
 mod gpu;
 mod historial;
 mod iconos;
+mod idioma;
 mod imagenes;
 mod instalador;
 mod internet;
@@ -65,6 +66,7 @@ mod widgets;
 
 use app::App;
 use campo::WM_CAMPO_LISTO;
+use idioma::{tr, tr_con};
 use panel_ajustes::{Buscar, Mouse, elegir_archivo};
 use std::cell::RefCell;
 use std::sync::OnceLock;
@@ -156,7 +158,7 @@ fn main() {
     let _ = unsafe { SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS) };
     caidas::vigilar();
     if let Err(e) = correr() {
-        mostrar_error(&format!("Windows no dejó completar la operación.\n\n{e}"));
+        mostrar_error(&format!("{}\n\n{e}", tr("Windows no dejó completar la operación.")));
     }
 }
 
@@ -242,11 +244,15 @@ fn correr_fondo() {
     if let Ok(v) = unsafe { FindWindowW(CLASE_CONTROL, None) } {
         let _ = unsafe { PostMessageW(Some(v), WM_FONDO_FALLIDO, WPARAM(0), LPARAM(0)) };
     }
-    match ajustes::solo_ajustes().map(|a| a.fondo) {
+    let guardados = ajustes::solo_ajustes();
+    if let Some(a) = &guardados {
+        idioma::elegir(a.opcion(ajustes::Op::Idioma));
+    }
+    match guardados.map(|a| a.fondo) {
         Some(fondos::Fondo::Video(ruta)) => {
-            mostrar_error(&format!("No se pudo reproducir este video. Puede estar dañado, o a Windows le falta su formato.\n\n{ruta}"));
+            mostrar_error(&format!("{}\n\n{ruta}", tr("No se pudo reproducir este video. Puede estar dañado, o a Windows le falta su formato.")));
         }
-        _ => mostrar_error(&format!("No se pudo mostrar el fondo animado.\n\n{e}")),
+        _ => mostrar_error(&format!("{}\n\n{e}", tr("No se pudo mostrar el fondo animado."))),
     }
 }
 
@@ -646,7 +652,7 @@ fn hacer(a: Accion, ventana: HWND) {
     match a {
         Accion::IniciarConWindows => {
             if let Some(Err(e)) = con_app(App::alternar_inicio) {
-                mostrar_error(&format!("No se pudo cambiar el inicio con Windows.\n\n{e}"));
+                mostrar_error(&format!("{}\n\n{e}", tr("No se pudo cambiar el inicio con Windows.")));
             }
         }
         Accion::TraerDeSeelen => {
@@ -685,7 +691,8 @@ fn hacer(a: Accion, ventana: HWND) {
         Accion::GuardarEstilo => {
             let mut para_compartir = false;
             if con_app(|a| a.hay_algo_personal()) == Some(true) {
-                let texto = "¿Guardar también tus notas, tareas, fotos y accesos directos?\n\nElige Sí si es un respaldo para ti, y No si lo vas a compartir.";
+                let texto =
+                    tr("¿Guardar también tus notas, tareas, fotos y accesos directos?\n\nElige Sí si es un respaldo para ti, y No si lo vas a compartir.");
                 match preguntar(texto, MB_YESNOCANCEL) {
                     IDYES => {}
                     IDNO => para_compartir = true,
@@ -695,7 +702,7 @@ fn hacer(a: Accion, ventana: HWND) {
             if let (Some(ruta), Some(texto)) = (elegir_archivo(ventana, Buscar::GuardarEstilo), con_app(|a| a.estilo_en_texto(para_compartir)))
                 && let Err(e) = std::fs::write(ruta, texto)
             {
-                mostrar_error(&format!("No se pudo guardar el archivo.\n\n{e}"));
+                mostrar_error(&format!("{}\n\n{e}", tr("No se pudo guardar el archivo.")));
             }
         }
         Accion::CargarEstilo => {
@@ -705,21 +712,27 @@ fn hacer(a: Accion, ventana: HWND) {
                 Ok(t) if t.contains("RUSTLEEN") || t.contains("Barra Nativa") => {
                     let sitios = app::sitios(&t);
                     let (primeros, resto) = sitios.split_at(sitios.len().min(6));
-                    let mas = if resto.is_empty() { String::new() } else { format!(" y {} más", resto.len()) };
-                    let aviso = if sitios.is_empty() { mas } else { format!("\n\nSus widgets se van a conectar a: {}{mas}.", primeros.join(", ")) };
-                    if preguntar(&format!("¿Reemplazar tu configuración y tus widgets por los de este archivo?{aviso}"), MB_YESNO) != IDYES {
+                    let lista = primeros.join(", ");
+                    let aviso = match resto.len() {
+                        _ if sitios.is_empty() => String::new(),
+                        0 => format!("\n\n{}", tr_con("Sus widgets se van a conectar a: {sitios}.", &[("sitios", &lista)])),
+                        n => format!("\n\n{}", tr_con("Sus widgets se van a conectar a: {sitios} y {n} más.", &[("sitios", &lista), ("n", &n)])),
+                    };
+                    if preguntar(&format!("{}{aviso}", tr("¿Reemplazar tu configuración y tus widgets por los de este archivo?")), MB_YESNO) != IDYES {
                         return;
                     }
                     // Un acceso puede abrir cualquier programa: solo se aceptan los propios.
-                    let texto = "El archivo trae accesos a programas, fotos, archivos o aparatos de tu red.\n\n¿Lo guardaste tú? Si es de otra persona elige No, y se cargará sin ellos.";
+                    let texto = tr(
+                        "El archivo trae accesos a programas, fotos, archivos o aparatos de tu red.\n\n¿Lo guardaste tú? Si es de otra persona elige No, y se cargará sin ellos.",
+                    );
                     let es_mio = !app::trae_rutas(&t) || preguntar(texto, MB_YESNO | MB_DEFBUTTON2) == IDYES;
                     con_app(|a| a.cargar_estilo(&t, es_mio));
                 }
-                _ => mostrar_error("Ese archivo no es una configuración de RUSTLEEN."),
+                _ => mostrar_error(tr("Ese archivo no es una configuración de RUSTLEEN.")),
             }
         }
         Accion::Restablecer => {
-            if preguntar("¿Volver los colores, la barra y el dock a como venían?\n\nTus apps del dock y tus widgets no se tocan.", MB_YESNO) == IDYES {
+            if preguntar(tr("¿Volver los colores, la barra y el dock a como venían?\n\nTus apps del dock y tus widgets no se tocan."), MB_YESNO) == IDYES {
                 con_app(App::restablecer);
             }
         }

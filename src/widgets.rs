@@ -8,6 +8,7 @@
 
 use crate::datos::{Datos, Necesita};
 use crate::fuentes;
+use crate::idioma::{self, Idioma, tr};
 use crate::internet::{es_de_la_casa, es_segura, es_web};
 use crate::lienzo::{Caja, Color};
 use crate::reloj;
@@ -55,7 +56,8 @@ pub enum Dice {
 pub struct DatoTipo {
     pub tipo: Tipo,
     clave: &'static str,
-    pub nombre: &'static str,
+    /// En español. Para mostrarlo se pide con `nombre()`.
+    nombre: &'static str,
     pub icono: Icono,
     pub dice: Dice,
     /// Qué significa `tamano` en esta pieza, y entre qué valores va.
@@ -95,7 +97,7 @@ pub const TIPOS: [DatoTipo; 15] = [
     tipo!(Espectro, "ondas", "Ondas", Ondas, Nada, Some(("Separación", 0.0, 12.0)), false, true, ["barras" "Barras", "centro" "Al centro", "onda" "Onda"], "0 0 260 60 3 acento centro barras |"),
     tipo!(Boton, "boton", "Botón", Boton, Accion, None, false, true, ["redondo" "Con fondo", "simple" "Sin fondo"], "0 0 36 36 0 texto centro redondo | pausa"),
     tipo!(Nota, "nota", "Nota", Nota, Nota, LETRA, false, true, ["normal" "Normal", "fuerte" "Fuerte"], "0 0 200 140 14.5 texto izquierda normal |"),
-    tipo!(Tareas, "tareas", "Lista de tareas", Tareas, Tareas, LETRA, false, true, ["normal" "Normal", "fuerte" "Fuerte"], "0 0 210 160 14 texto izquierda normal | - Mi primera tarea"),
+    tipo!(Tareas, "tareas", "Lista de tareas", Tareas, Tareas, LETRA, false, true, ["normal" "Normal", "fuerte" "Fuerte"], "0 0 210 160 14 texto izquierda normal |"),
     tipo!(Accesos, "accesos", "Accesos directos", Accesos, Accesos, Some(("Tamaño", 20.0, 96.0)), false, true, ["nombres" "Con nombres", "solos" "Solo íconos"], "0 0 260 84 44 texto centro nombres |"),
 ];
 
@@ -115,6 +117,12 @@ pub const ACCIONES: [(&str, &str, Icono); 9] = [
 impl Tipo {
     pub fn dato(self) -> &'static DatoTipo {
         &TIPOS[self as usize]
+    }
+}
+
+impl DatoTipo {
+    pub fn nombre(&self) -> &'static str {
+        tr(self.nombre)
     }
 }
 
@@ -151,7 +159,7 @@ pub struct Pieza {
 
 impl Pieza {
     pub fn nueva(tipo: Tipo) -> Self {
-        Self::leer(tipo.dato().inicial).unwrap_or(Self {
+        let mut nueva = Self::leer(tipo.dato().inicial).unwrap_or(Self {
             tipo,
             c: Caja::nueva(0.0, 0.0, 100.0, 40.0),
             tamano: 14.0,
@@ -159,7 +167,12 @@ impl Pieza {
             alinear: Alinear::Izquierda,
             estilo: 0,
             dice: String::new(),
-        })
+        });
+        // Lo único que parte con algo escrito, y va en el idioma de quien la agrega.
+        if tipo == Tipo::Tareas {
+            nueva.dice = tr("- Mi primera tarea").into();
+        }
+        nueva
     }
 
     pub fn es(&self, estilo: &str) -> bool {
@@ -277,7 +290,7 @@ impl Widget {
     pub fn en_blanco() -> Self {
         Self {
             id: PROXIMO.fetch_add(1, Ordering::Relaxed),
-            nombre: "Mi widget".into(),
+            nombre: tr("Mi widget").into(),
             ancho: 260.0,
             alto: 140.0,
             tamano: 100.0,
@@ -439,7 +452,7 @@ pub fn sin_lo_personal(w: &mut Widget) {
     if lleva_clave(&w.fuente) {
         w.fuente.clear();
     }
-    let de_fabrica = galeria();
+    let de_fabrica = galerias();
     for p in w.piezas.iter_mut().filter(|p| matches!(p.tipo, Tipo::Nota | Tipo::Tareas)) {
         if !de_fabrica.iter().flat_map(|w| &w.piezas).any(|o| o.tipo == p.tipo && o.dice == p.dice) {
             p.dice = Pieza::nueva(p.tipo).dice;
@@ -473,7 +486,7 @@ pub fn sitios(ws: &[Widget]) -> Vec<String> {
         let todas = ws.iter().map(|w| w.fuente.clone()).chain(accesos).filter(|r| es_web(r));
         todas.map(|r| r.split("://").nth(1).unwrap_or("").split(['/', '?', '#']).next().unwrap_or("").to_ascii_lowercase()).collect()
     };
-    let conocidos = de(&galeria());
+    let conocidos = de(&galerias());
     let mut lista = de(ws);
     lista.retain(|s| !conocidos.contains(s));
     lista.sort();
@@ -599,16 +612,35 @@ pub fn nombre_de(ruta: &str) -> String {
 
 // ---- Galería ----
 
-/// Los que vienen listos. Se escriben igual que los que se guardan.
+/// Los que vienen listos, uno por idioma. Se escriben igual que los que se guardan, y los tres traen lo mismo:
+/// cambian los nombres, lo que dicen y, en el del dólar, la moneda.
 const GALERIA: &str = include_str!("galeria.txt");
+const GALERIA_EN: &str = include_str!("idiomas/galeria_en.txt");
+const GALERIA_PT: &str = include_str!("idiomas/galeria_pt.txt");
 
 pub fn galeria() -> Vec<Widget> {
-    leer(GALERIA)
+    leer(match idioma::actual() {
+        Idioma::Es => GALERIA,
+        Idioma::En => GALERIA_EN,
+        Idioma::Pt => GALERIA_PT,
+    })
+}
+
+/// Las de todos los idiomas juntas. Sirve para reconocer lo que venía en un widget, se haya agregado en el idioma que sea.
+fn galerias() -> Vec<Widget> {
+    [GALERIA, GALERIA_EN, GALERIA_PT].into_iter().flat_map(leer).collect()
 }
 
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    #[test]
+    fn todos_los_nombres_estan_en_los_otros_idiomas() {
+        let de_tipos = TIPOS.iter().flat_map(|t| [t.nombre].into_iter().chain(t.tamano.map(|m| m.0)).chain(t.estilos.iter().map(|e| e.1)));
+        let faltan: Vec<_> = de_tipos.chain(ACCIONES.iter().map(|a| a.1)).filter(|t| !idioma::traducido(t)).collect();
+        assert!(faltan.is_empty(), "faltan en en.txt o en pt.txt: {faltan:?}");
+    }
 
     #[test]
     fn van_en_orden_y_parten_bien() {
@@ -621,11 +653,46 @@ mod pruebas {
     }
 
     #[test]
+    fn la_galeria_trae_lo_mismo_en_cada_idioma() {
+        let es = galeria();
+        for (idioma, texto) in [(Idioma::En, GALERIA_EN), (Idioma::Pt, GALERIA_PT)] {
+            let otra = idioma::en(idioma, galeria);
+            assert_eq!(otra.len(), texto.matches("[widget]").count());
+            assert_eq!(otra.len(), es.len(), "{idioma:?}");
+            for (a, b) in es.iter().zip(&otra) {
+                assert_eq!(
+                    (a.ancho, a.alto, a.fondo, a.piezas.len(), &a.fuente, &a.cuando),
+                    (b.ancho, b.alto, b.fondo, b.piezas.len(), &b.fuente, &b.cuando),
+                    "{}",
+                    b.nombre
+                );
+                for (p, q) in a.piezas.iter().zip(&b.piezas) {
+                    assert_eq!((p.tipo, p.c, p.tamano, p.color, p.alinear), (q.tipo, q.c, q.tamano, q.color, q.alinear), "{}: {}", b.nombre, q.escribir());
+                    // Los datos entre llaves y las medidas son los mismos: lo único que cambia son las palabras.
+                    let llaves = |t: &str| t.split('{').skip(1).filter_map(|r| r.split_once('}')).map(|r| r.0.to_string()).collect::<Vec<_>>();
+                    assert_eq!(llaves(&p.dice), llaves(&q.dice), "{}: {}", b.nombre, q.escribir());
+                    if matches!(p.tipo.dato().dice, Dice::Medida | Dice::Historia | Dice::Accion | Dice::Imagen) {
+                        assert_eq!(p.dice, q.dice, "{}", b.nombre);
+                    }
+                }
+            }
+            // Y ninguna quedó con un nombre en español que en este idioma se escribe distinto.
+            assert!(!otra.iter().any(|w| ["Reloj", "Tareas", "Accesos directos", "En blanco"].contains(&w.nombre.as_str())), "{idioma:?}");
+        }
+    }
+
+    #[test]
     fn la_galeria_se_lee_entera() {
+        for (idioma, texto) in [(Idioma::Es, GALERIA), (Idioma::En, GALERIA_EN), (Idioma::Pt, GALERIA_PT)] {
+            idioma::en(idioma, || la_galeria_esta_bien(texto));
+        }
+    }
+
+    fn la_galeria_esta_bien(texto: &str) {
         let g = galeria();
-        let lineas = GALERIA.lines().filter(|l| l.trim_start().starts_with("pieza")).count();
+        let lineas = texto.lines().filter(|l| l.trim_start().starts_with("pieza")).count();
         assert_eq!(g.iter().map(|w| w.piezas.len()).sum::<usize>(), lineas, "hay una pieza mal escrita");
-        assert_eq!(g.len(), GALERIA.matches("[widget]").count());
+        assert_eq!(g.len(), texto.matches("[widget]").count());
         for w in &g {
             for p in &w.piezas {
                 let d = p.tipo.dato();

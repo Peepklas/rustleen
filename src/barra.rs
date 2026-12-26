@@ -6,6 +6,7 @@
 use crate::ajustes::{Ajustes, Num, Op, Si};
 use crate::bateria::Bateria;
 use crate::datos::{Datos, expandir};
+use crate::idioma::tr;
 use crate::lienzo::{Caja, Color, Imagen, Lienzo};
 use crate::memoria;
 use crate::modulos::Modulo;
@@ -289,14 +290,14 @@ impl<'b> Dibujo<'_, 'b> {
                 let v = d.volumen;
                 let icono = Icono::Volumen { nivel: v.map_or(0, |v| v.nivel), silencio: v.is_none_or(|v| v.silencio) };
                 let cifra = match v {
-                    None => texto("Sin audio".into(), normal, tema.suave),
+                    None => texto(tr("Sin audio").into(), normal, tema.suave),
                     Some(v) => fijo(format!("{}%", v.nivel), normal, if v.silencio { tema.suave } else { tema.texto }, "100%"),
                 };
                 armado(Some(Accion::Volumen), vec![Trozo::Icono(icono), hueco, cifra])
             }
             Modulo::Bateria => match d.bateria {
                 Bateria::SinBateria => {
-                    armado(Some(Accion::Bateria), vec![Trozo::Icono(Icono::Enchufe), hueco, texto("Sin batería".into(), normal, tema.suave)])
+                    armado(Some(Accion::Bateria), vec![Trozo::Icono(Icono::Enchufe), hueco, texto(tr("Sin batería").into(), normal, tema.suave)])
                 }
                 Bateria::Nivel { porcentaje, enchufada } => {
                     let cifra = fijo(format!("{porcentaje}%"), normal, tema.texto, "100%");

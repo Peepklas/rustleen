@@ -8,6 +8,7 @@
 
 use crate::archivos::{self, Leido};
 use crate::fondos::Fondo;
+use crate::idioma::tr;
 use crate::json::Json;
 use crate::lienzo::Color;
 use crate::logos;
@@ -71,19 +72,21 @@ pub enum Op {
     Fecha,
     LadoDock,
     MarcaDock,
+    Idioma,
 }
 
 pub struct DatoSi {
     cual: Si,
     clave: &'static str,
-    pub texto: &'static str,
+    /// En español. Para mostrarlo se pide con `texto()`.
+    texto: &'static str,
     inicial: bool,
 }
 
 pub struct DatoNum {
     cual: Num,
     clave: &'static str,
-    pub texto: &'static str,
+    texto: &'static str,
     inicial: f32,
     pub min: f32,
     pub max: f32,
@@ -94,8 +97,8 @@ pub struct DatoNum {
 pub struct DatoOp {
     cual: Op,
     clave: &'static str,
-    pub texto: &'static str,
-    /// La clave y el nombre de cada una. La primera es la inicial.
+    texto: &'static str,
+    /// La clave y el nombre de cada una, en español. La primera es la inicial.
     pub opciones: &'static [(&'static str, &'static str)],
 }
 
@@ -154,7 +157,7 @@ const NUMS: [DatoNum; 14] = [
     num(Num::Velocidad, "velocidad", "Velocidad", 100.0, (20.0, 200.0, 10.0), " %"),
 ];
 
-const OPS: [DatoOp; 8] = [
+const OPS: [DatoOp; 9] = [
     op(Op::Modo, "modo", "Modo", &[("windows", "Como Windows"), ("oscuro", "Oscuro"), ("claro", "Claro")]),
     op(Op::Acento, "acento", "Color principal", &[("fondo", "Del fondo"), ("windows", "De Windows"), ("propio", "Elegirlo")]),
     op(Op::Pantallas, "pantallas", "Mostrar la barra y el dock en", &[("todas", "Todas las pantallas"), ("principal", "Solo la principal")]),
@@ -163,7 +166,27 @@ const OPS: [DatoOp; 8] = [
     op(Op::Fecha, "fecha", "Fecha", &[("corta", "mié 23 dic"), ("larga", "miércoles 23"), ("numeros", "23/12"), ("nada", "Sin fecha")]),
     op(Op::LadoDock, "lado_dock", "Lugar", &[("abajo", "Abajo"), ("izquierda", "Izquierda"), ("derecha", "Derecha")]),
     op(Op::MarcaDock, "marca_dock", "Marca de las abiertas", &[("raya", "Puntos y raya"), ("puntos", "Solo puntos"), ("nada", "Ninguna")]),
+    // Cada idioma lleva su nombre como se escribe en él: así lo encuentra quien no entiende el que está puesto.
+    op(Op::Idioma, "idioma", "Idioma", &[("windows", "El de Windows [idioma]"), ("es", "Español"), ("en", "English"), ("pt", "Português")]),
 ];
+
+impl DatoSi {
+    pub fn texto(&self) -> &'static str {
+        tr(self.texto)
+    }
+}
+
+impl DatoNum {
+    pub fn texto(&self) -> &'static str {
+        tr(self.texto)
+    }
+}
+
+impl DatoOp {
+    pub fn texto(&self) -> &'static str {
+        tr(self.texto)
+    }
+}
 
 impl Si {
     pub fn dato(self) -> &'static DatoSi {
@@ -465,7 +488,7 @@ pub fn carpeta() -> PathBuf {
 fn por_defecto() -> Vec<Fija> {
     let windows = std::env::var("SystemRoot").unwrap_or("C:\\Windows".into());
     vec![Fija {
-        nombre: "Explorador de archivos".into(),
+        nombre: tr("Explorador de archivos").into(),
         id: "Microsoft.Windows.Explorer".into(),
         abrir: format!("{windows}\\explorer.exe"),
         ..Default::default()
@@ -591,6 +614,16 @@ fn sin_comillas(v: &str) -> String {
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    #[test]
+    fn todos_los_nombres_estan_en_los_otros_idiomas() {
+        let textos = SIES.iter().map(|d| d.texto).chain(NUMS.iter().map(|d| d.texto)).chain(OPS.iter().map(|d| d.texto));
+        // Los ejemplos de fecha se arman con la de hoy, y cada idioma lleva su nombre tal como se escribe en él.
+        let de_opciones =
+            OPS.iter().filter(|d| d.cual != Op::Fecha).flat_map(|d| d.opciones).map(|o| o.1).filter(|n| !["Español", "English", "Português"].contains(n));
+        let faltan: Vec<_> = textos.chain(de_opciones).chain(["Sin fecha"]).filter(|t| !crate::idioma::traducido(t)).collect();
+        assert!(faltan.is_empty(), "faltan en en.txt o en pt.txt: {faltan:?}");
+    }
 
     const JSON: &str = r#"{ "byWidget": {
         "@seelen/fancy-toolbar": { "enabled": true, "hideMode": "Always", "itemSize": 16, "padding": 8 },

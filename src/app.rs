@@ -138,6 +138,7 @@ pub struct App {
 impl App {
     pub fn nueva(instancia: HINSTANCE, aviso: WINEVENTPROC) -> Result<Self> {
         let (mut ajustes, fijas) = ajustes::cargar();
+        idioma::elegir(ajustes.opcion(Op::Idioma));
         if ajustes.ciudad.is_empty() {
             ajustes.ciudad = clima::ciudad_probable().into();
         }
@@ -1598,6 +1599,15 @@ impl App {
 
     /// Los ajustes cambiaron: se arma todo de nuevo con ellos.
     fn aplicar_ajustes(&mut self) {
+        if idioma::elegir(self.ajustes.opcion(Op::Idioma)) {
+            if let Some(p) = &mut self.panel_ajustes {
+                p.otro_idioma();
+            }
+            // El escritorio no es una ventana: su nombre lo pone la app, y quedó en el idioma anterior.
+            if self.estado.ventana.id == 0 {
+                self.estado.ventana.programa = tr("Escritorio").into();
+            }
+        }
         self.textos.poner(&self.ajustes.letra, self.ajustes.num(Num::Letra) / 100.0);
         self.estado.datos.hora12 = self.ajustes.si(Si::Hora12);
         self.estado.datos.icono_reproductor = self.ajustes.si(Si::IconoReproductor);
@@ -1697,7 +1707,9 @@ impl App {
 
     /// La configuración para guardarla en un archivo. Si es para compartir, va sin lo personal.
     pub fn estilo_en_texto(&self, para_compartir: bool) -> String {
-        let fuera: &[&str] = if para_compartir { &["foto_de_windows", "reciente", "fondo", "ciudad", "imagen_app"] } else { &["foto_de_windows", "reciente"] };
+        // El idioma es de cada persona: no viaja con un estilo que se comparte.
+        let fuera: &[&str] =
+            if para_compartir { &["foto_de_windows", "reciente", "fondo", "ciudad", "imagen_app", "idioma"] } else { &["foto_de_windows", "reciente"] };
         let ajustes = ajustes::escribir_ajustes(&self.ajustes);
         let propios: Vec<_> = ajustes.lines().filter(|l| !fuera.contains(&ajustes::partir(l).0)).collect();
         let mut ws = self.mesa.widgets.clone();
@@ -1711,7 +1723,8 @@ impl App {
     /// este equipo ni accesos a programas.
     pub fn cargar_estilo(&mut self, texto: &str, es_mio: bool) {
         let (generales, resto) = partes_del_estilo(texto);
-        let vetados: &[&str] = if es_mio { &["foto_de_windows", "reciente"] } else { &["foto_de_windows", "reciente", "fondo", "ciudad", "imagen_app"] };
+        let vetados: &[&str] =
+            if es_mio { &["foto_de_windows", "reciente"] } else { &["foto_de_windows", "reciente", "fondo", "ciudad", "imagen_app", "idioma"] };
         let permitido = |l: &&str| !vetados.contains(&ajustes::partir(l).0);
         let antes = self.ajustes.fondo.clone();
         ajustes::aplicar(&mut self.ajustes, &generales.lines().filter(permitido).collect::<Vec<_>>().join("\n"));
@@ -1728,6 +1741,7 @@ impl App {
     /// Vuelve todo a como viene, menos las apps del dock y los widgets.
     pub fn restablecer(&mut self) {
         let antes = std::mem::take(&mut self.ajustes);
+        self.ajustes.poner_op(Op::Idioma, antes.opcion(Op::Idioma));
         self.ajustes.fondo = antes.fondo;
         self.ajustes.recientes = antes.recientes;
         self.ajustes.foto_de_windows = antes.foto_de_windows;

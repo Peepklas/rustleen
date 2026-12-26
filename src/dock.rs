@@ -9,6 +9,7 @@
 use crate::ajustes::{Ajustes, Num, Op, Si};
 use crate::apps::App;
 use crate::ayudante::Icono;
+use crate::idioma::tr;
 use crate::lienzo::{Caja, Imagen, Lienzo};
 use crate::menus::Lugar;
 use crate::musica::{Musica, Orden};
@@ -615,10 +616,10 @@ fn partes(c: &Contenido) -> Vec<Parte> {
 
 fn nombre(p: Pieza, c: &Contenido) -> String {
     match p {
-        Pieza::Inicio => "Inicio".into(),
-        Pieza::Escritorio => "Mostrar escritorio".into(),
-        Pieza::Papelera if c.papelera_llena => "Papelera".into(),
-        Pieza::Papelera => "Papelera (vacía)".into(),
+        Pieza::Inicio => tr("Inicio").into(),
+        Pieza::Escritorio => tr("Mostrar escritorio").into(),
+        Pieza::Papelera if c.papelera_llena => tr("Papelera").into(),
+        Pieza::Papelera => tr("Papelera (vacía)").into(),
         Pieza::App(i) => c.apps.get(i).map(|a| a.fija.nombre.clone()).unwrap_or_default(),
         Pieza::Tarjeta => c.musica.map_or(String::new(), |m| match m.artista.as_str() {
             "" => m.titulo.clone(),

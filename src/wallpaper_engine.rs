@@ -98,7 +98,7 @@ fn obra_desde(j: &Json, proyecto: &Path) -> Option<Obra> {
     };
     let tipo = j.en("type").texto()?.to_lowercase();
     Some(Obra {
-        titulo: j.en("title").texto().filter(|t| !t.trim().is_empty()).unwrap_or("Sin título").trim().to_string(),
+        titulo: j.en("title").texto().filter(|t| !t.trim().is_empty()).unwrap_or(crate::idioma::tr("Sin título")).trim().to_string(),
         vista: dentro("preview").unwrap_or_default(),
         proyecto: proyecto.display().to_string(),
         video: (tipo == "video").then(|| dentro("file")).flatten(),

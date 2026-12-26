@@ -1,0 +1,445 @@
+# RUSTLEEN em português do Brasil.
+#
+# Cada linha traz o texto em espanhol, " = " e a tradução. A ordem não importa.
+# O que vai entre chaves, como {n}, é um dado que o app coloca ali: deixe como está.
+# \n é uma quebra de linha. Uma nota entre colchetes no fim do texto em espanhol, como em "Fondo [del widget]",
+# diz do que o texto trata. Ela nunca aparece, por isso não tem tradução.
+# Os testes falham se faltar aqui um texto que o app usa, ou se sobrar um que ninguém usa mais.
+
+
+# ajustes.rs
+Borde fino = Borda fina
+Mostrar la barra = Mostrar a barra
+Esconder cuando no la uso = Ocultar quando não estiver em uso
+Hora con AM y PM = Hora com AM e PM
+Mostrar los segundos = Mostrar os segundos
+Mostrar el dock = Mostrar o dock
+Esconder cuando no lo uso = Ocultar quando não estiver em uso
+Mostrar el nombre al pasar el mouse = Mostrar o nome ao passar o mouse
+Inicio = Iniciar
+Mostrar escritorio = Mostrar área de trabalho
+Papelera = Lixeira
+Música que suena = Música tocando
+Mostrar los widgets = Mostrar os widgets
+Dejarlos fijos en su lugar = Deixá-los fixos no lugar
+Esconder esta barra y este dock mientras esté abierto = Ocultar esta barra e este dock enquanto ele estiver aberto
+Pausar si una ventana lo tapa = Pausar se uma janela o cobrir
+Pausar al usar la batería = Pausar ao usar a bateria
+Moverse con la música = Mover-se com a música
+Sonido del video = Som do vídeo
+Papelera y escritorio con las imágenes de Windows = Lixeira e área de trabalho com os ícones do Windows
+Música con los colores de la portada = Música com as cores da capa
+Ícono del reproductor sobre la portada = Ícone do player sobre a capa
+Tamaño de la letra = Tamanho da fonte
+Esquinas redondas = Cantos arredondados
+Tamaño = Tamanho
+Transparencia = Transparência
+Distancia al borde = Distância da borda
+Separación entre íconos = Espaço entre os ícones
+Tamaño de los íconos = Tamanho dos ícones
+Espacio por dentro = Espaço interno
+Crecer al pasar el mouse = Aumentar ao passar o mouse
+Colores = Cores
+Velocidad = Velocidade
+Modo = Modo
+Como Windows = Como o Windows
+Oscuro = Escuro
+Claro = Claro
+Color principal = Cor de destaque
+Del fondo = Do papel de parede
+De Windows = Do Windows
+Elegirlo = Escolher
+Mostrar la barra y el dock en = Mostrar a barra e o dock em
+Todas las pantallas = Todas as telas
+Solo la principal = Só a principal
+Lugar = Posição
+Arriba = Em cima
+Abajo = Embaixo
+Forma = Forma
+Islas = Ilhas
+Completa = Inteira
+Sin fondo = Sem fundo
+Fecha = Data
+Sin fecha = Sem data
+Izquierda = Esquerda
+Derecha = Direita
+Marca de las abiertas = Marca dos apps abertos
+Puntos y raya = Pontos e traço
+Solo puntos = Só pontos
+Ninguna = Nenhuma
+Idioma = Idioma
+El de Windows [idioma] = O do Windows
+Explorador de archivos = Explorador de Arquivos
+
+# barra.rs
+Sin audio = Sem áudio
+Sin batería = Sem bateria
+
+# caidas.rs
+RUSTLEEN se cerró por un error. = O RUSTLEEN fechou por causa de um erro.
+
+# clima.rs
+No encontré esa ciudad. Prueba escribiéndola junto con su país, como «Santiago, Chile». = Não encontrei essa cidade. Tente escrevê-la junto com o país, como “São Paulo, Brasil”.
+Open-Meteo.com, de donde viene el clima, no contesta (error {n}). Puede ser la conexión a internet: se vuelve a preguntar en un minuto. = O Open-Meteo.com, de onde vem o clima, não responde (erro {n}). Pode ser a conexão com a internet: uma nova tentativa será feita em um minuto.
+Open-Meteo.com, de donde viene el clima, contestó con el error {n}. Se vuelve a preguntar en un rato. = O Open-Meteo.com, de onde vem o clima, respondeu com o erro {n}. Uma nova tentativa será feita daqui a pouco.
+Open-Meteo.com, de donde viene el clima, contestó algo que no se entiende. Se vuelve a preguntar en un rato. = O Open-Meteo.com, de onde vem o clima, respondeu algo que não deu para entender. Uma nova tentativa será feita daqui a pouco.
+Elige tu ciudad en los ajustes = Escolha sua cidade nas configurações
+Buscando el clima… = Buscando o clima…
+No encontré esa ciudad = Cidade não encontrada
+Sin conexión = Sem conexão
+El clima no responde = O clima não responde
+Despejado = Céu limpo
+Casi despejado = Poucas nuvens
+Parcialmente nublado = Parcialmente nublado
+Nublado = Nublado
+Neblina = Neblina
+Llovizna = Garoa
+Lluvia = Chuva
+Nieve = Neve
+Chubascos = Pancadas de chuva
+Chubascos de nieve = Pancadas de neve
+Tormenta eléctrica = Tempestade
+Sin datos = Sem dados
+
+# datos.rs
+Hora = Hora
+Fecha completa = Data completa
+Saludo = Saudação
+Tu nombre = Seu nome
+Temperatura = Temperatura
+Procesador = Processador
+Canción = Música
+Dato de internet = Dado da internet
+Hora con segundos = Hora com segundos
+Solo la hora = Só a hora
+Minutos = Minutos
+Segundos = Segundos
+AM o PM = AM ou PM
+Fecha corta = Data curta
+Día de la semana = Dia da semana
+Número del día = Número do dia
+Mes = Mês
+Año = Ano
+Artista = Artista
+Cómo está el tiempo = Como está o tempo
+Sensación térmica = Sensação térmica
+Máxima = Máxima
+Mínima = Mínima
+Probabilidad de lluvia = Chance de chuva
+Humedad = Umidade
+Ciudad = Cidade
+Memoria = Memória
+Memoria usada = Memória usada
+Disco = Disco
+Disco libre = Disco livre
+Bajada = Download
+Subida = Upload
+Batería = Bateria
+Volumen = Volume
+Tiempo encendido = Tempo ligado
+Días que faltan = Dias que faltam
+Avance de la canción = Progresso da música
+Horas = Horas
+Avance del día = Progresso do dia
+Avance del mes = Progresso do mês
+Avance del año = Progresso do ano
+Tu ciudad = Sua cidade
+Buenos días = Bom dia
+Buenas tardes = Boa tarde
+Buenas noches = Boa noite
+Nada sonando = Nada tocando
+
+# dock.rs
+Papelera (vacía) = Lixeira (vazia)
+
+# editor.rs
+Nombre = Nome
+Duplicar = Duplicar
+Quitar = Remover
+Agregar una pieza = Adicionar uma peça
+Agujas = Relógio
+Clima = Clima
+Tareas = Tarefas
+Accesos = Atalhos
+Agrega piezas desde aquí abajo = Adicione peças aqui embaixo
+Fecha que se espera (año-mes-día) = Data esperada (ano-mês-dia)
+De dónde sale el dato = De onde vem o dado
+https://… o la ruta de un archivo = https://… ou o caminho de um arquivo
+Qué parte tomar, si es JSON = Qual parte usar, se for JSON
+Leerlo cada = Ler a cada
+Ancho = Largura
+Alto = Altura
+Del tema = Do tema
+Color [de fondo] = Cor
+Portada = Capa
+Fondo [del widget] = Fundo
+Color del fondo = Cor do fundo
+Esquinas = Cantos
+El de la app = A do app
+Tipo de letra = Fonte
+Encima de las ventanas = Por cima das janelas
+Haz clic en una pieza del dibujo para cambiarla, moverla o agrandarla. = Clique em uma peça do desenho para alterá-la, movê-la ou aumentá-la.
+Lo que dice = O que diz
+Escribe algo = Escreva algo
+La nota = A nota
+Una tarea por línea = Uma tarefa por linha
+- Mi primera tarea = - Minha primeira tarefa
+Qué mide = O que mede
+Qué muestra = O que mostra
+Qué hace = O que faz
+Elegir una foto… = Escolher uma foto…
+Portada de la música = Capa da música
+App o archivo… = App ou arquivo…
+Carpeta… = Pasta…
+Agregar una página web = Adicionar uma página da web
+Escríbela y aprieta Intro = Digite e aperte Enter
+Estilo = Estilo
+Centro = Centro
+Alinear = Alinhar
+Normal [color] = Normal
+Suave = Suave
+Principal = Destaque
+Otro = Outra
+Color = Cor
+Elige el color = Escolha a cor
+Horizontal = Horizontal
+Vertical = Vertical
+También puedes moverla con las flechas del teclado y quitarla con Supr. = Você também pode movê-la com as setas do teclado e removê-la com Delete.
+
+# estilos.rs
+Original = Original
+Cristal = Vidro
+Píldora = Pílula
+Minimal = Minimal
+Recto = Reto
+Noche azul = Noite azul
+Neón = Neon
+Bosque = Floresta
+Café = Café
+Papel = Papel
+Pastel = Pastel
+Terminal = Terminal
+
+# fondos.rs
+Aurora = Aurora
+Olas = Ondas do mar
+Nebulosa = Nebulosa
+Viaje = Viagem
+Burbujas = Bolhas
+
+# fuentes.rs
+Sí = Sim
+No = Não
+
+# idioma.rs
+Cerrar las {n} ventanas = Fechar as {n} janelas
+
+# instalador.rs
+¿Quieres quitar RUSTLEEN de este equipo?\n\nTambién se borran sus ajustes, tus widgets y tus notas. Los de Seelen UI no se tocan. = Quer remover o RUSTLEEN deste computador?\n\nAs configurações dele, seus widgets e suas notas também serão apagados. Os do Seelen UI não são alterados.
+RUSTLEEN se quitó de este equipo. = O RUSTLEEN foi removido deste computador.
+Barra, dock y widgets livianos para Windows = Barra, dock e widgets leves para Windows
+
+# main.rs
+Windows no dejó completar la operación. = O Windows não deixou concluir a operação.
+No se pudo reproducir este video. Puede estar dañado, o a Windows le falta su formato. = Não foi possível reproduzir este vídeo. Ele pode estar danificado, ou o Windows não tem o formato dele.
+No se pudo mostrar el fondo animado. = Não foi possível mostrar o papel de parede animado.
+No se pudo cambiar el inicio con Windows. = Não foi possível alterar o início com o Windows.
+¿Guardar también tus notas, tareas, fotos y accesos directos?\n\nElige Sí si es un respaldo para ti, y No si lo vas a compartir. = Salvar também suas notas, tarefas, fotos e atalhos?\n\nEscolha Sim se for um backup para você, e Não se for compartilhar.
+No se pudo guardar el archivo. = Não foi possível salvar o arquivo.
+Sus widgets se van a conectar a: {sitios}. = Os widgets dele vão se conectar a: {sitios}.
+Sus widgets se van a conectar a: {sitios} y {n} más. = Os widgets dele vão se conectar a: {sitios} e mais {n}.
+¿Reemplazar tu configuración y tus widgets por los de este archivo? = Substituir suas configurações e seus widgets pelos deste arquivo?
+El archivo trae accesos a programas, fotos, archivos o aparatos de tu red.\n\n¿Lo guardaste tú? Si es de otra persona elige No, y se cargará sin ellos. = O arquivo traz atalhos para programas, fotos, arquivos ou aparelhos da sua rede.\n\nFoi você quem salvou? Se for de outra pessoa escolha Não, e ele será carregado sem eles.
+Ese archivo no es una configuración de RUSTLEEN. = Esse arquivo não é uma configuração do RUSTLEEN.
+¿Volver los colores, la barra y el dock a como venían?\n\nTus apps del dock y tus widgets no se tocan. = Voltar as cores, a barra e o dock a como vieram?\n\nSeus apps do dock e seus widgets não são alterados.
+
+# menus.rs
+Personalizar… = Personalizar…
+Agregar un widget… = Adicionar um widget…
+Fondo de pantalla… = Papel de parede…
+Comparar RAM con Seelen UI = Comparar RAM com o Seelen UI
+Cerrar RUSTLEEN = Fechar o RUSTLEEN
+Agregar otro widget… = Adicionar outro widget…
+Dejar todos fijos en su lugar = Deixar todos fixos no lugar
+Abrir = Abrir
+Abrir otra ventana = Abrir outra janela
+Quitar del dock = Desafixar do dock
+Fijar en el dock = Fixar no dock
+Cambiar imagen… = Trocar imagem…
+Volver a su imagen = Voltar à imagem original
+Cerrar la ventana = Fechar a janela
+Abrir la papelera = Abrir a Lixeira
+Vaciar la papelera… = Esvaziar a Lixeira…
+
+# modulos.rs
+Ventana activa = Janela ativa
+Fecha y hora = Data e hora
+Música = Música
+Memoria del PC = Memória do PC
+Bajada y subida = Download e upload
+Internet = Internet
+Notificaciones = Notificações
+RAM de esta app = RAM deste app
+Texto propio = Texto personalizado
+
+# musica.rs
+Tu canción = Sua música
+
+# panel.rs
+No se pudo medir la memoria. = Não foi possível medir a memória.
+{nombre}: {privada} en {procesos}{cpu} (reservada: {reservada}) = {nombre}: {privada} em {procesos}{cpu} (reservada: {reservada})
+{medida}, la última vez que estuvo abierto = {medida}, na última vez em que esteve aberto
+Seelen UI: no está abierto = Seelen UI: não está aberto
+RAM en uso (memoria privada) = RAM em uso (memória privada)
+Seelen UI hace más cosas que esta app. Para comparar parejo, deja activos en él solo la barra y el dock. = O Seelen UI faz mais coisas que este app. Para comparar de igual para igual, deixe ativos nele só a barra e o dock.
+Seelen UI está cerrado: su cifra es de la última vez que estuvo abierto. = O Seelen UI está fechado: o número dele é da última vez em que esteve aberto.
+Abre Seelen UI y la comparación aparecerá aquí. = Abra o Seelen UI e a comparação aparecerá aqui.
+RAM en uso = RAM em uso
+No está abierto = Não está aberto
+Copiado = Copiado
+Copiar resultado = Copiar resultado
+1 proceso = 1 processo
+{n} procesos = {n} processos
+{procesos}, {n} de WebView2 = {procesos}, {n} do WebView2
+
+# panel_ajustes.rs
+Mi widget = Meu widget
+Apariencia = Aparência
+Barra = Barra
+Dock = Dock
+Widgets = Widgets
+Fondo = Papel de parede
+General = Geral
+Deshacer = Desfazer
+Elige un estilo para partir, y después cambia lo que quieras. = Escolha um estilo para começar e depois mude o que quiser.
+El color principal = Cor escolhida
+Color de la barra y el dock = Cor da barra e do dock
+Según el modo = Conforme o modo
+Letra y forma = Fonte e forma
+La de Windows = A do Windows
+La de la app = A do app
+Seelen UI está abierto y ya muestra su barra: esta se ve solo mientras tienes los ajustes abiertos. Se cambia en General. = O Seelen UI está aberto e já mostra a barra dele: esta só aparece enquanto as configurações estão abertas. Isso se muda em Geral.
+Arrastra cada elemento al lado y en el orden que quieras. = Arraste cada item para o lado e a ordem que quiser.
+Forma y lugar = Forma e posição
+Agregar: = Adicionar:
+En tu escritorio = Na sua área de trabalho
+Haz clic en uno para cambiarlo. En el escritorio puedes arrastrarlo, y agrandarlo desde la esquina. = Clique em um para alterá-lo. Na área de trabalho você pode arrastá-lo e aumentá-lo pelo canto.
+Agregar = Adicionar
+Haz clic en uno y aparecerá en tu escritorio. Todos se pueden desarmar y cambiar, y con “En blanco” armas el tuyo. = Clique em um e ele aparecerá na sua área de trabalho. Todos podem ser desmontados e alterados, e com “Em branco” você monta o seu.
+Fondo de pantalla = Papel de parede
+Animados = Animados
+Mis archivos = Meus arquivos
+Pausar = Pausar
+Continuar = Continuar
+El de Windows [fondo] = O do Windows
+Agregar… = Adicionar…
+No encontré fondos de Wallpaper Engine en este equipo. = Não encontrei papéis de parede do Wallpaper Engine neste computador.
+Iniciar con Windows = Iniciar com o Windows
+Tu configuración = Suas configurações
+Guardar en un archivo… = Salvar em um arquivo…
+Cargar de un archivo… = Carregar de um arquivo…
+Volver al original… = Voltar ao original…
+El archivo lleva los colores, la barra, el dock y los widgets. Sirve de respaldo, o para compartir tu estilo. = O arquivo leva as cores, a barra, o dock e os widgets. Serve de backup ou para compartilhar seu estilo.
+Comparar RAM = Comparar RAM
+Traer mis apps y medidas = Trazer meus apps e medidas
+Esta app = Este app
+Avisar de un error o pedir una mejora = Avisar de um erro ou pedir uma melhoria
+Ver el código = Ver o código
+Los avisos y el código están en GitHub. Para escribir ahí hace falta una cuenta, que es gratis. = Os avisos e o código estão no GitHub. Para escrever lá é preciso ter uma conta, que é gratuita.
+RUSTLEEN {version} · © 2026 Peepklas · Software libre, licencia GPL 3 · El clima viene de Open-Meteo.com = RUSTLEEN {version} · © 2026 Peepklas · Software livre, licença GPL 3 · O clima vem do Open-Meteo.com
+Ciudad del clima = Cidade do clima
+Santiago, Chile = São Paulo, Brasil
+La barra y el dock están apagados. Para volver a estos ajustes, abre RUSTLEEN otra vez. = A barra e o dock estão desligados. Para voltar a estas configurações, abra o RUSTLEEN de novo.
+Seelen UI está abierto y ya muestra su dock: este se ve solo mientras tienes los ajustes abiertos. Se cambia en General. = O Seelen UI está aberto e já mostra o dock dele: este só aparece enquanto as configurações estão abertas. Isso se muda em Geral.
+Qué mostrar = O que mostrar
+Tus apps = Seus apps
+Haz clic en una para ponerle otra imagen. Para ordenarlas, arrástralas en el dock, y con el clic derecho las fijas o las quitas. = Clique em um para trocar a imagem. Para ordená-los, arraste-os no dock, e com o botão direito você os fixa ou remove.
+Elige un video o una foto = Escolha um vídeo ou uma foto
+Videos y fotos = Vídeos e fotos
+Elige una foto = Escolha uma foto
+Fotos = Fotos
+Elige una imagen = Escolha uma imagem
+Imágenes, íconos y programas = Imagens, ícones e programas
+Elige una app o un archivo = Escolha um app ou um arquivo
+Todo = Tudo
+Elige una carpeta = Escolha uma pasta
+Carpetas = Pastas
+Elige una configuración guardada = Escolha uma configuração salva
+Configuración de RUSTLEEN = Configuração do RUSTLEEN
+Guardar mi configuración = Salvar minha configuração
+Mi estilo = Meu estilo
+
+# pintar_widget.rs
+Haz clic para escribir = Clique para escrever
+1.004 [de muestra] = 5,40
+Clic derecho para elegir la foto = Clique com o botão direito para escolher a foto
+{n} más arriba = mais {n} acima
+{n} más abajo = mais {n} abaixo
+Agrega tus accesos en los ajustes = Adicione seus atalhos nas configurações
+
+# reloj.rs
+hoy = hoje
+
+# ui.rs
+Ver todos = Ver todos
+Menos = Menos
+Insertar un dato: = Inserir um dado:
+
+# ventana_activa.rs
+Escritorio = Área de trabalho
+
+# wallpaper_engine.rs
+Sin título = Sem título
+
+# widgets.rs
+Texto = Texto
+Normal = Normal
+Fuerte = Negrito
+Fina = Fina
+Párrafo = Parágrafo
+Continua = Contínua
+Por partes = Em partes
+Anillo = Anel
+Grosor = Espessura
+Entero = Inteiro
+Medidor = Medidor
+Gráfico = Gráfico
+Con relleno = Com preenchimento
+Solo línea = Só linha
+Barras = Barras
+Imagen = Imagem
+Llenar = Preencher
+Entera = Inteira
+Rellena = Preenchida
+Solo borde = Só borda
+Reloj de agujas = Relógio de ponteiros
+Con puntos = Com pontos
+Con números = Com números
+Limpio = Limpo
+Calendario = Calendário
+Parte en lunes = Começa na segunda
+Parte en domingo = Começa no domingo
+Ícono del clima = Ícone do clima
+Hoy = Hoje
+Pronóstico = Previsão
+5 días = 5 dias
+3 días = 3 dias
+Ondas = Ondas
+Separación = Espaçamento
+Al centro = Ao centro
+Onda = Onda
+Botón = Botão
+Con fondo = Com fundo
+Nota = Nota
+Lista de tareas = Lista de tarefas
+Accesos directos = Atalhos
+Con nombres = Com nomes
+Solo íconos = Só ícones
+Canción anterior = Música anterior
+Pausar o seguir = Pausar ou continuar
+Canción siguiente = Próxima música
+Silenciar = Silenciar
+Menú Inicio = Menu Iniciar
+Captura de pantalla = Captura de tela
+Bloquear el equipo = Bloquear o computador
+Abrir los ajustes = Abrir as configurações

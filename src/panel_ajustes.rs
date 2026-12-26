@@ -14,6 +14,7 @@ use crate::editor;
 use crate::estilos::ESTILOS;
 use crate::fondos::{self, EFECTOS, Fondo, PALETAS};
 use crate::fuentes;
+use crate::idioma::{tr, tr_con};
 use crate::imagenes;
 use crate::lienzo::{Caja, Color, Imagen, Lienzo};
 use crate::modulos::{Modulo, TODOS};
@@ -299,6 +300,14 @@ impl PanelAjustes {
         self.previas.clear();
     }
 
+    /// Con otro idioma cambian los widgets que vienen listos, y todas las miniaturas.
+    pub fn otro_idioma(&mut self) {
+        self.previas.clear();
+        if !self.galeria.is_empty() {
+            self.galeria = widgets::galeria();
+        }
+    }
+
     fn cerrar_todo(&mut self) {
         self.bajado = 0.0;
         self.color_abierto = None;
@@ -575,7 +584,7 @@ impl PanelAjustes {
                 let mut w = modelo.copia();
                 let id = w.id;
                 if w.piezas.is_empty() {
-                    w.nombre = "Mi widget".into();
+                    w.nombre = tr("Mi widget").into();
                 }
                 // Arriba aparece uno más: se baja lo mismo, para que la galería no se corra.
                 self.bajado -= self.alto_de_los_puestos(ws.len());
@@ -963,12 +972,12 @@ impl PanelAjustes {
         ui.l.caja(columna, 0.0, tema.fondo.al(1.0));
         ui.l.caja(columna, 0.0, tema.realce.al(tema.realce.a as f32 / 255.0 * 0.5));
         let todas = [
-            (Pestana::Apariencia, "Apariencia", Icono::Pincel),
-            (Pestana::Barra, "Barra", Icono::BarraArriba),
-            (Pestana::Dock, "Dock", Icono::DockAbajo),
-            (Pestana::Widgets, "Widgets", Icono::Widgets),
-            (Pestana::Fondo, "Fondo", Icono::Fondo),
-            (Pestana::General, "General", Icono::Engranaje),
+            (Pestana::Apariencia, tr("Apariencia"), Icono::Pincel),
+            (Pestana::Barra, tr("Barra"), Icono::BarraArriba),
+            (Pestana::Dock, tr("Dock"), Icono::DockAbajo),
+            (Pestana::Widgets, tr("Widgets"), Icono::Widgets),
+            (Pestana::Fondo, tr("Fondo"), Icono::Fondo),
+            (Pestana::General, tr("General"), Icono::Engranaje),
         ];
         for (i, (cual, nombre, icono)) in todas.into_iter().enumerate() {
             let y = 20.0 + 42.0 * i as f32;
@@ -990,7 +999,7 @@ impl PanelAjustes {
         }
         // Abajo, deshacer y rehacer. Sirven para cualquier cambio, así que están siempre a la vista.
         let abajo = alto - 50.0;
-        let deshacer = if angosta { ("", abajo - 42.0, 38.0) } else { ("Deshacer", abajo, lista - 66.0) };
+        let deshacer = if angosta { ("", abajo - 42.0, 38.0) } else { (tr("Deshacer"), abajo, lista - 66.0) };
         for (icono, x, (texto, y, w), control, sirve) in
             [(Icono::Deshacer, 12.0, deshacer, Control::Deshacer, atras), (Icono::Rehacer, lista - 50.0, ("", abajo, 38.0), Control::Rehacer, adelante)]
         {
@@ -1010,8 +1019,8 @@ impl PanelAjustes {
     // ---- Páginas ----
 
     fn pagina_apariencia(&mut self, ui: &mut Ui, v: &Vista) {
-        ui.titulo("Apariencia");
-        ui.nota("Elige un estilo para partir, y después cambia lo que quieras.");
+        ui.titulo(tr("Apariencia"));
+        ui.nota(tr("Elige un estilo para partir, y después cambia lo que quieras."));
         let columnas = if ui.ancho > 900.0 { 6 } else { 4 };
         let (hueco, alto) = (12.0, 92.0);
         let w = (ui.ancho - hueco * (columnas - 1) as f32) / columnas as f32;
@@ -1024,21 +1033,31 @@ impl PanelAjustes {
             ui.l.imagen_redonda(c.x as i32, c.y as i32, &imagen, 9.0 * ui.s);
             marco(ui, c, 9.0, puesto, ui.es_encima(&control));
             let e = if puesto { Estilo::fuerte(12.5) } else { Estilo::normal(12.5) };
-            ui.texto(ESTILOS[i].nombre, x + 2.0, y + alto + 13.0, e, if puesto { ui.tema.texto } else { ui.tema.suave }, w);
+            ui.texto(tr(ESTILOS[i].nombre), x + 2.0, y + alto + 13.0, e, if puesto { ui.tema.texto } else { ui.tema.suave }, w);
             ui.zona(c, control);
         }
         ui.y += (alto + 30.0) * ESTILOS.len().div_ceil(columnas) as f32;
 
-        ui.seccion("Colores");
+        ui.seccion(tr("Colores"));
         let mut filas = vec![Fila::Op(Op::Modo), Fila::Op(Op::Acento)];
         if v.a.es(Op::Acento, "propio") {
-            filas.push(Fila::Color { texto: "El color principal", valor: Some(v.a.acento), cual: CualColor::Acento, automatico: None });
+            filas.push(Fila::Color { texto: tr("El color principal"), valor: Some(v.a.acento), cual: CualColor::Acento, automatico: None });
         }
-        filas.push(Fila::Color { texto: "Color de la barra y el dock", valor: v.a.color_barras, cual: CualColor::Barras, automatico: Some("Según el modo") });
+        filas.push(Fila::Color {
+            texto: tr("Color de la barra y el dock"),
+            valor: v.a.color_barras,
+            cual: CualColor::Barras,
+            automatico: Some(tr("Según el modo")),
+        });
         ui.tarjeta(&filas);
 
-        ui.seccion("Letra y forma");
-        ui.tarjeta(&[Fila::Letra("Tipo de letra", v.a.letra.clone(), CualLetra::App), Fila::Num(Num::Letra), Fila::Num(Num::Esquinas), Fila::Si(Si::Borde)]);
+        ui.seccion(tr("Letra y forma"));
+        ui.tarjeta(&[
+            Fila::Letra(tr("Tipo de letra"), v.a.letra.clone(), CualLetra::App),
+            Fila::Num(Num::Letra),
+            Fila::Num(Num::Esquinas),
+            Fila::Si(Si::Borde),
+        ]);
     }
 
     /// La vista previa de un estilo. También se guarda, porque son varias y no cambian.
@@ -1080,7 +1099,7 @@ impl PanelAjustes {
         ui.y = 28.0;
         ui.boton_icono(Icono::Volver, ui.x - 8.0, ui.y - 2.0, 32.0, Control::Volver);
         ui.x += 30.0;
-        ui.titulo("Tipo de letra");
+        ui.titulo(tr("Tipo de letra"));
         ui.x -= 30.0;
         let pagina = ui.l.alto as f32 / ui.s;
         ui.cortar(Some(ui.c(self.lista, ui.y, ui.l.ancho as f32 / ui.s - self.lista, pagina - ui.y)));
@@ -1109,8 +1128,8 @@ impl PanelAjustes {
             }
             let e = Estilo { letra: ui.t.letra(&nombre), ..Estilo::normal(15.0) };
             let texto = match (nombre.is_empty(), cual) {
-                (true, CualLetra::App) => "La de Windows",
-                (true, CualLetra::Widget) => "La de la app",
+                (true, CualLetra::App) => tr("La de Windows"),
+                (true, CualLetra::Widget) => tr("La de la app"),
                 _ => &nombre,
             };
             ui.texto(texto, x + 14.0, y + alto / 2.0, e, ui.tema.texto, w - 26.0);
@@ -1120,24 +1139,30 @@ impl PanelAjustes {
     }
 
     fn pagina_barra(&mut self, ui: &mut Ui, v: &Vista) {
-        ui.titulo("Barra");
+        ui.titulo(tr("Barra"));
         ui.tarjeta(&[Fila::Si(Si::VerBarra)]);
         if !v.a.si(Si::VerBarra) {
             como_volver(ui);
             return;
         }
         if v.cede.0 {
-            ui.nota("Seelen UI está abierto y ya muestra su barra: esta se ve solo mientras tienes los ajustes abiertos. Se cambia en General.");
+            ui.nota(tr("Seelen UI está abierto y ya muestra su barra: esta se ve solo mientras tienes los ajustes abiertos. Se cambia en General."));
         }
         ui.y += 4.0;
-        ui.nota("Arrastra cada elemento al lado y en el orden que quieras.");
+        ui.nota(tr("Arrastra cada elemento al lado y en el orden que quieras."));
         self.tablero_de_modulos(ui, v.a);
         if let Some((lado, i)) = self.modulo
             && let Some(Modulo::Texto(t)) = v.a.modulos[lado].get(i)
         {
-            ui.tarjeta(&[Fila::Parrafo { texto: "Lo que dice", valor: t.clone(), cual: CualTexto::Modulo(lado, i), pista: "Escribe algo", datos: true }]);
+            ui.tarjeta(&[Fila::Parrafo {
+                texto: tr("Lo que dice"),
+                valor: t.clone(),
+                cual: CualTexto::Modulo(lado, i),
+                pista: tr("Escribe algo"),
+                datos: true,
+            }]);
         }
-        ui.seccion("Forma y lugar");
+        ui.seccion(tr("Forma y lugar"));
         ui.tarjeta(&[
             Fila::Op(Op::LadoBarra),
             Fila::Op(Op::FormaBarra),
@@ -1146,10 +1171,10 @@ impl PanelAjustes {
             Fila::Num(Num::MargenBarra),
             Fila::Si(Si::EsconderBarra),
         ]);
-        ui.seccion("Fecha y hora");
+        ui.seccion(tr("Fecha y hora"));
         ui.tarjeta(&[Fila::Op(Op::Fecha), Fila::Si(Si::Hora12), Fila::Si(Si::Segundos)]);
         if v.a.modulos.iter().flatten().any(|m| *m == Modulo::Clima) {
-            ui.seccion("Clima");
+            ui.seccion(tr("Clima"));
             ui.tarjeta(&[ciudad(v.a)]);
             nota_del_clima(ui);
         }
@@ -1164,7 +1189,7 @@ impl PanelAjustes {
         let alto = 38.0 + PASO * filas + 6.0;
         let llevado = self.agarre.as_ref().filter(|g| g.movido).and_then(|g| if let Control::Modulo(l, i) = g.control { Some((l, i)) } else { None });
         let destino = llevado.and_then(|_| self.lugar_del_modulo(a));
-        for (lado, titulo) in ["Izquierda", "Centro", "Derecha"].into_iter().enumerate() {
+        for (lado, titulo) in [tr("Izquierda"), tr("Centro"), tr("Derecha")].into_iter().enumerate() {
             let x = ui.x + (w + hueco) * lado as f32;
             let c = ui.c(x, ui.y, w, alto);
             self.columnas[lado] = ui.c(x, ui.y + 34.0, w, alto - 34.0);
@@ -1198,10 +1223,10 @@ impl PanelAjustes {
         // Los que no están puestos.
         let puestos: Vec<&Modulo> = a.modulos.iter().flatten().collect();
         let mut x = 0.0;
-        let faltan = TODOS.iter().enumerate().filter(|(_, t)| !puestos.contains(&&t.0)).map(|(i, t)| (i, t.2));
-        ui.texto("Agregar:", ui.x + 2.0, ui.y + 17.0, Estilo::normal(12.5), ui.tema.suave, 80.0);
+        let faltan = TODOS.iter().enumerate().filter(|(_, t)| !puestos.contains(&&t.0)).map(|(i, t)| (i, tr(t.2)));
+        ui.texto(tr("Agregar:"), ui.x + 2.0, ui.y + 17.0, Estilo::normal(12.5), ui.tema.suave, 80.0);
         x += 62.0;
-        for (i, nombre) in faltan.chain([(TODOS.len(), "Texto propio")]) {
+        for (i, nombre) in faltan.chain([(TODOS.len(), tr("Texto propio"))]) {
             let w = ui.ancho_boton(nombre, true);
             if x + w > ui.ancho {
                 (x, ui.y) = (0.0, ui.y + 40.0);
@@ -1239,16 +1264,16 @@ impl PanelAjustes {
     }
 
     fn pagina_widgets(&mut self, ui: &mut Ui, v: &Vista) {
-        ui.titulo("Widgets");
+        ui.titulo(tr("Widgets"));
         ui.tarjeta(&[Fila::Si(Si::VerWidgets), Fila::Si(Si::WidgetsFijos), Fila::Si(Si::IconoReproductor), ciudad(v.a)]);
         nota_del_clima(ui);
         if !v.widgets.is_empty() {
-            ui.seccion("En tu escritorio");
-            ui.nota("Haz clic en uno para cambiarlo. En el escritorio puedes arrastrarlo, y agrandarlo desde la esquina.");
+            ui.seccion(tr("En tu escritorio"));
+            ui.nota(tr("Haz clic en uno para cambiarlo. En el escritorio puedes arrastrarlo, y agrandarlo desde la esquina."));
             self.rejilla(ui, v, v.widgets, |w, _| Control::AbrirWidget(w.id), true);
         }
-        ui.seccion("Agregar");
-        ui.nota("Haz clic en uno y aparecerá en tu escritorio. Todos se pueden desarmar y cambiar, y con “En blanco” armas el tuyo.");
+        ui.seccion(tr("Agregar"));
+        ui.nota(tr("Haz clic en uno y aparecerá en tu escritorio. Todos se pueden desarmar y cambiar, y con “En blanco” armas el tuyo."));
         let galeria = std::mem::take(&mut self.galeria);
         self.rejilla(ui, v, &galeria, |_, i| Control::AgregarWidget(i), false);
         self.galeria = galeria;
@@ -1296,6 +1321,7 @@ impl PanelAjustes {
         let mut h = DefaultHasher::new();
         let t = v.tema;
         (w.escribir(), medida, &v.a.letra, [t.fondo, t.texto, t.acento, t.contorno].map(Color::a_texto), t.fondo.a, (t.esquinas * 100.0) as i32).hash(&mut h);
+        crate::idioma::actual().clave().hash(&mut h);
         (d.t.wHour, d.t.wMinute, d.t.wDay).hash(&mut h);
         d.musica.as_ref().map(|m| (&m.titulo, m.caratula.as_ref().map(|c| c.huella))).hash(&mut h);
         d.clima.as_ref().map(|c| (&c.ciudad, c.temperatura as i32, c.codigo)).hash(&mut h);
@@ -1319,9 +1345,9 @@ impl PanelAjustes {
     }
 
     fn pagina_fondo(&mut self, ui: &mut Ui, v: &Vista) {
-        ui.titulo("Fondo de pantalla");
+        ui.titulo(tr("Fondo de pantalla"));
         let mut x = ui.x;
-        for (o, nombre) in [(Origen::Animados, "Animados"), (Origen::Archivos, "Mis archivos"), (Origen::WallpaperEngine, "Wallpaper Engine")] {
+        for (o, nombre) in [(Origen::Animados, tr("Animados")), (Origen::Archivos, tr("Mis archivos")), (Origen::WallpaperEngine, "Wallpaper Engine")] {
             x += ui.ficha(nombre, x, ui.y, self.origen == o, Control::Origen(o)) + 8.0;
         }
         ui.y += 44.0;
@@ -1333,7 +1359,7 @@ impl PanelAjustes {
             ui.tarjeta(&[Fila::Nota(""), Fila::Num(Num::Velocidad), Fila::Si(Si::FondoConMusica), Fila::Si(Si::PausarTapado), Fila::Si(Si::PausarBateria)]);
             // Los colores van en la primera fila, que quedó vacía para esto.
             let y = ui.y - 10.0 - FILA * 4.0 - 36.0;
-            ui.texto("Colores", ui.x + 16.0, y + 19.0, Estilo::normal(13.5), ui.tema.texto, 100.0);
+            ui.texto(tr("Colores"), ui.x + 16.0, y + 19.0, Estilo::normal(13.5), ui.tema.texto, 100.0);
             for (i, (_, colores)) in PALETAS.iter().enumerate() {
                 let [_, principal, luz] = if i == 0 { efecto.dato().colores } else { *colores };
                 let c = ui.c(ui.x + ui.ancho - 14.0 - 31.0 * (PALETAS.len() - i) as f32, y + 8.0, 23.0, 23.0);
@@ -1349,19 +1375,19 @@ impl PanelAjustes {
             ui.tarjeta(&[Fila::Si(Si::FondoConSonido), Fila::Si(Si::PausarTapado), Fila::Si(Si::PausarBateria)]);
         } else if let Fondo::WallpaperEngine(_) = a.fondo {
             ui.tarjeta(&[Fila::Botones(vec![
-                ("Pausar", Some(Icono::Pausa), Control::Accion(Accion::PausarMotor)),
-                ("Continuar", Some(Icono::Seguir), Control::Accion(Accion::SeguirMotor)),
+                (tr("Pausar"), Some(Icono::Pausa), Control::Accion(Accion::PausarMotor)),
+                (tr("Continuar"), Some(Icono::Seguir), Control::Accion(Accion::SeguirMotor)),
             ])]);
         }
 
         let mut fichas: Vec<(String, Miniatura, Control)> = Vec::new();
         match self.origen {
             Origen::Animados => {
-                fichas.push(("El de Windows".into(), Miniatura::Windows, Control::Fondo(Fondo::DeWindows)));
-                fichas.extend(EFECTOS.iter().map(|e| (e.nombre.to_string(), Miniatura::Propia(e.vista), Control::Fondo(Fondo::Animado(e.cual)))));
+                fichas.push((tr("El de Windows [fondo]").into(), Miniatura::Windows, Control::Fondo(Fondo::DeWindows)));
+                fichas.extend(EFECTOS.iter().map(|e| (tr(e.nombre).to_string(), Miniatura::Propia(e.vista), Control::Fondo(Fondo::Animado(e.cual)))));
             }
             Origen::Archivos => {
-                fichas.push(("Agregar…".into(), Miniatura::Mas, Control::Accion(Accion::AgregarFondo)));
+                fichas.push((tr("Agregar…").into(), Miniatura::Mas, Control::Accion(Accion::AgregarFondo)));
                 for ruta in &a.recientes {
                     let Some(f) = Fondo::de_archivo(ruta) else { continue };
                     fichas.push((widgets::nombre_de(ruta), Miniatura::Archivo(ruta.clone()), Control::Fondo(f)));
@@ -1374,7 +1400,7 @@ impl PanelAjustes {
                     (o.titulo.clone(), Miniatura::Archivo(o.vista.clone()), Control::Fondo(f))
                 }));
                 if fichas.is_empty() {
-                    ui.nota("No encontré fondos de Wallpaper Engine en este equipo.");
+                    ui.nota(tr("No encontré fondos de Wallpaper Engine en este equipo."));
                 }
             }
         }
@@ -1432,43 +1458,47 @@ impl PanelAjustes {
     }
 
     fn pagina_general(&mut self, ui: &mut Ui) {
-        ui.titulo("General");
+        ui.titulo(tr("General"));
         ui.tarjeta(&[
-            Fila::Interruptor("Iniciar con Windows", self.con_windows, Control::Accion(Accion::IniciarConWindows)),
+            Fila::Interruptor(tr("Iniciar con Windows"), self.con_windows, Control::Accion(Accion::IniciarConWindows)),
+            Fila::Op(Op::Idioma),
             Fila::Op(Op::Pantallas),
             Fila::Si(Si::Hora12),
             ciudad(ui.a),
         ]);
         nota_del_clima(ui);
-        ui.seccion("Tu configuración");
+        ui.seccion(tr("Tu configuración"));
         ui.tarjeta(&[
             Fila::Botones(vec![
-                ("Guardar en un archivo…", None, Control::Accion(Accion::GuardarEstilo)),
-                ("Cargar de un archivo…", None, Control::Accion(Accion::CargarEstilo)),
-                ("Volver al original…", None, Control::Accion(Accion::Restablecer)),
+                (tr("Guardar en un archivo…"), None, Control::Accion(Accion::GuardarEstilo)),
+                (tr("Cargar de un archivo…"), None, Control::Accion(Accion::CargarEstilo)),
+                (tr("Volver al original…"), None, Control::Accion(Accion::Restablecer)),
             ]),
-            Fila::Nota("El archivo lleva los colores, la barra, el dock y los widgets. Sirve de respaldo, o para compartir tu estilo."),
+            Fila::Nota(tr("El archivo lleva los colores, la barra, el dock y los widgets. Sirve de respaldo, o para compartir tu estilo.")),
         ]);
         ui.seccion("Seelen UI");
         ui.tarjeta(&[
             Fila::Si(Si::CederASeelen),
             Fila::Botones(vec![
-                ("Comparar RAM", None, Control::Accion(Accion::CompararRam)),
-                ("Traer mis apps y medidas", None, Control::Accion(Accion::TraerDeSeelen)),
+                (tr("Comparar RAM"), None, Control::Accion(Accion::CompararRam)),
+                (tr("Traer mis apps y medidas"), None, Control::Accion(Accion::TraerDeSeelen)),
             ]),
         ]);
-        ui.seccion("Esta app");
+        ui.seccion(tr("Esta app"));
         const AVISOS: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/issues/new/choose");
         ui.tarjeta(&[
             Fila::Botones(vec![
-                ("Avisar de un error o pedir una mejora", None, Control::Accion(Accion::AbrirPagina(AVISOS))),
-                ("Ver el código", None, Control::Accion(Accion::AbrirPagina(env!("CARGO_PKG_REPOSITORY")))),
-                ("Cerrar RUSTLEEN", None, Control::Accion(Accion::CerrarApp)),
+                (tr("Avisar de un error o pedir una mejora"), None, Control::Accion(Accion::AbrirPagina(AVISOS))),
+                (tr("Ver el código"), None, Control::Accion(Accion::AbrirPagina(env!("CARGO_PKG_REPOSITORY")))),
+                (tr("Cerrar RUSTLEEN"), None, Control::Accion(Accion::CerrarApp)),
             ]),
-            Fila::Nota("Los avisos y el código están en GitHub. Para escribir ahí hace falta una cuenta, que es gratis."),
+            Fila::Nota(tr("Los avisos y el código están en GitHub. Para escribir ahí hace falta una cuenta, que es gratis.")),
         ]);
         ui.y += 6.0;
-        ui.nota(concat!("RUSTLEEN ", env!("CARGO_PKG_VERSION"), " · © 2026 Peepklas · Software libre, licencia GPL 3 · El clima viene de Open-Meteo.com"));
+        ui.nota(&tr_con(
+            "RUSTLEEN {version} · © 2026 Peepklas · Software libre, licencia GPL 3 · El clima viene de Open-Meteo.com",
+            &[("version", &env!("CARGO_PKG_VERSION"))],
+        ));
     }
 }
 
@@ -1488,25 +1518,25 @@ pub fn nota_del_clima(ui: &mut Ui) {
 }
 
 pub fn ciudad(a: &Ajustes) -> Fila<'static> {
-    Fila::Campo { texto: "Ciudad del clima", valor: a.ciudad.clone(), cual: CualTexto::Ciudad, pista: "Santiago, Chile" }
+    Fila::Campo { texto: tr("Ciudad del clima"), valor: a.ciudad.clone(), cual: CualTexto::Ciudad, pista: tr("Santiago, Chile") }
 }
 
 /// Sin barra ni dock no queda dónde hacer clic derecho: hay que saber cómo volver.
 fn como_volver(ui: &mut Ui) {
     if !ui.a.si(Si::VerBarra) && !ui.a.si(Si::VerDock) {
-        ui.nota("La barra y el dock están apagados. Para volver a estos ajustes, abre RUSTLEEN otra vez.");
+        ui.nota(tr("La barra y el dock están apagados. Para volver a estos ajustes, abre RUSTLEEN otra vez."));
     }
 }
 
 fn pagina_dock(ui: &mut Ui, v: &Vista) {
-    ui.titulo("Dock");
+    ui.titulo(tr("Dock"));
     ui.tarjeta(&[Fila::Si(Si::VerDock)]);
     if !ui.a.si(Si::VerDock) {
         como_volver(ui);
         return;
     }
     if v.cede.1 {
-        ui.nota("Seelen UI está abierto y ya muestra su dock: este se ve solo mientras tienes los ajustes abiertos. Se cambia en General.");
+        ui.nota(tr("Seelen UI está abierto y ya muestra su dock: este se ve solo mientras tienes los ajustes abiertos. Se cambia en General."));
     }
     ui.tarjeta(&[
         Fila::Op(Op::LadoDock),
@@ -1520,7 +1550,7 @@ fn pagina_dock(ui: &mut Ui, v: &Vista) {
         Fila::Si(Si::NombresDock),
         Fila::Si(Si::EsconderDock),
     ]);
-    ui.seccion("Qué mostrar");
+    ui.seccion(tr("Qué mostrar"));
     ui.tarjeta(&[Fila::Si(Si::VerInicio), Fila::Si(Si::VerEscritorio), Fila::Si(Si::VerPapelera), Fila::Si(Si::IconosDeWindows)]);
     let mut musica = vec![Fila::Si(Si::VerMusica)];
     if ui.a.si(Si::VerMusica) {
@@ -1528,8 +1558,8 @@ fn pagina_dock(ui: &mut Ui, v: &Vista) {
     }
     ui.tarjeta(&musica);
     if !v.apps.is_empty() {
-        ui.seccion("Tus apps");
-        ui.nota("Haz clic en una para ponerle otra imagen. Para ordenarlas, arrástralas en el dock, y con el clic derecho las fijas o las quitas.");
+        ui.seccion(tr("Tus apps"));
+        ui.nota(tr("Haz clic en una para ponerle otra imagen. Para ordenarlas, arrástralas en el dock, y con el clic derecho las fijas o las quitas."));
         apps_del_dock(ui, &v.apps);
     }
 }
@@ -1669,16 +1699,16 @@ pub fn elegir_archivo(padre: HWND, que: Buscar) -> Option<String> {
     use windows::core::{GUID, HSTRING};
     let lista = |que: &[&str]| que.iter().map(|e| format!("*.{e}")).collect::<Vec<_>>().join(";");
     let (titulo, nombre, extensiones) = match que {
-        Buscar::Fondo => (w!("Elige un video o una foto"), w!("Videos y fotos"), format!("{};{}", lista(&fondos::VIDEOS), lista(&fondos::FOTOS))),
-        Buscar::Foto => (w!("Elige una foto"), w!("Fotos"), lista(&fondos::FOTOS)),
-        Buscar::Imagen => (w!("Elige una imagen"), w!("Imágenes, íconos y programas"), format!("{};{}", lista(&fondos::FOTOS), lista(&["ico", "exe", "lnk"]))),
-        Buscar::Programa => (w!("Elige una app o un archivo"), w!("Todo"), "*.*".into()),
-        Buscar::Carpeta => (w!("Elige una carpeta"), w!("Carpetas"), String::new()),
-        Buscar::Estilo => (w!("Elige una configuración guardada"), w!("Configuración de RUSTLEEN"), "*.rustleen;*.barranativa".into()),
-        Buscar::GuardarEstilo => (w!("Guardar mi configuración"), w!("Configuración de RUSTLEEN"), "*.rustleen".into()),
+        Buscar::Fondo => (tr("Elige un video o una foto"), tr("Videos y fotos"), format!("{};{}", lista(&fondos::VIDEOS), lista(&fondos::FOTOS))),
+        Buscar::Foto => (tr("Elige una foto"), tr("Fotos"), lista(&fondos::FOTOS)),
+        Buscar::Imagen => (tr("Elige una imagen"), tr("Imágenes, íconos y programas"), format!("{};{}", lista(&fondos::FOTOS), lista(&["ico", "exe", "lnk"]))),
+        Buscar::Programa => (tr("Elige una app o un archivo"), tr("Todo"), "*.*".into()),
+        Buscar::Carpeta => (tr("Elige una carpeta"), tr("Carpetas"), String::new()),
+        Buscar::Estilo => (tr("Elige una configuración guardada"), tr("Configuración de RUSTLEEN"), "*.rustleen;*.barranativa".into()),
+        Buscar::GuardarEstilo => (tr("Guardar mi configuración"), tr("Configuración de RUSTLEEN"), "*.rustleen".into()),
     };
-    let extensiones = HSTRING::from(extensiones);
-    let filtro = [COMDLG_FILTERSPEC { pszName: nombre, pszSpec: PCWSTR(extensiones.as_ptr()) }];
+    let (titulo, nombre, extensiones) = (HSTRING::from(titulo), HSTRING::from(nombre), HSTRING::from(extensiones));
+    let filtro = [COMDLG_FILTERSPEC { pszName: PCWSTR(nombre.as_ptr()), pszSpec: PCWSTR(extensiones.as_ptr()) }];
     unsafe {
         let clase: &GUID = if let Buscar::GuardarEstilo = que { &FileSaveDialog } else { &FileOpenDialog };
         let d: IFileDialog = CoCreateInstance(clase, None, CLSCTX_INPROC_SERVER).ok()?;
@@ -1694,9 +1724,9 @@ pub fn elegir_archivo(padre: HWND, que: Buscar) -> Option<String> {
         }
         if let Buscar::GuardarEstilo = que {
             d.SetDefaultExtension(w!("rustleen")).ok()?;
-            d.SetFileName(w!("Mi estilo")).ok()?;
+            d.SetFileName(&HSTRING::from(tr("Mi estilo"))).ok()?;
         }
-        d.SetTitle(titulo).ok()?;
+        d.SetTitle(&titulo).ok()?;
         d.Show(Some(padre)).ok()?;
         let ruta = d.GetResult().ok()?.GetDisplayName(SIGDN_FILESYSPATH).ok()?;
         let texto = ruta.to_string().ok();

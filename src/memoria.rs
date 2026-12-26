@@ -218,7 +218,7 @@ pub fn legible(bytes: u64) -> String {
 }
 
 fn con_coma(n: f64, unidad: &str) -> String {
-    format!("{n:.1} {unidad}").replace('.', ",")
+    crate::idioma::cifra(format!("{n:.1} {unidad}"))
 }
 
 #[cfg(test)]

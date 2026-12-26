@@ -8,6 +8,7 @@
 
 use crate::ajustes;
 use crate::fondos::CLASE_MOTOR;
+use crate::idioma::{self, tr};
 use std::io::ErrorKind;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
@@ -53,9 +54,9 @@ pub fn atender(argumento: Option<&str>, clase_control: PCWSTR) -> Result<bool> {
     }
 }
 
-/// "Instalar RUSTLEEN.exe" y copias como "Instalar RUSTLEEN (1).exe".
+/// "Instalar RUSTLEEN.exe" y copias como "Instalar RUSTLEEN (1).exe". También si alguien le puso el nombre en inglés.
 fn es_instalador(yo: &Path) -> bool {
-    yo.file_stem().is_some_and(|n| n.to_string_lossy().to_lowercase().starts_with("instalar"))
+    yo.file_stem().is_some_and(|n| ["instal", "setup"].iter().any(|parte| n.to_string_lossy().to_lowercase().starts_with(parte)))
 }
 
 fn instalar(yo: &Path, clase_control: PCWSTR) -> Result<()> {
@@ -102,9 +103,15 @@ fn reemplazar_a_barra_nativa() -> bool {
 }
 
 fn desinstalar(yo: &Path, clase_control: PCWSTR) -> Result<()> {
-    let pregunta = w!("¿Quieres quitar RUSTLEEN de este equipo?\n\nTambién se borran sus ajustes, tus widgets y tus notas. Los de Seelen UI no se tocan.");
+    // En el idioma que la persona eligió en los ajustes, mientras todavía existen.
+    if let Some(a) = ajustes::solo_ajustes() {
+        idioma::elegir(a.opcion(ajustes::Op::Idioma));
+    }
+    let pregunta =
+        HSTRING::from(tr("¿Quieres quitar RUSTLEEN de este equipo?\n\nTambién se borran sus ajustes, tus widgets y tus notas. Los de Seelen UI no se tocan."));
+    let listo = HSTRING::from(tr("RUSTLEEN se quitó de este equipo."));
     let titulo = w!("RUSTLEEN");
-    if unsafe { MessageBoxW(None, pregunta, titulo, MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) } != IDYES {
+    if unsafe { MessageBoxW(None, &pregunta, titulo, MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) } != IDYES {
         return Ok(());
     }
     cerrar_abierta(clase_control);
@@ -112,7 +119,7 @@ fn desinstalar(yo: &Path, clase_control: PCWSTR) -> Result<()> {
     ajustes::borrar(&ajustes::carpeta());
     iniciar_con_windows(false)?;
     comprobar(unsafe { RegDeleteTreeW(HKEY_CURRENT_USER, CLAVE_APP) })?;
-    unsafe { MessageBoxW(None, w!("RUSTLEEN se quitó de este equipo."), titulo, MB_OK | MB_ICONINFORMATION) };
+    unsafe { MessageBoxW(None, &listo, titulo, MB_OK | MB_ICONINFORMATION) };
 
     // Un programa abierto no puede borrar su propio archivo: lo hace Windows un momento después.
     // `rmdir` sin opciones solo quita la carpeta si quedó vacía.
@@ -204,7 +211,7 @@ fn crear_acceso(donde: &Path, programa: &Path, carpeta: &Path) -> Result<()> {
         acceso.SetPath(&HSTRING::from(programa.as_os_str()))?;
         acceso.SetWorkingDirectory(&HSTRING::from(carpeta.as_os_str()))?;
         acceso.SetIconLocation(&HSTRING::from(programa.as_os_str()), 0)?;
-        acceso.SetDescription(w!("Barra, dock y widgets livianos para Windows"))?;
+        acceso.SetDescription(&HSTRING::from(tr("Barra, dock y widgets livianos para Windows")))?;
         acceso.cast::<IPersistFile>()?.Save(&HSTRING::from(donde.as_os_str()), true)
     }
 }
@@ -259,6 +266,7 @@ mod pruebas {
     fn reconoce_al_instalador_por_su_nombre() {
         assert!(es_instalador(Path::new("Instalar RUSTLEEN.exe")));
         assert!(es_instalador(Path::new("instalar rustleen (1).exe")));
+        assert!(es_instalador(Path::new("Install-RUSTLEEN.exe")) && es_instalador(Path::new("Setup.exe")));
         assert!(!es_instalador(Path::new("RUSTLEEN.exe")));
         assert!(!es_instalador(Path::new("Instalar/RUSTLEEN.exe")));
     }

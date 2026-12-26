@@ -109,7 +109,13 @@ pub fn de_ejemplo() -> Musica {
         }
         Some(Caratula { imagen: Arc::new(l.como_imagen()), huella: 1 })
     };
-    Musica { titulo: "Tu canción".into(), artista: "Artista".into(), sonando: true, app: String::new(), caratula: DIBUJO.get_or_init(dibujar).clone() }
+    Musica {
+        titulo: crate::idioma::tr("Tu canción").into(),
+        artista: crate::idioma::tr("Artista").into(),
+        sonando: true,
+        app: String::new(),
+        caratula: DIBUJO.get_or_init(dibujar).clone(),
+    }
 }
 
 /// La portada en una medida justa. Se guarda, porque achicarla con cuidado toma su tiempo.

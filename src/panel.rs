@@ -3,6 +3,7 @@
 
 //! Panel que compara la RAM de Seelen UI con la de esta barra.
 
+use crate::idioma::{tr, tr_con};
 use crate::lienzo::{Caja, Lienzo};
 use crate::memoria::{self, Grupo, Medicion, legible, porcentaje_cpu};
 use crate::tema::Tema;
@@ -17,10 +18,6 @@ use windows::core::{PCWSTR, Result, w};
 const ANCHO: f32 = 360.0;
 const SOMBRA: f32 = 22.0;
 const RELLENO: f32 = 18.0;
-const NOTA: &str = "Seelen UI hace más cosas que esta app. Para comparar parejo, deja activos \
-                    en él solo la barra y el dock.";
-const NOTA_CERRADO: &str = "Abre Seelen UI y la comparación aparecerá aquí.";
-const NOTA_RECUERDO: &str = "Seelen UI está cerrado: su cifra es de la última vez que estuvo abierto.";
 
 pub struct Panel {
     pub ventana: HWND,
@@ -98,28 +95,32 @@ impl Panel {
 
     /// Texto para pegar en otra parte.
     fn resumen(&self) -> String {
-        let Some(m) = self.actual else { return "No se pudo medir la memoria.".into() };
+        let Some(m) = self.actual else { return tr("No se pudo medir la memoria.").into() };
         let linea = |nombre: &str, g: Grupo, cpu: Option<f32>| {
             let cpu = cpu.map_or(String::new(), |c| format!(", CPU {}", cpu_legible(c)));
-            format!("{nombre}: {} en {}{cpu} (reservada: {})", legible(g.privada), procesos(g), legible(g.reservada))
+            let (privada, reservada) = (legible(g.privada), legible(g.reservada));
+            tr_con(
+                "{nombre}: {privada} en {procesos}{cpu} (reservada: {reservada})",
+                &[("nombre", &nombre), ("privada", &privada), ("procesos", &procesos(g)), ("cpu", &cpu), ("reservada", &reservada)],
+            )
         };
         let seelen = match m.seelen {
             Some(g) => linea("Seelen UI", g, self.cpu.map(|c| c.0)),
             None => match self.recuerdo {
-                Some(g) => format!("{}, la última vez que estuvo abierto", linea("Seelen UI", g, None)),
-                None => "Seelen UI: no está abierto".into(),
+                Some(g) => tr_con("{medida}, la última vez que estuvo abierto", &[("medida", &linea("Seelen UI", g, None))]),
+                None => tr("Seelen UI: no está abierto").into(),
             },
         };
-        format!("RAM en uso (memoria privada)\r\n{seelen}\r\n{}", linea("RUSTLEEN", m.barra, self.cpu.map(|c| c.1)))
+        format!("{}\r\n{seelen}\r\n{}", tr("RAM en uso (memoria privada)"), linea("RUSTLEEN", m.barra, self.cpu.map(|c| c.1)))
     }
 
     pub fn pintar(&mut self, tema: &Tema, t: &Textos) {
         let s = self.escala;
         let abierto = self.actual.is_none_or(|m| m.seelen.is_some());
         let nota = match self.recuerdo {
-            _ if abierto => NOTA,
-            Some(_) => NOTA_RECUERDO,
-            None => NOTA_CERRADO,
+            _ if abierto => tr("Seelen UI hace más cosas que esta app. Para comparar parejo, deja activos en él solo la barra y el dock."),
+            Some(_) => tr("Seelen UI está cerrado: su cifra es de la última vez que estuvo abierto."),
+            None => tr("Abre Seelen UI y la comparación aparecerá aquí."),
         };
         let letra_nota = Estilo::normal(12.0 * s);
         let interior = (ANCHO - 2.0 * RELLENO) * s;
@@ -143,7 +144,7 @@ impl Panel {
 
         let x = c.x + RELLENO * s;
         let mut y = c.y + 27.0 * s;
-        t.linea(l, "RAM en uso", Estilo::fuerte(15.0 * s), tema.texto, x, t.base(y, Estilo::fuerte(15.0 * s)), interior);
+        t.linea(l, tr("RAM en uso"), Estilo::fuerte(15.0 * s), tema.texto, x, t.base(y, Estilo::fuerte(15.0 * s)), interior);
         y += 34.0 * s;
 
         let seelen = self.actual.and_then(|m| m.seelen).or(self.recuerdo);
@@ -161,7 +162,7 @@ impl Panel {
             t.linea(l, nombre, normal, tema.texto, x, t.base(y, normal), interior);
             match grupo {
                 Some(g) => a_la_derecha(l, &legible(g.privada), fuerte, tema.texto, y),
-                None => a_la_derecha(l, "No está abierto", normal, tema.suave, y),
+                None => a_la_derecha(l, tr("No está abierto"), normal, tema.suave, y),
             }
             let carril = Caja::nueva(x, y + 15.0 * s, interior, 8.0 * s);
             l.caja(carril, 4.0 * s, tema.carril);
@@ -179,7 +180,7 @@ impl Panel {
         y -= 5.0 * s;
         t.parrafo(l, nota, letra_nota, tema.suave, x, y, interior);
 
-        let texto = if self.copiado { "Copiado" } else { "Copiar resultado" };
+        let texto = if self.copiado { tr("Copiado") } else { tr("Copiar resultado") };
         let letra = Estilo::fuerte(12.5 * s);
         let w = t.ancho(texto, letra);
         self.boton = Caja::nueva(x + interior - w - 10.0 * s, c.y + c.h - 40.0 * s, w + 20.0 * s, 28.0 * s);
@@ -216,12 +217,12 @@ impl Panel {
 }
 
 fn cpu_legible(c: f32) -> String {
-    format!("{c:.1}%").replace('.', ",")
+    crate::idioma::cifra(format!("{c:.1}%"))
 }
 
 fn procesos(g: Grupo) -> String {
-    let base = if g.procesos == 1 { "1 proceso".to_string() } else { format!("{} procesos", g.procesos) };
-    if g.webview > 0 { format!("{base}, {} de WebView2", g.webview) } else { base }
+    let base = if g.procesos == 1 { tr("1 proceso").to_string() } else { tr_con("{n} procesos", &[("n", &g.procesos)]) };
+    if g.webview > 0 { tr_con("{procesos}, {n} de WebView2", &[("procesos", &base), ("n", &g.webview)]) } else { base }
 }
 
 fn copiar(ventana: HWND, texto: &str) -> Result<()> {

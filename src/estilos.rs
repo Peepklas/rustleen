@@ -83,6 +83,12 @@ mod pruebas {
     use super::*;
 
     #[test]
+    fn todos_los_nombres_estan_en_los_otros_idiomas() {
+        let faltan: Vec<_> = ESTILOS.iter().map(|e| e.nombre).filter(|t| !crate::idioma::traducido(t)).collect();
+        assert!(faltan.is_empty(), "faltan en en.txt o en pt.txt: {faltan:?}");
+    }
+
+    #[test]
     fn cada_estilo_se_reconoce_solo() {
         let mut a = Ajustes::default();
         for (i, e) in ESTILOS.iter().enumerate() {

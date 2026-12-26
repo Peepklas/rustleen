@@ -5,6 +5,7 @@
 //!
 //! Se pregunta solo si hay algo que lo muestre, cada media hora.
 
+use crate::idioma::{self, Idioma, tr, tr_con};
 use crate::internet::{self, Tipo};
 use crate::json::Json;
 use crate::reloj;
@@ -31,8 +32,8 @@ pub struct Clima {
 
 #[derive(Clone, PartialEq, Debug, Default)]
 pub struct Dia {
-    /// "jue"
-    pub nombre: String,
+    /// Qué día de la semana es, con el domingo en 0. Sin eso, es hoy.
+    pub dia: Option<u8>,
     pub codigo: u8,
     pub maxima: f32,
     pub minima: f32,
@@ -64,14 +65,16 @@ impl Falla {
 
     /// Lo que se muestra en los ajustes.
     pub fn explicada(self) -> String {
-        let quien = "Open-Meteo.com, de donde viene el clima,";
         match self {
-            Falla::NoEsta => "No encontré esa ciudad. Prueba escribiéndola junto con su país, como «Santiago, Chile».".into(),
-            Falla::SinConexion(n) => {
-                format!("{quien} no contesta (error {n}). Puede ser la conexión a internet: se vuelve a preguntar en un minuto.")
+            Falla::NoEsta => tr("No encontré esa ciudad. Prueba escribiéndola junto con su país, como «Santiago, Chile».").into(),
+            Falla::SinConexion(n) => tr_con(
+                "Open-Meteo.com, de donde viene el clima, no contesta (error {n}). Puede ser la conexión a internet: se vuelve a preguntar en un minuto.",
+                &[("n", &n)],
+            ),
+            Falla::Respondio(n) => {
+                tr_con("Open-Meteo.com, de donde viene el clima, contestó con el error {n}. Se vuelve a preguntar en un rato.", &[("n", &n)])
             }
-            Falla::Respondio(n) => format!("{quien} contestó con el error {n}. Se vuelve a preguntar en un rato."),
-            Falla::NoSeEntiende => format!("{quien} contestó algo que no se entiende. Se vuelve a preguntar en un rato."),
+            Falla::NoSeEntiende => tr("Open-Meteo.com, de donde viene el clima, contestó algo que no se entiende. Se vuelve a preguntar en un rato.").into(),
         }
     }
 }
@@ -98,11 +101,11 @@ pub fn falla(ciudad: &str) -> Option<Falla> {
 /// Lo que va en un widget mientras no hay clima.
 pub fn en_su_lugar(ciudad: &str) -> &'static str {
     match falla(ciudad) {
-        _ if ciudad.is_empty() => "Elige tu ciudad en los ajustes",
-        None => "Buscando el clima…",
-        Some(Falla::NoEsta) => "No encontré esa ciudad",
-        Some(Falla::SinConexion(_)) => "Sin conexión",
-        Some(_) => "El clima no responde",
+        _ if ciudad.is_empty() => tr("Elige tu ciudad en los ajustes"),
+        None => tr("Buscando el clima…"),
+        Some(Falla::NoEsta) => tr("No encontré esa ciudad"),
+        Some(Falla::SinConexion(_)) => tr("Sin conexión"),
+        Some(_) => tr("El clima no responde"),
     }
 }
 
@@ -152,7 +155,7 @@ fn leer(url: String) -> Result<Json, Falla> {
 
 fn pedir(ciudad: &str) -> Result<Clima, Falla> {
     let nombre = internet::codificar(ciudad);
-    let lugares = leer(format!("{}/v1/search?name={nombre}&count=1&language=es&format=json", servidor("geocoding-api")))?;
+    let lugares = leer(format!("{}/v1/search?name={nombre}&count=1&language={}&format=json", servidor("geocoding-api"), idioma::actual().clave()))?;
     let lugar = lugares.en("results").elemento(0);
     let (Some(lat), Some(lon)) = (lugar.en("latitude").numero(), lugar.en("longitude").numero()) else { return Err(Falla::NoEsta) };
     let pronostico = leer(format!(
@@ -172,7 +175,7 @@ fn desde(j: &Json, ciudad: &str) -> Option<Clima> {
     let cuantos = diario.en("time").largo();
     let dias = (0..cuantos)
         .map(|i| Dia {
-            nombre: diario.en("time").elemento(i).texto().and_then(dia_de_la_semana).unwrap_or_default().to_string(),
+            dia: diario.en("time").elemento(i).texto().and_then(dia_de_la_semana),
             codigo: del_dia("weather_code", i) as u8,
             maxima: del_dia("temperature_2m_max", i),
             minima: del_dia("temperature_2m_min", i),
@@ -191,26 +194,26 @@ fn desde(j: &Json, ciudad: &str) -> Option<Clima> {
     })
 }
 
-/// De "2026-12-23" a "mié".
-fn dia_de_la_semana(fecha: &str) -> Option<&'static str> {
+/// De "2026-12-23" a 3, que es miércoles.
+fn dia_de_la_semana(fecha: &str) -> Option<u8> {
     let (anio, mes, dia) = reloj::leer_fecha(fecha)?;
-    Some(reloj::DIAS[((reloj::dia_absoluto(anio, mes, dia) + 3) % 7) as usize])
+    Some(((reloj::dia_absoluto(anio, mes, dia) + 3) % 7) as u8)
 }
 
 pub fn descripcion(codigo: u8) -> &'static str {
     match codigo {
-        0 => "Despejado",
-        1 => "Casi despejado",
-        2 => "Parcialmente nublado",
-        3 => "Nublado",
-        45 | 48 => "Neblina",
-        51..=57 => "Llovizna",
-        61..=67 => "Lluvia",
-        71..=77 => "Nieve",
-        80..=82 => "Chubascos",
-        85 | 86 => "Chubascos de nieve",
-        95..=99 => "Tormenta eléctrica",
-        _ => "Sin datos",
+        0 => tr("Despejado"),
+        1 => tr("Casi despejado"),
+        2 => tr("Parcialmente nublado"),
+        3 => tr("Nublado"),
+        45 | 48 => tr("Neblina"),
+        51..=57 => tr("Llovizna"),
+        61..=67 => tr("Lluvia"),
+        71..=77 => tr("Nieve"),
+        80..=82 => tr("Chubascos"),
+        85 | 86 => tr("Chubascos de nieve"),
+        95..=99 => tr("Tormenta eléctrica"),
+        _ => tr("Sin datos"),
     }
 }
 
@@ -219,7 +222,14 @@ pub fn ciudad_probable() -> &'static str {
     let mut z = DYNAMIC_TIME_ZONE_INFORMATION::default();
     unsafe { GetDynamicTimeZoneInformation(&mut z) };
     let largo = z.TimeZoneKeyName.iter().position(|c| *c == 0).unwrap_or(z.TimeZoneKeyName.len());
-    match String::from_utf16_lossy(&z.TimeZoneKeyName[..largo]).as_str() {
+    let zona = String::from_utf16_lossy(&z.TimeZoneKeyName[..largo]);
+    // Algunas zonas cubren países de varios idiomas: ahí se elige por el de la app.
+    match (zona.as_str(), idioma::actual()) {
+        ("GMT Standard Time", Idioma::Pt) => return "Lisboa",
+        ("Romance Standard Time", Idioma::En | Idioma::Pt) => return "Paris",
+        _ => {}
+    }
+    match zona.as_str() {
         "Pacific SA Standard Time" => "Santiago, Chile",
         "Magallanes Standard Time" => "Punta Arenas, Chile",
         "Argentina Standard Time" => "Buenos Aires, Argentina",
@@ -231,6 +241,29 @@ pub fn ciudad_probable() -> &'static str {
         "Central America Standard Time" => "Ciudad de Guatemala",
         "Central Standard Time (Mexico)" => "Ciudad de México",
         "Romance Standard Time" => "Madrid, España",
+        "E. South America Standard Time" => "São Paulo",
+        "Central Brazilian Standard Time" => "Cuiabá",
+        "SA Eastern Standard Time" => "Fortaleza",
+        "Bahia Standard Time" => "Salvador, Brasil",
+        "Eastern Standard Time" => "New York",
+        "Central Standard Time" => "Chicago",
+        "Mountain Standard Time" => "Denver",
+        "US Mountain Standard Time" => "Phoenix",
+        "Pacific Standard Time" => "Los Angeles",
+        "Alaskan Standard Time" => "Anchorage",
+        "Hawaiian Standard Time" => "Honolulu",
+        "Atlantic Standard Time" => "Halifax",
+        "GMT Standard Time" => "London",
+        "W. Europe Standard Time" => "Berlin",
+        "Central European Standard Time" => "Warsaw",
+        "Central Europe Standard Time" => "Prague",
+        "India Standard Time" => "New Delhi",
+        "China Standard Time" => "Beijing",
+        "Tokyo Standard Time" => "Tokyo",
+        "Singapore Standard Time" => "Singapore",
+        "AUS Eastern Standard Time" => "Sydney",
+        "New Zealand Standard Time" => "Auckland",
+        "South Africa Standard Time" => "Johannesburg",
         _ => "",
     }
 }
@@ -245,10 +278,10 @@ mod pruebas {
             "daily":{"time":["2026-12-23","2026-12-24"],"weather_code":[0,61],"temperature_2m_max":[31.2,29.8],"temperature_2m_min":[14.0,13.1],"precipitation_probability_max":[0,65]}}"#;
         let c = desde(&Json::leer(j).unwrap(), "Santiago").unwrap();
         assert_eq!((c.temperatura, c.codigo, c.de_dia, c.dias.len()), (24.3, 2, false, 2));
-        assert_eq!((c.dias[1].nombre.as_str(), c.dias[1].codigo, c.dias[1].lluvia), ("jue", 61, 65.0));
+        assert_eq!((c.dias[1].dia, c.dias[1].codigo, c.dias[1].lluvia), (Some(4), 61, 65.0));
         assert!(desde(&Json::leer("{}").unwrap(), "x").is_none());
-        assert_eq!(dia_de_la_semana("2027-01-01"), Some("vie"));
-        assert_eq!((dia_de_la_semana("0000-00-00"), dia_de_la_semana("20262026-12-23"), dia_de_la_semana("0001-01-01")), (None, None, Some("lun")));
+        assert_eq!(dia_de_la_semana("2027-01-01"), Some(5));
+        assert_eq!((dia_de_la_semana("0000-00-00"), dia_de_la_semana("20262026-12-23"), dia_de_la_semana("0001-01-01")), (None, None, Some(1)));
     }
 
     /// Le pregunta al servicio de verdad. Se corre aparte, con `cargo test contesta -- --ignored --nocapture`.

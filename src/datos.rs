@@ -7,6 +7,7 @@
 use crate::audio::Volumen;
 use crate::bateria::Bateria;
 use crate::clima::{self, Clima};
+use crate::idioma::{self, tr};
 use crate::memoria;
 use crate::musica::{self, Musica};
 use crate::reloj;
@@ -172,13 +173,13 @@ impl Datos {
     /// Unos de mentira pero creíbles, para las vistas previas.
     pub fn de_muestra(reales: &Datos) -> Self {
         let ola = |f: f32, base: f32, alto: f32| (0..HISTORIA).map(|i| base + alto * (i as f32 * f).sin() * (i as f32 * f * 0.37).cos()).collect();
-        let dia = |nombre: &str, codigo, maxima, minima| clima::Dia { nombre: nombre.into(), codigo, maxima, minima, lluvia: 10.0 };
+        let dia = |dia: Option<u8>, codigo, maxima, minima| clima::Dia { dia, codigo, maxima, minima, lluvia: 10.0 };
         Self {
             hora12: reales.hora12,
             icono_reproductor: reales.icono_reproductor,
             musica: reales.musica.clone().or_else(|| Some(musica::de_ejemplo())),
             clima: reales.clima.clone().or(Some(Clima {
-                ciudad: "Tu ciudad".into(),
+                ciudad: tr("Tu ciudad").into(),
                 temperatura: 24.0,
                 sensacion: 23.0,
                 humedad: 41.0,
@@ -186,12 +187,12 @@ impl Datos {
                 codigo: 1,
                 de_dia: true,
                 dias: vec![
-                    dia("hoy", 1, 29.0, 14.0),
-                    dia("jue", 0, 31.0, 15.0),
-                    dia("vie", 2, 28.0, 13.0),
-                    dia("sáb", 61, 21.0, 12.0),
-                    dia("dom", 3, 23.0, 11.0),
-                    dia("lun", 0, 27.0, 12.0),
+                    dia(None, 1, 29.0, 14.0),
+                    dia(Some(4), 0, 31.0, 15.0),
+                    dia(Some(5), 2, 28.0, 13.0),
+                    dia(Some(6), 61, 21.0, 12.0),
+                    dia(Some(0), 3, 23.0, 11.0),
+                    dia(Some(1), 0, 27.0, 12.0),
                 ],
             })),
             volumen: reales.volumen.or(Some(Volumen { nivel: 40, silencio: false })),
@@ -304,13 +305,13 @@ impl Datos {
             "mes" => reloj::mes(t.wMonth).into(),
             "año" | "anio" => t.wYear.to_string(),
             "saludo" => match h {
-                5..=11 => "Buenos días",
-                12..=19 => "Buenas tardes",
-                _ => "Buenas noches",
+                5..=11 => tr("Buenos días"),
+                12..=19 => tr("Buenas tardes"),
+                _ => tr("Buenas noches"),
             }
             .into(),
             "usuario" => self.usuario.clone(),
-            "cancion" => self.musica.as_ref().map_or("Nada sonando".into(), |m| m.titulo.clone()),
+            "cancion" => self.musica.as_ref().map_or(tr("Nada sonando").into(), |m| m.titulo.clone()),
             "artista" => self.musica.as_ref().map_or(String::new(), |m| m.artista.clone()),
             "minuto_cancion" => musica::avance().map_or(String::new(), |a| minutos(a.0)),
             "largo_cancion" => musica::avance().map_or(String::new(), |a| minutos(a.1)),
@@ -400,7 +401,7 @@ fn minutos(segundos: f32) -> String {
 
 fn velocidad(bytes: f32) -> String {
     let kb = bytes / 1024.0;
-    if kb >= 1000.0 { format!("{:.1} MB/s", kb / 1024.0).replace('.', ",") } else { format!("{kb:.0} KB/s") }
+    if kb >= 1000.0 { idioma::cifra(format!("{:.1} MB/s", kb / 1024.0)) } else { format!("{kb:.0} KB/s") }
 }
 
 /// Todo lo que ha entrado y salido por las tarjetas de red de verdad, sin contar las que otros programas simulan.
@@ -444,6 +445,12 @@ fn usuario() -> String {
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    #[test]
+    fn todos_los_nombres_estan_en_los_otros_idiomas() {
+        let faltan: Vec<_> = PARA_TEXTO.iter().chain(&PARA_MEDIR).chain(&PARA_GRAFICO).map(|d| d.1).filter(|t| !idioma::traducido(t)).collect();
+        assert!(faltan.is_empty(), "faltan en en.txt o en pt.txt: {faltan:?}");
+    }
 
     fn datos() -> Datos {
         let mut d = Datos::de_muestra(&Datos::nuevos());

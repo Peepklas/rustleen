@@ -3,6 +3,8 @@
 
 //! Las piezas que se pueden poner en la barra, en el orden y el lado que cada uno quiera.
 
+use crate::idioma::tr;
+
 #[derive(Clone, PartialEq, Debug)]
 pub enum Modulo {
     Inicio,
@@ -45,9 +47,9 @@ pub const TODOS: [(Modulo, &str, &str); 14] = [
 impl Modulo {
     pub fn nombre(&self) -> String {
         match self {
-            Modulo::Texto(t) if t.trim().is_empty() => "Texto propio".into(),
+            Modulo::Texto(t) if t.trim().is_empty() => tr("Texto propio").into(),
             Modulo::Texto(t) => format!("“{t}”"),
-            m => TODOS.iter().find(|(x, ..)| x == m).map_or("", |t| t.2).into(),
+            m => TODOS.iter().find(|(x, ..)| x == m).map_or("", |t| tr(t.2)).into(),
         }
     }
 
@@ -76,6 +78,12 @@ impl Modulo {
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    #[test]
+    fn todos_los_nombres_estan_en_los_otros_idiomas() {
+        let faltan: Vec<_> = TODOS.iter().map(|m| m.2).filter(|t| !crate::idioma::traducido(t)).collect();
+        assert!(faltan.is_empty(), "faltan en en.txt o en pt.txt: {faltan:?}");
+    }
 
     #[test]
     fn van_y_vuelven() {

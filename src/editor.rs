@@ -6,6 +6,7 @@
 
 use crate::datos::{Datos, PARA_GRAFICO, PARA_MEDIR};
 use crate::fuentes;
+use crate::idioma::tr;
 use crate::lienzo::Caja;
 use crate::panel_ajustes::{PanelAjustes, Respuesta, Vista, ciudad, nota_del_clima, telon};
 use crate::pintar_widget::{self, Escena, tema_de};
@@ -271,10 +272,10 @@ pub fn pagina(panel: &mut PanelAjustes, ui: &mut Ui, w: &Widget, v: &Vista, alto
     let (x0, ancho, y0) = (ui.x, ui.ancho, 24.0);
     // Arriba, su nombre y lo que se puede hacer con él.
     ui.boton_icono(Icono::Volver, x0 - 10.0, y0, 34.0, Control::Volver);
-    ui.campo(Caja::nueva(x0 + 30.0, y0, 250.0, 34.0), &w.nombre, CualTexto::Nombre, "Nombre", false);
+    ui.campo(Caja::nueva(x0 + 30.0, y0, 250.0, 34.0), &w.nombre, CualTexto::Nombre, tr("Nombre"), false);
     let mut bx = x0 + 292.0;
-    bx += ui.boton("Duplicar", Some(Icono::Duplicar), bx, y0, Control::DuplicarWidget(w.id)) + 8.0;
-    ui.boton("Quitar", Some(Icono::Papelera { llena: false }), bx, y0, Control::QuitarWidget(w.id));
+    bx += ui.boton(tr("Duplicar"), Some(Icono::Duplicar), bx, y0, Control::DuplicarWidget(w.id)) + 8.0;
+    ui.boton(tr("Quitar"), Some(Icono::Papelera { llena: false }), bx, y0, Control::QuitarWidget(w.id));
 
     let hueco = 20.0;
     let izquierda = (ancho * 0.55).round();
@@ -284,7 +285,7 @@ pub fn pagina(panel: &mut PanelAjustes, ui: &mut Ui, w: &Widget, v: &Vista, alto
     tablero(panel, ui, w, v, Caja::nueva(x0, arriba, izquierda, alto_tablero));
 
     let y = arriba + alto_tablero + 10.0;
-    ui.texto("Agregar una pieza", x0, y + 11.0, Estilo::fuerte(13.5), ui.tema.texto, 300.0);
+    ui.texto(tr("Agregar una pieza"), x0, y + 11.0, Estilo::fuerte(13.5), ui.tema.texto, 300.0);
     let ancho_ficha = (izquierda - 12.0) / 3.0;
     for (i, t) in TIPOS.iter().enumerate() {
         let (fx, fy) = (x0 + (ancho_ficha + 6.0) * (i % 3) as f32, y + 28.0 + 38.0 * (i / 3) as f32);
@@ -295,12 +296,12 @@ pub fn pagina(panel: &mut PanelAjustes, ui: &mut Ui, w: &Widget, v: &Vista, alto
         // Si el nombre no cabe, va abreviado.
         let sitio = ancho_ficha - 38.0;
         let nombre = match t.tipo {
-            _ if ui.ancho_texto(t.nombre, Estilo::normal(12.5)) <= sitio => t.nombre,
-            Tipo::Reloj => "Agujas",
-            Tipo::Clima => "Clima",
-            Tipo::Tareas => "Tareas",
-            Tipo::Accesos => "Accesos",
-            _ => t.nombre,
+            _ if ui.ancho_texto(t.nombre(), Estilo::normal(12.5)) <= sitio => t.nombre(),
+            Tipo::Reloj => tr("Agujas"),
+            Tipo::Clima => tr("Clima"),
+            Tipo::Tareas => tr("Tareas"),
+            Tipo::Accesos => tr("Accesos"),
+            _ => t.nombre(),
         };
         ui.texto(nombre, fx + 34.0, fy + 16.0, Estilo::normal(12.5), ui.tema.texto, sitio);
         ui.zona(c, control);
@@ -340,7 +341,7 @@ fn tablero(panel: &mut PanelAjustes, ui: &mut Ui, w: &Widget, v: &Vista, sitio: 
         let e = Estilo::normal(13.5 * s);
         ui.t.en_caja(
             ui.l,
-            "Agrega piezas desde aquí abajo",
+            tr("Agrega piezas desde aquí abajo"),
             e,
             tema_de(w, v.tema, datos.musica.as_ref()).suave,
             Caja::nueva(x, y, w.ancho * u, w.alto * u),
@@ -385,15 +386,20 @@ fn medida<'a>(w: &Widget, p: Option<&Pieza>, m: Medida, texto: &'a str, unidad: 
 fn de_los_datos(ui: &mut Ui, w: &Widget, piezas: &[Pieza]) {
     let dice = |clave: &str| piezas.iter().any(|p| p.dice.contains(clave));
     if dice("{faltan") {
-        ui.tarjeta(&[Fila::Campo { texto: "Fecha que se espera (año-mes-día)", valor: w.cuando.clone(), cual: CualTexto::Cuando, pista: "2027-01-01" }]);
+        ui.tarjeta(&[Fila::Campo { texto: tr("Fecha que se espera (año-mes-día)"), valor: w.cuando.clone(), cual: CualTexto::Cuando, pista: "2027-01-01" }]);
     }
     if dice("{dato}") {
         let mut filas = vec![
-            Fila::Campo { texto: "De dónde sale el dato", valor: w.fuente.clone(), cual: CualTexto::Fuente, pista: "https://… o la ruta de un archivo" },
-            Fila::Campo { texto: "Qué parte tomar, si es JSON", valor: w.ruta.clone(), cual: CualTexto::Ruta, pista: "rates.CLP" },
+            Fila::Campo {
+                texto: tr("De dónde sale el dato"),
+                valor: w.fuente.clone(),
+                cual: CualTexto::Fuente,
+                pista: tr("https://… o la ruta de un archivo"),
+            },
+            Fila::Campo { texto: tr("Qué parte tomar, si es JSON"), valor: w.ruta.clone(), cual: CualTexto::Ruta, pista: "rates.CLP" },
         ];
         if fuentes::es_de_internet(&w.fuente) {
-            filas.push(medida(w, None, Medida::Cada, "Leerlo cada", " min"));
+            filas.push(medida(w, None, Medida::Cada, tr("Leerlo cada"), " min"));
         }
         ui.tarjeta(&filas);
     }
@@ -405,7 +411,11 @@ fn de_los_datos(ui: &mut Ui, w: &Widget, piezas: &[Pieza]) {
 
 fn del_widget(ui: &mut Ui, w: &Widget) {
     de_los_datos(ui, w, &w.piezas);
-    ui.tarjeta(&[medida(w, None, Medida::Tamano, "Tamaño", " %"), medida(w, None, Medida::Ancho, "Ancho", ""), medida(w, None, Medida::Alto, "Alto", "")]);
+    ui.tarjeta(&[
+        medida(w, None, Medida::Tamano, tr("Tamaño"), " %"),
+        medida(w, None, Medida::Ancho, tr("Ancho"), ""),
+        medida(w, None, Medida::Alto, tr("Alto"), ""),
+    ]);
     let n = match w.fondo {
         Relleno::Tema => 0,
         Relleno::Propio(_) => 1,
@@ -413,24 +423,25 @@ fn del_widget(ui: &mut Ui, w: &Widget) {
         Relleno::Nada => 3,
     };
     // Los colores de la portada se ofrecen solo si el widget muestra la música.
-    let nombres = ["Del tema", "Color", "Portada", "Sin fondo"].into_iter().enumerate().filter(|(i, _)| *i != 2 || w.necesita().musica);
+    let nombres =
+        [tr("Del tema"), tr("Color [de fondo]"), tr("Portada"), tr("Sin fondo")].into_iter().enumerate().filter(|(i, _)| *i != 2 || w.necesita().musica);
     let opciones = nombres.map(|(i, t)| (t.to_string(), i == n, Control::FondoWidget(i as u8))).collect();
-    let mut filas = vec![Fila::Opciones("Fondo", opciones)];
+    let mut filas = vec![Fila::Opciones(tr("Fondo [del widget]"), opciones)];
     if let Relleno::Propio(c) = w.fondo {
-        filas.push(Fila::Color { texto: "Color del fondo", valor: Some(c), cual: CualColor::FondoWidget, automatico: None });
+        filas.push(Fila::Color { texto: tr("Color del fondo"), valor: Some(c), cual: CualColor::FondoWidget, automatico: None });
     }
     if n != 3 {
-        filas.push(medida(w, None, Medida::Transparencia, "Transparencia", " %"));
-        filas.push(medida(w, None, Medida::Esquinas, "Esquinas", ""));
-        filas.push(Fila::Interruptor("Borde fino", w.borde, Control::Borde));
+        filas.push(medida(w, None, Medida::Transparencia, tr("Transparencia"), " %"));
+        filas.push(medida(w, None, Medida::Esquinas, tr("Esquinas"), ""));
+        filas.push(Fila::Interruptor(tr("Borde fino"), w.borde, Control::Borde));
     }
     ui.tarjeta(&filas);
     ui.tarjeta(&[
-        Fila::Color { texto: "Color principal", valor: w.acento, cual: CualColor::AcentoWidget, automatico: Some("El de la app") },
-        Fila::Letra("Tipo de letra", w.letra.clone(), CualLetra::Widget),
-        Fila::Interruptor("Encima de las ventanas", w.encima, Control::Encima),
+        Fila::Color { texto: tr("Color principal"), valor: w.acento, cual: CualColor::AcentoWidget, automatico: Some(tr("El de la app")) },
+        Fila::Letra(tr("Tipo de letra"), w.letra.clone(), CualLetra::Widget),
+        Fila::Interruptor(tr("Encima de las ventanas"), w.encima, Control::Encima),
     ]);
-    ui.nota("Haz clic en una pieza del dibujo para cambiarla, moverla o agrandarla.");
+    ui.nota(tr("Haz clic en una pieza del dibujo para cambiarla, moverla o agrandarla."));
 }
 
 fn de_la_pieza(ui: &mut Ui, w: &Widget, p: &Pieza) {
@@ -439,7 +450,7 @@ fn de_la_pieza(ui: &mut Ui, w: &Widget, p: &Pieza) {
     // La flecha vuelve a lo del widget entero.
     ui.boton_icono(Icono::Volver, x - 8.0, y, 32.0, Control::Tablero);
     ui.icono(d.icono, x + 28.0, y + 8.0, 17.0, ui.tema.texto);
-    ui.texto(d.nombre, x + 54.0, y + 16.0, Estilo::fuerte(15.0), ui.tema.texto, ui.ancho - 166.0);
+    ui.texto(d.nombre(), x + 54.0, y + 16.0, Estilo::fuerte(15.0), ui.tema.texto, ui.ancho - 166.0);
     for (i, (icono, control)) in
         [(Icono::AlFrente, Control::AlFrente), (Icono::Duplicar, Control::DuplicarPieza), (Icono::Papelera { llena: false }, Control::QuitarPieza)]
             .into_iter()
@@ -449,25 +460,26 @@ fn de_la_pieza(ui: &mut Ui, w: &Widget, p: &Pieza) {
     }
     ui.y += 42.0;
 
-    let elegir =
-        |lista: &[(&str, &str)]| lista.iter().map(|(clave, nombre)| (nombre.to_string(), p.dice == *clave, Control::DicePieza(clave.to_string()))).collect();
+    let elegir = |lista: &[(&str, &str)]| {
+        lista.iter().map(|(clave, nombre)| (tr(nombre).to_string(), p.dice == *clave, Control::DicePieza(clave.to_string()))).collect()
+    };
     let parrafo = |texto, pista, datos| Fila::Parrafo { texto, valor: p.dice.clone(), cual: CualTexto::Dice, pista, datos };
     match d.dice {
         Dice::Nada => {}
-        Dice::Texto => ui.tarjeta(&[parrafo("Lo que dice", "Escribe algo", true)]),
-        Dice::Nota => ui.tarjeta(&[parrafo("La nota", "Escribe algo", false)]),
-        Dice::Tareas => ui.tarjeta(&[parrafo("Una tarea por línea", "- Mi primera tarea", false)]),
-        Dice::Medida => ui.tarjeta(&[Fila::Opciones("Qué mide", elegir(&PARA_MEDIR))]),
-        Dice::Historia => ui.tarjeta(&[Fila::Opciones("Qué muestra", elegir(&PARA_GRAFICO))]),
+        Dice::Texto => ui.tarjeta(&[parrafo(tr("Lo que dice"), tr("Escribe algo"), true)]),
+        Dice::Nota => ui.tarjeta(&[parrafo(tr("La nota"), tr("Escribe algo"), false)]),
+        Dice::Tareas => ui.tarjeta(&[parrafo(tr("Una tarea por línea"), tr("- Mi primera tarea"), false)]),
+        Dice::Medida => ui.tarjeta(&[Fila::Opciones(tr("Qué mide"), elegir(&PARA_MEDIR))]),
+        Dice::Historia => ui.tarjeta(&[Fila::Opciones(tr("Qué muestra"), elegir(&PARA_GRAFICO))]),
         Dice::Accion => {
-            let lista = ACCIONES.iter().map(|a| (a.1.to_string(), p.dice == a.0, Control::DicePieza(a.0.into()))).collect();
-            ui.tarjeta(&[Fila::Opciones("Qué hace", lista)]);
+            let lista = ACCIONES.iter().map(|a| (tr(a.1).to_string(), p.dice == a.0, Control::DicePieza(a.0.into()))).collect();
+            ui.tarjeta(&[Fila::Opciones(tr("Qué hace"), lista)]);
         }
         Dice::Imagen => {
             let puesta = if p.dice.is_empty() || p.dice == "{caratula}" { String::new() } else { widgets::nombre_de(&p.dice) };
             let botones = Fila::Botones(vec![
-                ("Elegir una foto…", Some(Icono::Imagen), Control::Accion(Accion::ElegirImagen)),
-                ("Portada de la música", Some(Icono::Musica), Control::DicePieza("{caratula}".into())),
+                (tr("Elegir una foto…"), Some(Icono::Imagen), Control::Accion(Accion::ElegirImagen)),
+                (tr("Portada de la música"), Some(Icono::Musica), Control::DicePieza("{caratula}".into())),
             ]);
             if puesta.is_empty() { ui.tarjeta(&[botones]) } else { ui.tarjeta(&[botones, Fila::Nota(&puesta)]) }
         }
@@ -500,10 +512,10 @@ fn de_la_pieza(ui: &mut Ui, w: &Widget, p: &Pieza) {
             }
             ui.tarjeta(&[
                 Fila::Botones(vec![
-                    ("App o archivo…", Some(Icono::Mas), Control::Accion(Accion::AgregarAcceso)),
-                    ("Carpeta…", Some(Icono::Mas), Control::Accion(Accion::AgregarCarpeta)),
+                    (tr("App o archivo…"), Some(Icono::Mas), Control::Accion(Accion::AgregarAcceso)),
+                    (tr("Carpeta…"), Some(Icono::Mas), Control::Accion(Accion::AgregarCarpeta)),
                 ]),
-                Fila::Campo { texto: "Agregar una página web", valor: String::new(), cual: CualTexto::Pagina, pista: "Escríbela y aprieta Intro" },
+                Fila::Campo { texto: tr("Agregar una página web"), valor: String::new(), cual: CualTexto::Pagina, pista: tr("Escríbela y aprieta Intro") },
             ]);
         }
     }
@@ -512,16 +524,16 @@ fn de_la_pieza(ui: &mut Ui, w: &Widget, p: &Pieza) {
     let mut filas = Vec::new();
     if d.estilos.len() > 1 {
         filas.push(Fila::Opciones(
-            "Estilo",
-            d.estilos.iter().enumerate().map(|(i, e)| (e.1.to_string(), i == p.estilo as usize, Control::EstiloPieza(i as u8))).collect(),
+            tr("Estilo"),
+            d.estilos.iter().enumerate().map(|(i, e)| (tr(e.1).to_string(), i == p.estilo as usize, Control::EstiloPieza(i as u8))).collect(),
         ));
     }
     if let Some((nombre, ..)) = d.tamano {
-        filas.push(medida(w, Some(p), Medida::PiezaTamano, nombre, ""));
+        filas.push(medida(w, Some(p), Medida::PiezaTamano, tr(nombre), ""));
     }
     if d.alinea {
-        let lista = [("Izquierda", Alinear::Izquierda), ("Centro", Alinear::Centro), ("Derecha", Alinear::Derecha)];
-        filas.push(Fila::Opciones("Alinear", lista.into_iter().map(|(t, a)| (t.to_string(), p.alinear == a, Control::AlinearPieza(a))).collect()));
+        let lista = [(tr("Izquierda"), Alinear::Izquierda), (tr("Centro"), Alinear::Centro), (tr("Derecha"), Alinear::Derecha)];
+        filas.push(Fila::Opciones(tr("Alinear"), lista.into_iter().map(|(t, a)| (t.to_string(), p.alinear == a, Control::AlinearPieza(a))).collect()));
     }
     if d.colorea {
         let n = match p.color {
@@ -530,22 +542,26 @@ fn de_la_pieza(ui: &mut Ui, w: &Widget, p: &Pieza) {
             Tinta::Acento => 2,
             Tinta::Propia(_) => 3,
         };
-        let lista = ["Normal", "Suave", "Principal", "Otro"].iter().enumerate().map(|(i, t)| (t.to_string(), i == n, Control::TintaPieza(i as u8))).collect();
-        filas.push(Fila::Opciones("Color", lista));
+        let lista = [tr("Normal [color]"), tr("Suave"), tr("Principal"), tr("Otro")]
+            .iter()
+            .enumerate()
+            .map(|(i, t)| (t.to_string(), i == n, Control::TintaPieza(i as u8)))
+            .collect();
+        filas.push(Fila::Opciones(tr("Color"), lista));
         if let Tinta::Propia(c) = p.color {
-            filas.push(Fila::Color { texto: "Elige el color", valor: Some(c), cual: CualColor::Pieza, automatico: None });
+            filas.push(Fila::Color { texto: tr("Elige el color"), valor: Some(c), cual: CualColor::Pieza, automatico: None });
         }
     }
     if !filas.is_empty() {
         ui.tarjeta(&filas);
     }
     ui.tarjeta(&[
-        medida(w, Some(p), Medida::PiezaX, "Horizontal", ""),
-        medida(w, Some(p), Medida::PiezaY, "Vertical", ""),
-        medida(w, Some(p), Medida::PiezaAncho, "Ancho", ""),
-        medida(w, Some(p), Medida::PiezaAlto, "Alto", ""),
+        medida(w, Some(p), Medida::PiezaX, tr("Horizontal"), ""),
+        medida(w, Some(p), Medida::PiezaY, tr("Vertical"), ""),
+        medida(w, Some(p), Medida::PiezaAncho, tr("Ancho"), ""),
+        medida(w, Some(p), Medida::PiezaAlto, tr("Alto"), ""),
     ]);
-    ui.nota("También puedes moverla con las flechas del teclado y quitarla con Supr.");
+    ui.nota(tr("También puedes moverla con las flechas del teclado y quitarla con Supr."));
 }
 
 #[cfg(test)]

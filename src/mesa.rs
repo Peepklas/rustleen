@@ -568,6 +568,8 @@ fn lugar_de(w: &Widget, pantallas: &[Pantalla]) -> (RECT, f32) {
 fn huella(w: &Widget, d: &Datos, mes: i32) -> u64 {
     let mut h = DefaultHasher::new();
     mes.hash(&mut h);
+    // Con otro idioma cambian los nombres de los días y de los meses, aunque la fecha sea la misma.
+    crate::idioma::actual().clave().hash(&mut h);
     let portada = || d.musica.as_ref().map(|m| (&m.app, m.caratula.as_ref().map(|c| c.huella)));
     if w.fondo == Relleno::Portada {
         portada().hash(&mut h);
@@ -582,7 +584,7 @@ fn huella(w: &Widget, d: &Datos, mes: i32) -> u64 {
             Tipo::Clima => d.clima.as_ref().map(|c| (c.codigo, c.de_dia)).hash(&mut h),
             Tipo::Pronostico => {
                 let dias = d.clima.as_ref().map(|c| c.dias.as_slice()).unwrap_or_default();
-                dias.iter().for_each(|x| (&x.nombre, x.codigo, x.maxima.round() as i32, x.minima.round() as i32).hash(&mut h));
+                dias.iter().for_each(|x| (x.dia, x.codigo, x.maxima.round() as i32, x.minima.round() as i32).hash(&mut h));
                 if dias.is_empty() {
                     d.sin_clima.hash(&mut h);
                 }

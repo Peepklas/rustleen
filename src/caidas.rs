@@ -52,7 +52,7 @@ fn al_caer(info: &PanicHookInfo) {
     {
         std::process::exit(1);
     }
-    mostrar_error(&format!("RUSTLEEN se cerró por un error.\n\n{info}"));
+    mostrar_error(&format!("{}\n\n{info}", crate::idioma::tr("RUSTLEEN se cerró por un error.")));
 }
 
 /// Con qué cuenta volver a abrirla. `None` es que no conviene.

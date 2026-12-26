@@ -8,6 +8,7 @@
 
 use crate::ajustes::{Ajustes, Num, Op, Si};
 use crate::fondos::Fondo;
+use crate::idioma::{self, Idioma, tr};
 use crate::lienzo::{Caja, Color, Imagen, Lienzo};
 use crate::pintar_widget::sobre;
 use crate::reloj;
@@ -259,7 +260,7 @@ impl Sitio {
 /// Los nombres de las opciones de un ajuste. Las formas de la fecha se muestran con la de hoy.
 fn nombres_de(o: Op) -> Vec<String> {
     let hoy = reloj::ahora();
-    let nombre = |(clave, nombre): &(&str, &str)| if o == Op::Fecha && *clave != "nada" { reloj::fecha(&hoy, clave) } else { nombre.to_string() };
+    let nombre = |(clave, nombre): &(&str, &str)| if o == Op::Fecha && *clave != "nada" { reloj::fecha(&hoy, clave) } else { tr(nombre).to_string() };
     o.dato().opciones.iter().map(nombre).collect()
 }
 
@@ -350,7 +351,7 @@ impl Ui<'_> {
     fn alto_de(&self, f: &Fila) -> f32 {
         match f {
             Fila::Color { cual, .. } if self.color_abierto == Some(*cual) => FILA + SELECTOR,
-            Fila::Op(o) => self.alto_opciones(o.dato().texto, nombres_de(*o).iter().map(|n| n.as_str())),
+            Fila::Op(o) => self.alto_opciones(o.dato().texto(), nombres_de(*o).iter().map(|n| n.as_str())),
             Fila::Opciones(texto, lista) => self.alto_opciones(texto, lista.iter().map(|x| x.0.as_str())),
             Fila::Parrafo { datos, cual, .. } => 46.0 + alto_del_parrafo(*cual) + if *datos { self.alto_datos() + 8.0 } else { 0.0 },
             Fila::Campo { .. } if self.ancho < 420.0 => 72.0,
@@ -368,7 +369,7 @@ impl Ui<'_> {
     pub fn tarjeta(&mut self, filas: &[Fila]) {
         // En una columna angosta los deslizadores se achican antes que cortar los rótulos, y todos lo mismo.
         let rotulo = |f: &Fila| match f {
-            Fila::Num(n) => self.ancho_texto(n.dato().texto, Estilo::normal(13.5)),
+            Fila::Num(n) => self.ancho_texto(n.dato().texto(), Estilo::normal(13.5)),
             Fila::Deslizador { texto, .. } => self.ancho_texto(texto, Estilo::normal(13.5)),
             _ => 0.0,
         };
@@ -391,16 +392,16 @@ impl Ui<'_> {
     fn fila(&mut self, f: &Fila) {
         let a = self.a;
         match f {
-            Fila::Si(s) => self.interruptor(s.dato().texto, a.si(*s), Control::Si(*s)),
+            Fila::Si(s) => self.interruptor(s.dato().texto(), a.si(*s), Control::Si(*s)),
             Fila::Num(n) => {
                 let d = n.dato();
-                self.deslizador(d.texto, a.num(*n), d.min, d.max, d.unidad, Control::Num(*n));
+                self.deslizador(d.texto(), a.num(*n), d.min, d.max, d.unidad, Control::Num(*n));
             }
             Fila::Op(o) => {
                 let d = o.dato();
                 let lista: Vec<_> =
                     d.opciones.iter().zip(nombres_de(*o)).map(|((clave, _), nombre)| (nombre, a.es(*o, clave), Control::Op(*o, clave))).collect();
-                self.opciones(d.texto, &lista);
+                self.opciones(d.texto(), &lista);
             }
             Fila::Interruptor(texto, si, control) => self.interruptor(texto, *si, control.clone()),
             Fila::Deslizador { texto, valor, min, max, unidad, control } => self.deslizador(texto, *valor, *min, *max, unidad, control.clone()),
@@ -424,7 +425,7 @@ impl Ui<'_> {
                 let caja = self.c(c.x, c.y, c.w, c.h);
                 self.l.caja(caja, 7.0 * self.s, if self.es_encima(&control) { self.tema.realce } else { self.tema.carril });
                 let e = Estilo { letra: self.t.letra(nombre), ..Estilo::normal(13.5) };
-                let como = if *cual == CualLetra::App { "La de Windows" } else { "La de la app" };
+                let como = if *cual == CualLetra::App { tr("La de Windows") } else { tr("La de la app") };
                 self.texto(if nombre.is_empty() { como } else { nombre }, c.x + 12.0, c.y + c.h / 2.0, e, self.tema.texto, c.w - 44.0);
                 let (px, py) = (c.x + c.w - 18.0, c.y + c.h / 2.0);
                 let punta = [(px - 2.0, py - 4.0), (px + 2.0, py), (px - 2.0, py + 4.0)].map(|p| (p.0 * self.s, p.1 * self.s));
@@ -484,7 +485,9 @@ impl Ui<'_> {
         let (tema, s, x, y, ancho) = (self.tema, self.s, self.x, self.y, self.ancho);
         let largo = self.largo;
         self.texto(texto, x + 16.0, y + FILA / 2.0, Estilo::normal(13.5), tema.texto, ancho - largo - 84.0);
-        let cifra = format!("{}{unidad}", (valor * 10.0).round() / 10.0).replace('.', ",");
+        // En español el signo de porcentaje va separado de la cifra. En inglés y en portugués, pegado.
+        let unidad = if unidad == " %" && idioma::actual() != Idioma::Es { "%" } else { unidad };
+        let cifra = idioma::cifra(format!("{}{unidad}", (valor * 10.0).round() / 10.0));
         let sitio = self.c(x + ancho - 66.0, y, 50.0, FILA);
         self.t.en_caja(self.l, &cifra, Estilo::normal(12.5 * s), tema.suave, sitio, Alinear::Derecha);
         let zona = self.c(x + ancho - 68.0 - largo, y + 6.0, largo, FILA - 12.0);
@@ -628,18 +631,20 @@ impl Ui<'_> {
     }
 
     fn alto_datos(&self) -> f32 {
-        let anchos = self.datos_a_la_vista().iter().map(|d| self.ancho_texto(d.1, Estilo::normal(12.0)) + 18.0).chain([90.0]);
+        let mas = self.ancho_texto(tr("Ver todos"), Estilo::normal(12.0)).max(self.ancho_texto(tr("Menos"), Estilo::normal(12.0))) + 18.0;
+        let anchos = self.datos_a_la_vista().iter().map(|d| self.ancho_texto(tr(d.1), Estilo::normal(12.0)) + 18.0).chain([mas]);
         20.0 + 30.0 * self.acomodar(anchos, self.ancho - 32.0, 5.0).1 as f32
     }
 
     /// Los datos que se pueden poner dentro de un texto.
     fn datos(&mut self, cual: CualTexto, y: f32) {
-        self.texto("Insertar un dato:", self.x + 16.0, y + 7.0, Estilo::normal(12.0), self.tema.suave, 200.0);
+        self.texto(tr("Insertar un dato:"), self.x + 16.0, y + 7.0, Estilo::normal(12.0), self.tema.suave, 200.0);
         let lista = self.datos_a_la_vista();
-        let anchos = lista.iter().map(|d| self.ancho_texto(d.1, Estilo::normal(12.0)) + 18.0).chain([90.0]);
+        let ancho_mas = self.ancho_texto(tr("Ver todos"), Estilo::normal(12.0)).max(self.ancho_texto(tr("Menos"), Estilo::normal(12.0))) + 18.0;
+        let anchos = lista.iter().map(|d| self.ancho_texto(tr(d.1), Estilo::normal(12.0)) + 18.0).chain([ancho_mas]);
         let lugares = self.acomodar(anchos, self.ancho - 32.0, 5.0).0;
-        let mas = if self.todos_los_datos { "Menos" } else { "Ver todos" };
-        let fichas = lista.iter().map(|d| (d.1, Control::Insertar(cual, d.0))).chain([(mas, Control::MasDatos)]);
+        let mas = if self.todos_los_datos { tr("Menos") } else { tr("Ver todos") };
+        let fichas = lista.iter().map(|d| (tr(d.1), Control::Insertar(cual, d.0))).chain([(mas, Control::MasDatos)]);
         for ((nombre, control), (dx, linea)) in fichas.zip(lugares) {
             let es_mas = control == Control::MasDatos;
             let w = self.ancho_texto(nombre, Estilo::normal(12.0)) + 18.0;

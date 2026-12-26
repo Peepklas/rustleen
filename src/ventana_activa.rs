@@ -100,7 +100,7 @@ fn sin_programa(titulo: &str, programa: &str) -> String {
 }
 
 fn escritorio() -> VentanaActiva {
-    VentanaActiva { programa: "Escritorio".into(), ..Default::default() }
+    VentanaActiva { programa: crate::idioma::tr("Escritorio").into(), ..Default::default() }
 }
 
 /// Qué papel cumple una ventana, según su clase.

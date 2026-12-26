@@ -1,14 +1,49 @@
 // RUSTLEEN · Copyright © 2026 Peepklas · Condiciones adicionales en AVISO.md
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Fecha y hora en español.
+//! Fecha y hora, con los nombres y el orden del idioma elegido.
 
+use crate::idioma::{self, Idioma, tr};
 use windows::Win32::Foundation::SYSTEMTIME;
 use windows::Win32::System::SystemInformation::GetLocalTime;
 
-pub const DIAS: [&str; 7] = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
-const DIAS_ENTEROS: [&str; 7] = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-const MESES: [&str; 12] = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+/// Los nombres de un idioma. Los días parten en domingo, como los cuenta Windows.
+struct Nombres {
+    cortos: [&'static str; 7],
+    dias: [&'static str; 7],
+    /// La letra de cada día, para la primera fila del calendario.
+    iniciales: [&'static str; 7],
+    meses: [&'static str; 12],
+}
+
+const ES: Nombres = Nombres {
+    cortos: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
+    dias: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+    iniciales: ["D", "L", "M", "M", "J", "V", "S"],
+    meses: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+};
+
+const EN: Nombres = Nombres {
+    cortos: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    dias: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    iniciales: ["S", "M", "T", "W", "T", "F", "S"],
+    meses: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+};
+
+const PT: Nombres = Nombres {
+    cortos: ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"],
+    dias: ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"],
+    iniciales: ["D", "S", "T", "Q", "Q", "S", "S"],
+    meses: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+};
+
+fn nombres() -> &'static Nombres {
+    match idioma::actual() {
+        Idioma::Es => &ES,
+        Idioma::En => &EN,
+        Idioma::Pt => &PT,
+    }
+}
 
 pub fn ahora() -> SYSTEMTIME {
     unsafe { GetLocalTime() }
@@ -30,21 +65,39 @@ pub fn marca(h: u16) -> &'static str {
 }
 
 pub fn dia(t: &SYSTEMTIME) -> &'static str {
-    DIAS_ENTEROS[t.wDayOfWeek as usize % 7]
+    nombres().dias[t.wDayOfWeek as usize % 7]
+}
+
+/// El nombre corto de un día de la semana, con el domingo en 0: "jue". Sin día, es hoy.
+pub fn dia_corto(dia: Option<u8>) -> &'static str {
+    dia.map_or(tr("hoy"), |d| nombres().cortos[d as usize % 7])
+}
+
+/// La letra de un día de la semana, con el domingo en 0.
+pub fn inicial(dia: usize) -> &'static str {
+    nombres().iniciales[dia % 7]
 }
 
 pub fn mes(numero: u16) -> &'static str {
-    MESES[(numero as usize + 11) % 12]
+    nombres().meses[(numero as usize + 11) % 12]
 }
 
-/// La fecha en una de las formas de `Op::Fecha`.
+/// La fecha en una de las formas de `Op::Fecha`. Cada idioma tiene su orden: "sáb 26 dic", "Sat, Dec 26", "sáb, 26 dez".
 pub fn fecha(t: &SYSTEMTIME, forma: &str) -> String {
-    let corto = mes(t.wMonth).get(..3).unwrap_or_default();
-    match forma {
-        "corta" => format!("{} {} {corto}", DIAS[t.wDayOfWeek as usize % 7], t.wDay),
-        "larga" => format!("{} {}", dia(t), t.wDay),
-        "completa" => format!("{} {} de {}", dia(t), t.wDay, mes(t.wMonth)),
-        "numeros" => format!("{:02}/{:02}", t.wDay, t.wMonth),
+    let (corto, entero, numero) = (dia_corto(Some(t.wDayOfWeek as u8)), dia(t), t.wDay);
+    let mes = mes(t.wMonth);
+    // En los tres idiomas el mes abreviado son sus tres primeras letras.
+    let mes_corto = mes.get(..3).unwrap_or(mes);
+    match (forma, idioma::actual()) {
+        ("corta", Idioma::Es) => format!("{corto} {numero} {mes_corto}"),
+        ("corta", Idioma::En) => format!("{corto}, {mes_corto} {numero}"),
+        ("corta", Idioma::Pt) => format!("{corto}, {numero} {mes_corto}"),
+        ("larga", _) => format!("{entero} {numero}"),
+        ("completa", Idioma::Es) => format!("{entero} {numero} de {mes}"),
+        ("completa", Idioma::En) => format!("{entero}, {mes} {numero}"),
+        ("completa", Idioma::Pt) => format!("{entero}, {numero} de {mes}"),
+        ("numeros", _) if idioma::mes_primero() => format!("{:02}/{numero:02}", t.wMonth),
+        ("numeros", _) => format!("{numero:02}/{:02}", t.wMonth),
         _ => String::new(),
     }
 }
@@ -98,9 +151,17 @@ mod pruebas {
     }
 
     #[test]
-    fn fecha_en_español() {
-        let formas: Vec<_> = ["corta", "larga", "completa", "numeros", "nada"].iter().map(|f| fecha(&en(1, 1), f)).collect();
-        assert_eq!(formas, ["mié 23 dic", "miércoles 23", "miércoles 23 de diciembre", "23/12", ""]);
+    fn la_fecha_en_cada_idioma() {
+        let formas = || ["corta", "larga", "completa", "numeros", "nada"].map(|f| fecha(&en(1, 1), f));
+        assert_eq!(formas(), ["mié 23 dic", "miércoles 23", "miércoles 23 de diciembre", "23/12", ""]);
+        assert_eq!(idioma::en(Idioma::Pt, formas), ["qua, 23 dez", "quarta-feira 23", "quarta-feira, 23 de dezembro", "23/12", ""]);
+        // En inglés el orden de los números es el del país que tenga puesto Windows.
+        let ingles = idioma::en(Idioma::En, formas);
+        assert_eq!(ingles[..3], ["Wed, Dec 23", "Wednesday 23", "Wednesday, December 23"]);
+        assert!(ingles[3] == "12/23" || ingles[3] == "23/12");
+        let marzo = SYSTEMTIME { wMonth: 3, ..en(1, 1) };
+        assert_eq!(idioma::en(Idioma::Pt, || fecha(&marzo, "corta")), "qua, 23 mar");
+        assert_eq!((dia_corto(None), idioma::en(Idioma::En, || dia_corto(None)), idioma::en(Idioma::Pt, || dia_corto(Some(1)))), ("hoy", "Today", "seg"));
     }
 
     #[test]

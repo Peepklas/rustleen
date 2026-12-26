@@ -5,6 +5,7 @@
 
 use crate::datos::{Datos, expandir};
 use crate::espectro::{self, BANDAS};
+use crate::idioma::{tr, tr_con};
 use crate::lienzo::{Caja, Color, Lienzo};
 use crate::musica::Musica;
 use crate::portada;
@@ -211,7 +212,7 @@ impl Mano<'_, '_> {
             Tipo::Nota => {
                 let e = self.estilo(p.tamano, if p.es("fuerte") { FUERTE } else { NORMAL });
                 let vacia = p.dice.trim().is_empty();
-                let texto = if vacia { "Haz clic para escribir" } else { &p.dice };
+                let texto = if vacia { tr("Haz clic para escribir") } else { &p.dice };
                 self.e.textos.parrafo_en(self.l, texto, e, if vacia { self.tema.suave } else { color }, c, p.alinear, self.e.bajada);
                 self.sensible(Toque::Nota(i), c);
             }
@@ -224,7 +225,8 @@ impl Mano<'_, '_> {
         let (datos, vacios) = (Cell::new(0), Cell::new(0));
         let texto = expandir(&p.dice, |clave| {
             let v = match clave {
-                "dato" if !self.e.con_fuentes => Some("1.004".into()),
+                // Una cifra creíble para el widget del dólar, que en cada idioma muestra otra moneda.
+                "dato" if !self.e.con_fuentes => Some(tr("1.004 [de muestra]").into()),
                 _ => self.w.valor(self.e.datos, clave),
             };
             datos.set(datos.get() + v.is_some() as u32);
@@ -309,7 +311,7 @@ impl Mano<'_, '_> {
         if p.dice.is_empty() && !self.e.de_muestra {
             let abajo = Caja::nueva(c.x, centro.y + lado + 4.0 * self.u, c.w, 22.0 * self.u);
             let e = self.estilo(12.0, NORMAL);
-            self.linea("Clic derecho para elegir la foto", e, self.tema.suave, abajo, Alinear::Centro);
+            self.linea(tr("Clic derecho para elegir la foto"), e, self.tema.suave, abajo, Alinear::Centro);
         }
     }
 
@@ -380,7 +382,7 @@ impl Mano<'_, '_> {
         let ancho = c.w / 7.0;
         let sitio = |col: i32, f: f32| Caja::nueva(c.x + col as f32 * ancho, c.y + fila * (1.2 + f), ancho, fila);
         for col in 0..7 {
-            let inicial = ["D", "L", "M", "M", "J", "V", "S"][((col + if desde_domingo { 0 } else { 1 }) % 7) as usize];
+            let inicial = reloj::inicial((col + if desde_domingo { 0 } else { 1 }) as usize);
             self.linea(inicial, Estilo { tam: normal.tam * 0.86, ..normal }, self.tema.suave, sitio(col, 0.0), Alinear::Centro);
         }
         let primero = reloj::dia_absoluto(anio, mes, 1);
@@ -411,7 +413,7 @@ impl Mano<'_, '_> {
             // Las temperaturas de un día no se pueden montar en las del siguiente.
             e.tam *= ((s.w - 6.0 * self.u) / self.e.textos.ancho(&texto, e)).clamp(0.4, 1.0);
             let letra = c.h * 0.24;
-            self.linea(&d.nombre, e, self.tema.suave, Caja { h: letra, ..s }, Alinear::Centro);
+            self.linea(reloj::dia_corto(d.dia), e, self.tema.suave, Caja { h: letra, ..s }, Alinear::Centro);
             let lado = (c.h * 0.44).min(s.w);
             let icono = Caja::nueva(s.x + (s.w - lado) / 2.0, c.y + letra + c.h * 0.02, lado, lado);
             trazos::dibujar(self.l, Icono::Clima { codigo: d.codigo, de_dia: true }, icono, color, &self.tema);
@@ -490,13 +492,13 @@ impl Mano<'_, '_> {
         let x = c.x + lado + 11.0 * u;
         let abajo = Caja::nueva(x, s.y, c.x + c.w - x, fila);
         let (normal, chica) = (Estilo { peso: NORMAL, ..e }, Estilo { peso: NORMAL, tam: e.tam * 0.86, ..e });
-        self.linea("Agregar", normal, tono, abajo, Alinear::Izquierda);
+        self.linea(tr("Agregar"), normal, tono, abajo, Alinear::Izquierda);
         let faltan = lista.len().saturating_sub(caben);
         if faltan > 0 {
             // Se baja con la rueda del mouse.
-            let (cuantas, donde) = if saltar == faltan { (faltan, "arriba") } else { (faltan - saltar, "abajo") };
-            let largo = format!("{cuantas} más {donde}");
-            let cabe = self.e.textos.ancho("Agregar", normal) + self.e.textos.ancho(&largo, chica) + 8.0 * u <= abajo.w;
+            let cuantas = if saltar == faltan { faltan } else { faltan - saltar };
+            let largo = if saltar == faltan { tr_con("{n} más arriba", &[("n", &cuantas)]) } else { tr_con("{n} más abajo", &[("n", &cuantas)]) };
+            let cabe = self.e.textos.ancho(tr("Agregar"), normal) + self.e.textos.ancho(&largo, chica) + 8.0 * u <= abajo.w;
             self.linea(&if cabe { largo } else { format!("+{cuantas}") }, chica, self.tema.suave, abajo, Alinear::Derecha);
         }
         self.sensible(toque, s);
@@ -507,7 +509,7 @@ impl Mano<'_, '_> {
         let lista = widgets::accesos(&p.dice);
         if lista.is_empty() {
             let e = self.estilo(13.0, NORMAL);
-            return self.linea("Agrega tus accesos en los ajustes", e, self.tema.suave, c, Alinear::Centro);
+            return self.linea(tr("Agrega tus accesos en los ajustes"), e, self.tema.suave, c, Alinear::Centro);
         }
         let icono = (p.tamano * u).round();
         let (minimo, alto) = widgets::celda_de_acceso(p);

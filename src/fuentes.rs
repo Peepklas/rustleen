@@ -3,6 +3,7 @@
 
 //! De dónde sale el `{dato}` de un widget: una página de internet o un archivo del equipo.
 
+use crate::idioma::{self, Idioma, tr};
 use crate::internet;
 use crate::json::Json;
 use std::io::Read;
@@ -93,25 +94,26 @@ fn elegir(texto: &str, ruta: &str) -> Option<String> {
     }
     match Json::leer(texto)?.camino(ruta) {
         Json::Texto(t) => Some(t.clone()),
-        Json::Numero(n) => Some(en_español(*n)),
-        Json::Logico(b) => Some(if *b { "Sí" } else { "No" }.into()),
+        Json::Numero(n) => Some(con_separadores(*n)),
+        Json::Logico(b) => Some(if *b { tr("Sí") } else { tr("No") }.into()),
         _ => None,
     }
 }
 
-/// 1004.327 → "1.004", 0.9213 → "0,92", 7 → "7".
-fn en_español(n: f64) -> String {
+/// 1004.327 → "1.004", 0.9213 → "0,92", 7 → "7". En inglés el punto y la coma van al revés.
+fn con_separadores(n: f64) -> String {
+    let (miles, decimal) = if idioma::actual() == Idioma::En { (',', ".") } else { ('.', ",") };
     let decimales = if n.fract() == 0.0 || n.abs() >= 1000.0 { 0 } else { 2 };
     let texto = format!("{:.decimales$}", n.abs());
     let (entero, resto) = texto.split_once('.').unwrap_or((&texto, ""));
     let mut con_puntos = String::new();
     for (i, c) in entero.chars().enumerate() {
         if i > 0 && (entero.len() - i) % 3 == 0 {
-            con_puntos.push('.');
+            con_puntos.push(miles);
         }
         con_puntos.push(c);
     }
-    format!("{}{con_puntos}{}{resto}", if n < 0.0 { "-" } else { "" }, if resto.is_empty() { "" } else { "," })
+    format!("{}{con_puntos}{}{resto}", if n < 0.0 { "-" } else { "" }, if resto.is_empty() { "" } else { decimal })
 }
 
 #[cfg(test)]
@@ -127,7 +129,8 @@ mod pruebas {
             [Some("1.004".into()), Some("0,92".into()), Some("7".into()), Some("hoy".into()), None]
         );
         assert_eq!(elegir("  hola\n", ""), Some("hola".into()));
-        assert_eq!([en_español(-1234567.0), en_español(999.5)], ["-1.234.567", "999,50"]);
+        assert_eq!([con_separadores(-1234567.0), con_separadores(999.5)], ["-1.234.567", "999,50"]);
+        assert_eq!(idioma::en(Idioma::En, || [con_separadores(-1234567.0), con_separadores(999.5)]), ["-1,234,567", "999.50"]);
     }
 
     #[test]
