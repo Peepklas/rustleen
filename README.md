@@ -4,7 +4,7 @@
 
 Una barra, un dock, widgets y fondos animados para Windows 10 y 11. Está escrita en Rust, no lleva un navegador adentro y todo se personaliza desde una ventana.
 
-![El escritorio con la barra arriba, el dock abajo, cuatro widgets y el fondo Aurora](docs/imagenes/escritorio.jpg)
+[![Video de RUSTLEEN, de 47 segundos](docs/imagenes/video.jpg)](https://peepklas.github.io/rustleen/#video)
 
 **[Descargar](https://github.com/Peepklas/rustleen/releases/latest)** · [Página, para probar los fondos y el dock](https://peepklas.github.io/rustleen/) · [Guía de uso](docs/GUIA.md) · [Avisar de un error o pedir una mejora](https://github.com/Peepklas/rustleen/issues/new/choose)
 
@@ -15,6 +15,8 @@ Una barra, un dock, widgets y fondos animados para Windows 10 y 11. Está escrit
 - **Widgets:** 23 listos para usar. Cada uno se puede desarmar, y también puedes armar los tuyos.
 - **Fondos:** seis animados, tus fotos y videos, o Wallpaper Engine si lo tienes.
 - **Estilos:** 12 para partir. Después se cambian los colores, la letra, los bordes y las esquinas.
+
+![El escritorio con la barra arriba, el dock abajo, cuatro widgets y el fondo Aurora](docs/imagenes/escritorio.jpg)
 
 | | |
 | --- | --- |
