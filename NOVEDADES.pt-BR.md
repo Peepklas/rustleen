@@ -1,0 +1,38 @@
+# Novidades
+
+[English](NOVEDADES.en.md) · [Español](NOVEDADES.md) · **Português**
+
+## 1.1.0
+
+O RUSTLEEN agora vem em espanhol, inglês e português.
+
+- Começa no idioma do Windows, e dá para trocar em Geral > **Idioma**. A mudança aparece na hora.
+- Os widgets da galeria, as datas, os números e o clima aparecem no idioma escolhido.
+- Em inglês, as datas em números seguem a ordem do país configurado no Windows: 12/26 ou 26/12.
+- Na primeira vez, o app adivinha a cidade do clima pelo fuso horário em muito mais países.
+- O idioma não vai junto nas configurações salvas para compartilhar.
+
+## 1.0.0
+
+Primeira versão pública. Até a 0.6.4 o app se chamava Barra Nativa: o instalador o substitui e mantém as configurações, os widgets e a opção de iniciar com o Windows.
+
+- Logo novo, de metal cromado.
+- Em Geral há um botão para avisar de um erro ou pedir uma melhoria, e outro para ver o código.
+- As configurações são salvas como `.rustleen`. Os arquivos `.barranativa` ainda podem ser carregados.
+- Antes de carregar uma configuração, o app diz a quais páginas os widgets dela vão se conectar.
+
+Correções:
+
+- O papel de parede animado aparece no Windows 11 24H2 e posteriores. Antes ele ficava coberto pela foto do Windows.
+- O clima chega. Antes podia ficar em “Sem conexão”, porque o serviço mandava a resposta em um formato que o Windows não entende.
+- Os widgets continuam visíveis quando você mostra a área de trabalho com Win+D.
+- O app abre mesmo que você tenha acabado de fechá-lo.
+- Em um computador sem placa de vídeo, o papel de parede animado usa muito menos processador.
+
+Segurança:
+
+- Os pedidos à internet têm um tempo máximo no total, não entregam credenciais do Windows e não passam de uma página pública para um aparelho da sua rede.
+- As configurações de outras pessoas só podem usar páginas `https`, e os atalhos para programas, arquivos e aparelhos da sua rede são retirados delas.
+- Ao salvar uma configuração para compartilhar, os endereços que levam uma chave são retirados.
+- Imagens grandes demais e desenhos SVG feitos para travar o app são recusados.
+- As bibliotecas do Windows são carregadas somente da pasta do próprio Windows.

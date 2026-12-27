@@ -1,96 +1,99 @@
-<p align="center"><img src="docs/imagenes/logo.png" width="180" alt="Logo de RUSTLEEN: una R cromada con una estrella"></p>
+<p align="center"><img src="docs/imagenes/logo.png" width="180" alt="RUSTLEEN logo: a chrome R with a star"></p>
 
 <h1 align="center">RUSTLEEN</h1>
 
-Una barra, un dock, widgets y fondos animados para Windows 10 y 11. Está escrita en Rust, no lleva un navegador adentro y todo se personaliza desde una ventana.
+<p align="center"><b>English</b> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português</a></p>
 
-[![Video de RUSTLEEN, de 47 segundos](docs/imagenes/video.jpg)](https://peepklas.github.io/rustleen/#video)
+A bar, a dock, widgets, and animated wallpapers for Windows 10 and 11. It's written in Rust, doesn't bundle a browser, and you customize everything from one window. It comes in Spanish, English, and Portuguese.
 
-**[Descargar](https://github.com/Peepklas/rustleen/releases/latest)** · [Página, para probar los fondos y el dock](https://peepklas.github.io/rustleen/) · [Guía de uso](docs/GUIA.md) · [Avisar de un error o pedir una mejora](https://github.com/Peepklas/rustleen/issues/new/choose)
+[![A 47-second video of RUSTLEEN](docs/imagenes/en/video.jpg)](https://peepklas.github.io/rustleen/en/#video)
 
-## Qué trae
+**[Download](https://github.com/Peepklas/rustleen/releases/latest)** · [Website, where you can try the wallpapers and the dock](https://peepklas.github.io/rustleen/en/) · [User guide](docs/GUIA.en.md) · [Report a bug or request a feature](https://github.com/Peepklas/rustleen/issues/new/choose)
 
-- **Barra:** hora, ventana activa, música, clima, volumen, batería y más. Eliges qué lleva, en qué lado y en qué orden.
-- **Dock:** tus apps con su imagen, la marca de las que están abiertas y la portada de lo que suena.
-- **Widgets:** 23 listos para usar. Cada uno se puede desarmar, y también puedes armar los tuyos.
-- **Fondos:** seis animados, tus fotos y videos, o Wallpaper Engine si lo tienes.
-- **Estilos:** 12 para partir. Después se cambian los colores, la letra, los bordes y las esquinas.
+## What you get
 
-![El escritorio con la barra arriba, el dock abajo, cuatro widgets y el fondo Aurora](docs/imagenes/escritorio.jpg)
+- **Bar:** time, active window, music, weather, volume, battery, and more. You choose what goes on it, on which side, and in what order.
+- **Dock:** your apps with their images, an indicator on the open ones, and the cover art of what's playing.
+- **Widgets:** 23 ready to use. You can take any of them apart, and you can also build your own.
+- **Wallpapers:** six animated ones, your photos and videos, or Wallpaper Engine if you have it.
+- **Styles:** 12 to start from. From there you can change the colors, the font, the borders, and the corners.
+- **Languages:** Spanish, English, and Portuguese. It starts in your Windows language, and you can change it in settings.
+
+![The desktop with the bar at the top, the dock at the bottom, four widgets, and the Aurora wallpaper](docs/imagenes/en/escritorio.jpg)
 
 | | |
 | --- | --- |
-| ![Página Apariencia de los ajustes](docs/imagenes/apariencia.png) | ![Página Barra de los ajustes](docs/imagenes/barra.png) |
-| ![Página Widgets de los ajustes](docs/imagenes/widgets.png) | ![Página Fondo de los ajustes](docs/imagenes/fondo.png) |
+| ![Appearance page in settings](docs/imagenes/en/apariencia.png) | ![Bar page in settings](docs/imagenes/en/barra.png) |
+| ![Widgets page in settings](docs/imagenes/en/widgets.png) | ![Wallpaper page in settings](docs/imagenes/en/fondo.png) |
 
-Las capturas son de la app funcionando en un simulador de Windows, con apps y canciones inventadas.
+The screenshots show the app running in a Windows simulator, with made-up apps and songs.
 
-## Instalar
+## Install
 
-1. Descarga `Instalar-RUSTLEEN.exe` desde la [última versión](https://github.com/Peepklas/rustleen/releases/latest).
-2. Ábrelo. No pide permisos de administrador: se instala solo en tu cuenta, deja un acceso directo en el Escritorio y otro en el menú Inicio, y se abre.
+1. Download `Instalar-RUSTLEEN.exe` from the [latest release](https://github.com/Peepklas/rustleen/releases/latest).
+2. Open it. It doesn't ask for administrator permission: it installs in your account only, adds a shortcut to the desktop and another to the Start menu, and opens.
 
-Para actualizar, abre el instalador nuevo. Tus ajustes y widgets se conservan. Para quitarla: Configuración > Aplicaciones > Aplicaciones instaladas > RUSTLEEN.
+To update, open the new installer. Your settings and widgets are kept. To remove it: Settings > Apps > Installed apps > RUSTLEEN.
 
-Hasta la versión 0.6.4 esta app se llamaba **Barra Nativa**. Si la tienes, el instalador la reemplaza y se queda con tus ajustes.
+Up to version 0.6.4, this app was called **Barra Nativa**. If you have it, the installer replaces it and keeps your settings.
 
-### Si Windows la bloquea
+### If Windows blocks it
 
-El programa todavía no tiene firma digital, así que Windows puede avisar que no lo conoce. Si tienes activado el **Control inteligente de aplicaciones**, lo bloquea y no permite hacer una excepción.
+The program doesn't have a digital signature yet, so Windows may warn you that it doesn't recognize it. If you have **Smart App Control** turned on, it blocks the app and doesn't let you make an exception.
 
-No apagues esa protección solo por esta app: mientras está apagada, Windows deja de frenar los programas desconocidos. Lo que falta es que RUSTLEEN lleve una firma.
+Don't turn that protection off for this app alone: while it's off, Windows no longer stops unknown programs. What RUSTLEEN still needs is a signature.
 
-### Comprobar la descarga
+### Check your download
 
-GitHub arma cada versión a partir de este código y deja una constancia firmada. Con [GitHub CLI](https://cli.github.com) puedes comprobar que tu archivo es ese mismo:
+GitHub builds each release from this code and leaves a signed attestation. With [GitHub CLI](https://cli.github.com) you can verify that your file is that exact one:
 
 ```
 gh attestation verify Instalar-RUSTLEEN.exe --repo Peepklas/rustleen
 ```
 
-## Privacidad
+## Privacy
 
-No tiene cuentas, publicidad ni estadísticas de uso. Se conecta a internet solo para lo que pongas:
+It has no accounts, ads, or usage statistics. It connects to the internet only for what you add:
 
-- **Clima:** la ciudad que escribiste se envía a [Open-Meteo](https://open-meteo.com).
-- **Dólar:** el valor viene de [ExchangeRate-API](https://www.exchangerate-api.com).
-- **Widgets con `{dato}`:** la dirección que tú elijas.
-- **Logos:** cada página que tengas en tus accesos, o abierta como app en el dock, recibe un pedido por su logo una vez al mes.
+- **Weather:** the city you typed is sent to [Open-Meteo](https://open-meteo.com).
+- **Exchange rate:** the value comes from [ExchangeRate-API](https://www.exchangerate-api.com).
+- **Widgets with `{dato}`:** the address you choose.
+- **Logos:** each page you have in your shortcuts, or open as an app in the dock, gets one request for its logo once a month.
 
-Tus ajustes, notas y tareas quedan en tu equipo, en `%APPDATA%\RUSTLEEN`. Son archivos de texto sin cifrar, así que no guardes ahí contraseñas.
+Your settings, notes, and tasks stay on your PC, in `%APPDATA%\RUSTLEEN`. They're unencrypted text files, so don't keep passwords there.
 
-En [SECURITY.md](SECURITY.md) está cómo se protege la app y cómo avisar en privado si encuentras una falla de seguridad.
+[SECURITY.md](SECURITY.md) explains how the app is protected and how to report a security flaw privately if you find one.
 
-## Estado
+## Status
 
-La 1.0.0 es la primera versión pública. Con cada cambio se prueba en tres versiones de Windows, pero faltan cosas que necesitan un PC con tarjeta de video, sonido o batería: en [docs/PRUEBAS.md](docs/PRUEBAS.md) está lo que se revisó y lo que no. Si algo no te funciona, [cuéntalo](https://github.com/Peepklas/rustleen/issues/new/choose).
+1.0.0 was the first public release, and 1.1.0 added English and Portuguese. Every change is tested on three versions of Windows, but some things can only be tested on a PC with a graphics card, sound, or a battery: [docs/PRUEBAS.en.md](docs/PRUEBAS.en.md) lists what has been checked and what hasn't. If something doesn't work for you, [report it](https://github.com/Peepklas/rustleen/issues/new/choose).
 
-## Colaborar
+## Contributing
 
-Los errores, las ideas y los cambios son bienvenidos. En [CONTRIBUTING.md](CONTRIBUTING.md) está cómo enviarlos, y en [docs/CODIGO.md](docs/CODIGO.md) cómo está organizado el programa.
+Bugs, ideas, and changes are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to send them, and [docs/CODIGO.en.md](docs/CODIGO.en.md) explains how the program is organized.
 
-Para compilarla necesitas [Rust](https://rustup.rs) 1.88 o posterior, en Windows:
+To build it you need [Rust](https://rustup.rs) 1.88 or later, on Windows:
 
 ```
 cargo build --release
 ```
 
-El programa queda en `target\release\rustleen.exe`. Si le cambias el nombre a `Instalar-RUSTLEEN.exe`, funciona como instalador.
+The program ends up in `target\release\rustleen.exe`. If you rename it to `Instalar-RUSTLEEN.exe`, it works as an installer.
 
-## Licencia
+## License
 
 Copyright © 2026 Peepklas.
 
-RUSTLEEN es software libre. Puedes usarla, copiarla, cambiarla y compartirla según la [Licencia Pública General de GNU](LICENSE) (GPL), versión 3 o cualquiera posterior. Si la repartes, con cambios o sin ellos, tienes que:
+RUSTLEEN is free software. You can use it, copy it, change it, and share it under the [GNU General Public License](LICENSE) (GPL), version 3 or any later version. If you distribute it, with or without changes, you have to:
 
-- mantener los avisos de autor y esta misma licencia;
-- entregar también el código completo, con tus cambios;
-- decir que la cambiaste, y cuándo.
+- keep the copyright notices and this same license;
+- also provide the complete code, with your changes;
+- say that you changed it, and when.
 
-Se entrega sin ninguna garantía.
+It comes with no warranty.
 
-Además, según las [condiciones adicionales](AVISO.md#condiciones-adicionales), una versión modificada tiene que llevar otro nombre y otro ícono, y decir que viene de RUSTLEEN. Así nadie la confunde con esta.
+Also, under the [additional terms](AVISO.en.md#additional-terms), a modified version has to have a different name and a different icon, and say that it comes from RUSTLEEN. That way nobody confuses it with this one.
 
-Las partes que vienen de otros proyectos están en [LICENCIAS-DE-TERCEROS.md](LICENCIAS-DE-TERCEROS.md).
+Parts that come from other projects are listed in [LICENCIAS-DE-TERCEROS.md](LICENCIAS-DE-TERCEROS.md).
 
-RUSTLEEN es un proyecto independiente. No tiene relación con Seelen UI, la Rust Foundation, Microsoft, Wallpaper Engine ni Spotify. Sus nombres son de sus dueños, y aquí solo dicen con qué funciona la app.
+RUSTLEEN is an independent project. It isn't affiliated with Seelen UI, the Rust Foundation, Microsoft, Wallpaper Engine, or Spotify. Their names belong to their owners, and they're used here only to say what the app works with.

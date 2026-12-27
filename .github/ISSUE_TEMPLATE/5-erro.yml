@@ -1,0 +1,48 @@
+name: "Português: avisar de um erro"
+description: Algo não funciona, aparece errado ou fechou.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por avisar. O que você escrever aqui é público: antes de anexar uma captura de tela, cubra o que não quiser mostrar.
+
+        Se for uma falha de segurança, [avise em particular](https://github.com/Peepklas/rustleen/security/advisories/new).
+  - type: textarea
+    id: que
+    attributes:
+      label: O que aconteceu?
+      description: Conte também o que você esperava que acontecesse.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Como reproduzir o erro?
+      placeholder: |
+        1. Abro as configurações
+        2. Clico em…
+        3. Acontece isto
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão do RUSTLEEN
+      description: Aparece no final da página Geral.
+      placeholder: 1.1.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Versão do Windows
+      description: Aperte Windows + R, digite winver e dê Enter.
+      placeholder: Windows 11, versão 25H2
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Mais alguma coisa
+      description: Capturas de tela, quantas telas você tem ou qual é a placa de vídeo. Se o app fechou sozinho, ajuda o que estiver no arquivo `errores.txt`, em `%APPDATA%\RUSTLEEN`.

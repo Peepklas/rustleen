@@ -1,0 +1,38 @@
+# What's new
+
+**English** · [Español](NOVEDADES.md) · [Português](NOVEDADES.pt-BR.md)
+
+## 1.1.0
+
+RUSTLEEN now comes in Spanish, English, and Portuguese.
+
+- It starts in your Windows language, and you can change it in General > **Language**. The change shows right away.
+- Gallery widgets, dates, numbers, and weather appear in the chosen language.
+- In English, numeric dates follow the order used by the country set in Windows: 12/26 or 26/12.
+- On first run, the weather city is guessed from the time zone in many more countries.
+- The language doesn't travel with configurations saved for sharing.
+
+## 1.0.0
+
+First public release. Up to 0.6.4 the app was called Barra Nativa: the installer replaces it and keeps your settings, your widgets, and whether it started with Windows.
+
+- New logo, in chrome metal.
+- General has a button to report a bug or request a feature, and another to view the code.
+- Configurations are saved as `.rustleen`. `.barranativa` files can still be loaded.
+- Before loading a configuration, the app says which pages its widgets will connect to.
+
+Fixes:
+
+- The animated wallpaper now shows up on Windows 11 24H2 and later. Before, the Windows picture covered it.
+- The weather loads. Before, it could stay on “No connection,” because the service sent its reply in a form that Windows doesn't understand.
+- Widgets stay visible when you show the desktop with Win+D.
+- The app opens even if you closed it moments ago.
+- On a PC without a graphics card, the animated wallpaper uses much less processor.
+
+Security:
+
+- Internet requests have a total time limit, don't hand over Windows credentials, and can't be redirected from a public page to a device on your network.
+- Other people's configurations can only use `https` pages, and their shortcuts to programs, files, and devices on your network are removed.
+- When you save a configuration to share it, addresses that contain a key are removed.
+- Images that are too large and SVG drawings made to freeze the app are rejected.
+- Windows libraries are loaded only from Windows' own folder.

@@ -1,8 +1,14 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Avisar de una falla de seguridad, en privado
+  - name: Security flaw, in private · Falla de seguridad, en privado · Falha de segurança, em privado
     url: https://github.com/Peepklas/rustleen/security/advisories/new
-    about: Algo que permita dañar un equipo o leer datos de otra persona.
+    about: Something that could harm a PC or read someone else's data. Algo que permita dañar un equipo o leer datos de otra persona. Algo que permita danificar um computador ou ler dados de outra pessoa.
+  - name: Read the guide
+    url: https://github.com/Peepklas/rustleen/blob/main/docs/GUIA.en.md
+    about: Your question may already be answered there.
   - name: Leer la guía de uso
     url: https://github.com/Peepklas/rustleen/blob/main/docs/GUIA.md
     about: Puede que tu duda ya esté respondida ahí.
+  - name: Ler o guia de uso
+    url: https://github.com/Peepklas/rustleen/blob/main/docs/GUIA.pt-BR.md
+    about: Talvez sua dúvida já esteja respondida lá.

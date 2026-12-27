@@ -31,7 +31,17 @@ const ARCHIVO: &str = "RUSTLEEN.exe";
 const ACCESO: &str = "RUSTLEEN.lnk";
 /// Va junto al programa, para que quien lo reciba sepa qué puede hacer con él.
 const LICENCIA: &str = "Licencia.txt";
-const TEXTO_LICENCIA: &str = concat!(include_str!("../AVISO.md"), "\n\n", include_str!("../LICENCIAS-DE-TERCEROS.md"), "\n\n", include_str!("../LICENSE"));
+const TEXTO_LICENCIA: &str = concat!(
+    include_str!("../AVISO.md"),
+    "\n\n",
+    include_str!("../AVISO.en.md"),
+    "\n\n",
+    include_str!("../AVISO.pt-BR.md"),
+    "\n\n",
+    include_str!("../LICENCIAS-DE-TERCEROS.md"),
+    "\n\n",
+    include_str!("../LICENSE")
+);
 const VALOR: PCWSTR = w!("RUSTLEEN");
 /// Así parte con Windows: sin mostrar los ajustes.
 pub const EN_SILENCIO: &str = "--inicio";

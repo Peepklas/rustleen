@@ -1,0 +1,48 @@
+name: Report a bug
+description: Something doesn't work, looks wrong, or closed.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for letting us know. What you write here is public: before attaching a screenshot, cover anything you don't want to show.
+
+        If it's a security flaw, [report it privately](https://github.com/Peepklas/rustleen/security/advisories/new).
+  - type: textarea
+    id: que
+    attributes:
+      label: What happened?
+      description: Also say what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: How can it be reproduced?
+      placeholder: |
+        1. I open settings
+        2. I click…
+        3. This happens
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RUSTLEEN version
+      description: It's shown at the bottom of the General page.
+      placeholder: 1.1.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press Windows + R, type winver, and press Enter.
+      placeholder: Windows 11, version 25H2
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots, how many displays you have, or which graphics card. If the app closed on its own, it helps to include what the `errores.txt` file says, in `%APPDATA%\RUSTLEEN`.

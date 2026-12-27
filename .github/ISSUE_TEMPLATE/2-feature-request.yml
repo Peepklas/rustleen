@@ -1,0 +1,20 @@
+name: Request a feature
+description: Something you'd like it to do, or to do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: meta
+    attributes:
+      label: What do you want to achieve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How do you picture it?
+      description: Where it would go and what options it would have. A drawing or a screenshot helps.
+  - type: textarea
+    id: hoy
+    attributes:
+      label: How do you do it today?
+      description: With another app, by hand, or it can't be done.

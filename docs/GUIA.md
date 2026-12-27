@@ -1,6 +1,9 @@
 # Guía de uso
 
+[English](GUIA.en.md) · **Español** · [Português](GUIA.pt-BR.md)
+
 - [Personalizar](#personalizar)
+- [Idioma](#idioma)
 - [Barra y dock](#barra-y-dock)
 - [Widgets](#widgets)
 - [Música y portadas](#música-y-portadas)
@@ -22,9 +25,17 @@ Al abrir la app aparecen los ajustes. También se llega con el clic derecho en l
 | Dock | Abajo o a los lados, tamaño, espacios, transparencia, cuánto crece al pasar el mouse, la marca de las apps abiertas y la imagen de cada app |
 | Widgets | Agregar de la galería, cambiar los puestos o armar uno propio |
 | Fondo | Animados, tus fotos y videos, o Wallpaper Engine |
-| General | Partir con Windows, en qué pantallas se ve, guardar o cargar la configuración, avisar de un error y cerrar la app |
+| General | Partir con Windows, el idioma, en qué pantallas se ve, guardar o cargar la configuración, avisar de un error y cerrar la app |
 
 La barra y el dock se pueden apagar por separado, por ejemplo para usar solo los widgets.
+
+## Idioma
+
+RUSTLEEN viene en español, inglés y portugués. Parte en el idioma de Windows, y se cambia en General > **Idioma**. El cambio se ve al momento.
+
+- Los widgets de la galería salen en el idioma elegido. Los que ya tienes en el escritorio no cambian: son tuyos, y dicen lo que tú escribiste.
+- Las fechas, los nombres de los días y los números siguen la costumbre de cada idioma.
+- Si tu Windows está en otro idioma, la app parte en inglés.
 
 ## Barra y dock
 
@@ -56,6 +67,47 @@ Los textos aceptan datos que cambian solos, como `{hora}`, `{temperatura}` o `{c
 
 - Una dirección de internet. Si responde en JSON, se indica qué parte tomar, como `rates.CLP`.
 - Un archivo de texto del equipo. El widget cambia pocos segundos después de guardarlo.
+
+Los nombres de los datos se escriben igual en los tres idiomas:
+
+| Dato | Qué muestra |
+| --- | --- |
+| `{hora}` | Hora |
+| `{fecha_larga}` | Fecha completa |
+| `{saludo}` | Saludo |
+| `{usuario}` | Tu nombre |
+| `{temperatura}` | Temperatura |
+| `{cpu}` | Procesador |
+| `{cancion}` | Canción |
+| `{dato}` | Dato de internet |
+| `{hora_segundos}` | Hora con segundos |
+| `{h}` | Solo la hora |
+| `{min}` | Minutos |
+| `{seg}` | Segundos |
+| `{ampm}` | AM o PM |
+| `{fecha}` | Fecha corta |
+| `{dia_semana}` | Día de la semana |
+| `{dia}` | Número del día |
+| `{mes}` | Mes |
+| `{año}` | Año |
+| `{artista}` | Artista |
+| `{clima}` | Cómo está el tiempo |
+| `{sensacion}` | Sensación térmica |
+| `{maxima}` | Máxima |
+| `{minima}` | Mínima |
+| `{lluvia}` | Probabilidad de lluvia |
+| `{humedad}` | Humedad |
+| `{ciudad}` | Ciudad |
+| `{ram}` | Memoria |
+| `{ram_usada}` | Memoria usada |
+| `{disco}` | Disco |
+| `{disco_libre}` | Disco libre |
+| `{bajada}` | Bajada |
+| `{subida}` | Subida |
+| `{bateria}` | Batería |
+| `{volumen}` | Volumen |
+| `{encendido}` | Tiempo encendido |
+| `{faltan_dias}` | Días que faltan |
 
 ## Música y portadas
 

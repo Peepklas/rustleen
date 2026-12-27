@@ -1,9 +1,11 @@
-**Qué cambia, y por qué**
+<!-- You can write in English, Spanish, or Portuguese. Puedes escribir en español, inglés o portugués. Você pode escrever em português, inglês ou espanhol. -->
+
+**What changes, and why**
 
 
-**Cómo lo probaste**
+**How you tested it**
 
 
-- [ ] Terminan sin avisos `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` y `cargo test -- --test-threads=1`.
-- [ ] Si se ve distinto, agregué una captura.
-- [ ] Lo hice yo, o tengo permiso para compartirlo, y acepto [cómo se publica](https://github.com/Peepklas/rustleen/blob/main/CONTRIBUTING.md#de-quién-es-lo-que-envías).
+- [ ] `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test -- --test-threads=1` finish with no warnings.
+- [ ] If it looks different, I added a screenshot.
+- [ ] I made this myself, or I have permission to share it, and I accept [how it's published](https://github.com/Peepklas/rustleen/blob/main/CONTRIBUTING.md#who-owns-what-you-send).

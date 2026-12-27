@@ -1,4 +1,4 @@
-name: Avisar de un error
+name: "Español: avisar de un error"
 description: Algo no funciona, se ve mal o se cerró.
 labels: [bug]
 body:
@@ -30,7 +30,7 @@ body:
     attributes:
       label: Versión de RUSTLEEN
       description: Sale al final de la página General.
-      placeholder: 1.0.0
+      placeholder: 1.1.0
     validations:
       required: true
   - type: input

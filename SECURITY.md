@@ -1,35 +1,37 @@
-# Seguridad
+# Security
 
-## Avisar de una falla
+**English** · [Español](SECURITY.es.md) · [Português](SECURITY.pt-BR.md)
 
-Si encuentras algo que permita dañar un equipo o leer datos de otra persona, no lo publiques en los issues. Avísalo en privado con [este formulario](https://github.com/Peepklas/rustleen/security/advisories/new) y cuenta:
+## Report a vulnerability
 
-- qué versión usas (sale al final de la página General);
-- cómo se repite, paso a paso;
-- qué podría lograr alguien con eso.
+If you find something that would let someone harm a computer or read another person's data, don't post it in the issues. Report it privately with [this form](https://github.com/Peepklas/rustleen/security/advisories/new) and include:
 
-Los errores comunes van en los [issues](https://github.com/Peepklas/rustleen/issues/new/choose).
+- which version you're using (it's shown at the bottom of the General page);
+- how to reproduce it, step by step;
+- what someone could do with it.
 
-Este es un proyecto de una sola persona, así que no hay un plazo asegurado para responder. Las correcciones salen en la última versión: las anteriores no se arreglan.
+Ordinary bugs go in the [issues](https://github.com/Peepklas/rustleen/issues/new/choose).
 
-## Qué lee la app
+This is a one-person project, so there's no guaranteed response time. Fixes ship in the latest release: older ones aren't patched.
 
-Para funcionar mira qué ventanas tienes abiertas y sus títulos, qué está sonando, el volumen, la batería, la red y cuánto procesador, memoria y disco se usa. Nada de eso sale de tu equipo.
+## What the app reads
 
-No lee lo que escribes en otros programas. Tampoco tiene cuentas, publicidad ni estadísticas de uso. En la [sección Privacidad](README.md#privacidad) está todo lo que pide a internet.
+To do its job, it looks at which windows you have open and their titles, what's playing, the volume, the battery, the network, and how much processor, memory, and disk are in use. None of that leaves your PC.
 
-## Cómo se protege
+It doesn't read what you type in other programs. It also has no accounts, ads, or usage statistics. The [Privacy section](README.md#privacy) lists everything it requests from the internet.
 
-- **Sin permisos especiales.** No pide ser administrador. El programa y sus ajustes quedan solo en la cuenta de quien la instala, y al quitarla se borran.
-- **Internet.** Cada pedido tiene un máximo de tiempo y de tamaño. La app no entrega tus credenciales de Windows a ninguna página, y no obedece a una página pública que intente mandarla a un equipo de tu red.
-- **Imágenes.** Los dibujos SVG se leen con un lector propio, que no ejecuta programas ni abre archivos de afuera. Las imágenes demasiado grandes se rechazan antes de abrirlas.
-- **Configuraciones de otras personas.** Antes de cargar una, la app dice a qué páginas se van a conectar sus widgets. Si no la guardaste tú, se carga sin accesos a programas, archivos ni aparatos de tu red.
-- **Bibliotecas.** El programa carga las de Windows solo desde su carpeta, para que nadie pueda ponerle una falsa al lado.
-- **Dependencias.** Lo único ajeno que va en el programa es la biblioteca estándar de Rust y las de Microsoft para hablar con Windows. Cada semana, y cada vez que cambian, se revisa si alguna tiene una falla conocida.
-- **Descargas.** GitHub arma cada versión a partir de este código y deja una constancia firmada. En el [README](README.md#comprobar-la-descarga) está cómo comprobarla.
+## How it protects you
 
-## Qué no cubre
+- **No special permissions.** It doesn't ask to run as administrator. The program and its settings stay only in the account of the person who installs it, and removing the app deletes them.
+- **Internet.** Each request has a time limit and a size limit. The app doesn't hand your Windows credentials to any page, and it won't follow a public page that tries to redirect it to a device on your network.
+- **Images.** SVG drawings are read with the app's own reader, which doesn't run programs or open outside files. Images that are too large are rejected before they're opened.
+- **Other people's configurations.** Before loading one, the app says which pages its widgets will connect to. If you didn't save it yourself, it loads without shortcuts to programs, files, or devices on your network.
+- **Libraries.** The program loads Windows libraries only from Windows' own folder, so nobody can slip a fake one in next to it.
+- **Dependencies.** The only outside code in the program is the Rust standard library and Microsoft's libraries for talking to Windows. Every week, and every time they change, they're checked for known vulnerabilities.
+- **Downloads.** GitHub builds each release from this code and leaves a signed attestation. The [README](README.md#check-your-download) explains how to check it.
 
-- Los ajustes, las notas y las tareas se guardan como texto sin cifrar. Cualquier programa que uses con tu cuenta los puede leer: no guardes ahí contraseñas.
-- La app todavía no tiene firma digital, así que Windows no puede decirte quién la hizo.
-- Un widget con `{dato}` se conecta a la dirección que elijas. Esa página puede ver tu dirección de internet, como cualquiera que visites.
+## What it doesn't cover
+
+- Settings, notes, and tasks are saved as unencrypted text. Any program you run with your account can read them: don't keep passwords there.
+- The app doesn't have a digital signature yet, so Windows can't tell you who made it.
+- A widget with `{dato}` connects to the address you choose. That page can see your internet address, like any page you visit.

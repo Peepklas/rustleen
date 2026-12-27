@@ -1,5 +1,17 @@
 # Novedades
 
+[English](NOVEDADES.en.md) · **Español** · [Português](NOVEDADES.pt-BR.md)
+
+## 1.1.0
+
+RUSTLEEN ahora viene en español, inglés y portugués.
+
+- Parte en el idioma de Windows, y se cambia en General > **Idioma**. El cambio se ve al momento.
+- Los widgets de la galería, las fechas, los números y el clima salen en el idioma elegido.
+- En inglés, las fechas con números siguen el orden del país que tenga puesto Windows: 12/26 o 26/12.
+- La primera vez, la ciudad del clima se adivina por la zona horaria en muchos más países.
+- El idioma no viaja en las configuraciones que se guardan para compartir.
+
 ## 1.0.0
 
 Primera versión pública. Hasta la 0.6.4 la app se llamaba Barra Nativa: el instalador la reemplaza y conserva los ajustes, los widgets y si partía con Windows.

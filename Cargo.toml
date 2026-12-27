@@ -1,6 +1,6 @@
 [package]
 name = "rustleen"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Barra, dock, widgets y fondos de pantalla nativos para Windows, escritos en Rust y sin navegador"

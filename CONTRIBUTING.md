@@ -1,24 +1,26 @@
-# Cómo colaborar
+# How to contribute
 
-Gracias por querer mejorar RUSTLEEN. Para escribir aquí necesitas una cuenta de GitHub, que es gratis.
+**English** · [Español](CONTRIBUTING.es.md) · [Português](CONTRIBUTING.pt-BR.md)
 
-## Avisar de un error
+Thanks for wanting to make RUSTLEEN better. To post here you need a GitHub account, which is free. You can write in Spanish, English, or Portuguese.
 
-Mira primero si [ya está avisado](https://github.com/Peepklas/rustleen/issues). Si no, [llena el formulario](https://github.com/Peepklas/rustleen/issues/new/choose): pide la versión, qué pasó y cómo se repite.
+## Report a bug
 
-Antes de adjuntar una captura o tus ajustes, tapa lo que no quieras mostrar. Ahí se ven tus apps, tus notas y los títulos de tus ventanas, y los issues son públicos.
+First check whether it [has already been reported](https://github.com/Peepklas/rustleen/issues). If not, [fill out the form](https://github.com/Peepklas/rustleen/issues/new/choose): it asks for the version, what happened, and how to reproduce it.
 
-Si es una falla de seguridad, avísala en privado: en [SECURITY.md](SECURITY.md) está cómo.
+Before attaching a screenshot or your settings, cover anything you don't want to show. They reveal your apps, your notes, and your window titles, and issues are public.
 
-## Pedir una mejora
+If it's a security flaw, report it privately: [SECURITY.md](SECURITY.md) explains how.
 
-Usa el mismo formulario y cuenta qué quieres lograr, además de cómo te lo imaginas. Se agrega lo que sirva a muchas personas sin volver la app más pesada.
+## Request a feature
 
-## Enviar un cambio
+Use the same form and describe what you want to achieve, as well as how you picture it. Features get added if they help many people without making the app heavier.
 
-1. Si es grande, cuéntalo antes en un issue. Así no trabajas en algo que después no se pueda sumar.
-2. Haz tu copia del proyecto (*fork*), y ahí el cambio.
-3. Revisa que esto termine sin avisos:
+## Send a change
+
+1. If it's a big one, bring it up in an issue first. That way you don't spend time on something that can't be merged.
+2. Make your own copy of the project (*fork*), and make the change there.
+3. Check that this finishes with no warnings:
 
    ```
    cargo fmt --check
@@ -26,20 +28,27 @@ Usa el mismo formulario y cuenta qué quieres lograr, además de cómo te lo ima
    cargo test -- --test-threads=1
    ```
 
-4. Envía el *pull request*. Explica qué cambia y cómo lo probaste, y agrega una captura si se ve distinto.
+4. Send the *pull request*. Explain what changes and how you tested it, and add a screenshot if something looks different.
 
-Al escribir código:
+When you write code:
 
-- Todo va en español: los textos, los nombres y los comentarios.
-- No se suman paquetes nuevos sin conversarlo antes. Cada uno es más peso y otra puerta que cuidar.
-- La app no espía. No se aceptan cambios que envíen datos de las personas a ninguna parte.
-- Lo que venga de internet, o de un archivo de otra persona, puede traer cualquier cosa: ponle un máximo y revísalo antes de usarlo.
+- The code is in Spanish: names and comments.
+- Text that people see is also written in Spanish, inside `tr(…)`, and its translation goes in `src/idiomas/en.txt` and `src/idiomas/pt.txt`. The tests tell you if one is missing.
+- No new packages without talking about it first. Each one is more weight and one more door to guard.
+- The app doesn't spy. Changes that send people's data anywhere aren't accepted.
+- Anything that comes from the internet, or from someone else's file, can contain anything: put a limit on it and check it before using it.
 
-En [docs/CODIGO.md](docs/CODIGO.md) está cómo se organiza el programa.
+[docs/CODIGO.en.md](docs/CODIGO.en.md) explains how the program is organized.
 
-### De quién es lo que envías
+## Translate
 
-Lo que envías sigue siendo tuyo. Al enviarlo confirmas que lo hiciste tú, o que tienes permiso para compartirlo, y aceptas dos cosas:
+Translations are in the `src/idiomas` folder: one file per language, with one line per string. To fix one, change its line and send the change. You don't need to know how to code.
 
-- que se publique con la misma licencia del proyecto, la [GPL](LICENSE) 3 o posterior;
-- que Peepklas, el autor de RUSTLEEN, también pueda publicarlo con otras condiciones, por ejemplo en una tienda de aplicaciones.
+To add a language, bring it up in an issue first. Besides its file, you need to add the names of the days and months, and the ready-made widgets. [docs/CODIGO.en.md](docs/CODIGO.en.md#languages) explains how.
+
+## Who owns what you send
+
+What you send is still yours. By sending it, you confirm that you made it, or that you have permission to share it, and you accept two things:
+
+- that it's published under the project's license, the [GPL](LICENSE) 3 or later;
+- that Peepklas, the author of RUSTLEEN, can also publish it under other terms, for example in an app store.

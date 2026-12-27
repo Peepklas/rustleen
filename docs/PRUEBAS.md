@@ -1,5 +1,7 @@
 # Qué se probó y qué falta
 
+[English](PRUEBAS.en.md) · **Español** · [Português](PRUEBAS.pt-BR.md)
+
 ## En Windows de verdad
 
 Con cada cambio, GitHub la usa en tres equipos: Windows 11 (en un procesador ARM), Windows Server 2025, que comparte su base con Windows 11, y Windows Server 2022, que la comparte con Windows 10. Ahí se comprueba que:
@@ -26,6 +28,7 @@ En Wine, que imita a Windows:
 - Se usó al azar, con clics y teclas mezclados con avisos de Windows.
 - Se le dieron archivos, imágenes y respuestas de internet dañados a propósito.
 - Se revisó con pantallas de 1366 × 768 a 2560 × 1600, una vertical, y escalas de 100 % a 200 %.
+- Se recorrieron los ajustes, el editor de widgets y los menús en español, inglés y portugués, para ver que cada texto quepa en su lugar. También se cambió de idioma con la app abierta.
 
 ## Lo que falta
 
