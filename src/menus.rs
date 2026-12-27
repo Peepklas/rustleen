@@ -127,6 +127,9 @@ fn general(lugar: Lugar) {
     m.opcion(3, tr("Fondo de pantalla…"));
     m.opcion(4, tr("Comparar RAM con Seelen UI"));
     m.linea();
+    if let Some(v) = version::nueva() {
+        m.opcion(6, &tr_con("Bajar la versión {version}…", &[("version", &v)]));
+    }
     m.opcion(5, tr("Cerrar RUSTLEEN"));
     match m.elegir(lugar) {
         1 => enviar(WM_ABRIR_AJUSTES, 0),
@@ -134,6 +137,7 @@ fn general(lugar: Lugar) {
         3 => enviar(WM_ABRIR_AJUSTES, Pestana::Fondo as usize + 1),
         4 => enviar(WM_ABRIR_PANEL, 0),
         5 => cerrar(),
+        6 => apps::abrir(version::PAGINA, ""),
         _ => {}
     }
 }

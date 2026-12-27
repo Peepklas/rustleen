@@ -53,12 +53,13 @@ gh attestation verify Instalar-RUSTLEEN.exe --repo Peepklas/rustleen
 
 ## Privacidade
 
-Não tem contas, publicidade nem estatísticas de uso. Só se conecta à internet para aquilo que você adicionar:
+Não tem contas, publicidade nem estatísticas de uso. Só se conecta à internet para isto:
 
 - **Clima:** a cidade que você escreveu é enviada ao [Open-Meteo](https://open-meteo.com).
 - **Dólar:** o valor vem da [ExchangeRate-API](https://www.exchangerate-api.com).
 - **Widgets com `{dato}`:** o endereço que você escolher.
 - **Logos:** cada página que estiver nos seus atalhos, ou aberta como app no dock, recebe um pedido do logo dela uma vez por mês.
+- **Versão nova:** uma vez por dia ele pergunta ao GitHub qual é a última. Não envia nada seu nem instala nada, e pode ser desativado em Configurações > Geral.
 
 Suas configurações, notas e tarefas ficam no seu computador, em `%APPDATA%\RUSTLEEN`. São arquivos de texto sem criptografia, então não guarde senhas ali.
 

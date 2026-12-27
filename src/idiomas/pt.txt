@@ -30,6 +30,7 @@ Sonido del video = Som do vídeo
 Papelera y escritorio con las imágenes de Windows = Lixeira e área de trabalho com os ícones do Windows
 Música con los colores de la portada = Música com as cores da capa
 Ícono del reproductor sobre la portada = Ícone do player sobre a capa
+Avisar cuando salga una versión nueva = Avisar quando sair uma versão nova
 Tamaño de la letra = Tamanho da fonte
 Esquinas redondas = Cantos arredondados
 Tamaño = Tamanho
@@ -70,6 +71,9 @@ Ninguna = Nenhuma
 Idioma = Idioma
 El de Windows [idioma] = O do Windows
 Explorador de archivos = Explorador de Arquivos
+
+# app.rs
+Escritorio = Área de trabalho
 
 # barra.rs
 Sin audio = Sem áudio
@@ -258,6 +262,7 @@ Personalizar… = Personalizar…
 Agregar un widget… = Adicionar um widget…
 Fondo de pantalla… = Papel de parede…
 Comparar RAM con Seelen UI = Comparar RAM com o Seelen UI
+Bajar la versión {version}… = Baixar a versão {version}…
 Cerrar RUSTLEEN = Fechar o RUSTLEEN
 Agregar otro widget… = Adicionar outro widget…
 Dejar todos fijos en su lugar = Deixar todos fixos no lugar
@@ -343,6 +348,7 @@ El archivo lleva los colores, la barra, el dock y los widgets. Sirve de respaldo
 Comparar RAM = Comparar RAM
 Traer mis apps y medidas = Trazer meus apps e medidas
 Esta app = Este app
+Una vez al día le pregunta a GitHub cuál es la última versión. No envía nada tuyo, y no descarga ni instala nada sola. = Uma vez por dia ele pergunta ao GitHub qual é a última versão. Não envia nada seu, e não baixa nem instala nada sozinho.
 Avisar de un error o pedir una mejora = Avisar de um erro ou pedir uma melhoria
 Ver el código = Ver o código
 Los avisos y el código están en GitHub. Para escribir ahí hace falta una cuenta, que es gratis. = Os avisos e o código estão no GitHub. Para escrever lá é preciso ter uma conta, que é gratuita.
@@ -384,9 +390,6 @@ hoy = hoje
 Ver todos = Ver todos
 Menos = Menos
 Insertar un dato: = Inserir um dado:
-
-# ventana_activa.rs
-Escritorio = Área de trabalho
 
 # wallpaper_engine.rs
 Sin título = Sem título

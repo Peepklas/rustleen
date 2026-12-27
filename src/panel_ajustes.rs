@@ -23,6 +23,7 @@ use crate::tema::{self, Tema};
 use crate::texto::{Alinear, Estilo, Textos};
 use crate::trazos::Icono;
 use crate::ui::*;
+use crate::version;
 use crate::vistas::{self, Que};
 use crate::wallpaper_engine::{self, Obra};
 use crate::widgets::{self, Relleno, Tinta, Widget};
@@ -1486,6 +1487,14 @@ impl PanelAjustes {
         ]);
         ui.seccion(tr("Esta app"));
         const AVISOS: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/issues/new/choose");
+        let nueva = version::nueva().map(|v| tr_con("Bajar la versión {version}…", &[("version", &v)]));
+        let mut de_version = vec![Fila::Si(Si::AvisarVersion)];
+        if let Some(bajar) = &nueva {
+            de_version.push(Fila::Botones(vec![(bajar, None, Control::Accion(Accion::AbrirPagina(version::PAGINA)))]));
+        }
+        de_version
+            .push(Fila::Nota(tr("Una vez al día le pregunta a GitHub cuál es la última versión. No envía nada tuyo, y no descarga ni instala nada sola.")));
+        ui.tarjeta(&de_version);
         ui.tarjeta(&[
             Fila::Botones(vec![
                 (tr("Avisar de un error o pedir una mejora"), None, Control::Accion(Accion::AbrirPagina(AVISOS))),

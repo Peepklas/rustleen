@@ -59,6 +59,7 @@ mod texto;
 mod trazos;
 mod ui;
 mod ventana_activa;
+mod version;
 mod video;
 mod vistas;
 mod wallpaper_engine;

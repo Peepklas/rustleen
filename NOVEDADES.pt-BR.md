@@ -2,6 +2,10 @@
 
 [English](NOVEDADES.en.md) · [Español](NOVEDADES.md) · **Português**
 
+## 1.2.0
+
+- **Aviso de versão nova.** Quando sai uma, ela aparece nas configurações e no menu da barra, com um botão para ir baixar. O app pergunta ao GitHub uma vez por dia, não instala nada sozinho e pode ser desativado em Configurações > Geral.
+
 ## 1.1.0
 
 O RUSTLEEN agora vem em espanhol, inglês e português.

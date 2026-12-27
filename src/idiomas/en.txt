@@ -30,6 +30,7 @@ Sonido del video = Video sound
 Papelera y escritorio con las imágenes de Windows = Windows icons for Recycle Bin and desktop
 Música con los colores de la portada = Music in the colors of the cover art
 Ícono del reproductor sobre la portada = Player icon over the cover art
+Avisar cuando salga una versión nueva = Tell me when a new version is out
 Tamaño de la letra = Font size
 Esquinas redondas = Rounded corners
 Tamaño = Size
@@ -70,6 +71,9 @@ Ninguna = None
 Idioma = Language
 El de Windows [idioma] = Same as Windows
 Explorador de archivos = File Explorer
+
+# app.rs
+Escritorio = Desktop
 
 # barra.rs
 Sin audio = No audio
@@ -258,6 +262,7 @@ Personalizar… = Customize…
 Agregar un widget… = Add a widget…
 Fondo de pantalla… = Wallpaper…
 Comparar RAM con Seelen UI = Compare RAM with Seelen UI
+Bajar la versión {version}… = Get version {version}…
 Cerrar RUSTLEEN = Quit RUSTLEEN
 Agregar otro widget… = Add another widget…
 Dejar todos fijos en su lugar = Lock all in place
@@ -343,6 +348,7 @@ El archivo lleva los colores, la barra, el dock y los widgets. Sirve de respaldo
 Comparar RAM = Compare RAM
 Traer mis apps y medidas = Import my apps and sizes
 Esta app = This app
+Una vez al día le pregunta a GitHub cuál es la última versión. No envía nada tuyo, y no descarga ni instala nada sola. = Once a day it asks GitHub which version is the latest. It sends nothing of yours, and it doesn't download or install anything on its own.
 Avisar de un error o pedir una mejora = Report a bug or request a feature
 Ver el código = View the code
 Los avisos y el código están en GitHub. Para escribir ahí hace falta una cuenta, que es gratis. = Reports and the code are on GitHub. Writing there takes an account, which is free.
@@ -384,9 +390,6 @@ hoy = Today
 Ver todos = Show all
 Menos = Less
 Insertar un dato: = Insert data:
-
-# ventana_activa.rs
-Escritorio = Desktop
 
 # wallpaper_engine.rs
 Sin título = Untitled

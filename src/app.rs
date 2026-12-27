@@ -648,6 +648,7 @@ impl App {
         if que.clima {
             clima::consultar(&self.ajustes.ciudad, || enviar(WM_DATOS, 0));
         }
+        version::consultar(self.ajustes.si(Si::AvisarVersion), || enviar(WM_DATOS, 0));
         self.estado.datos.medir(que, &self.ajustes.ciudad);
     }
 
