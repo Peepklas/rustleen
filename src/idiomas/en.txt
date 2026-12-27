@@ -68,6 +68,10 @@ Marca de las abiertas = Open app indicator
 Puntos y raya = Dots and dash
 Solo puntos = Dots only
 Ninguna = None
+Buscador de apps = App search
+Alt + Espacio = Alt + Space
+Ctrl + Alt + Espacio = Ctrl + Alt + Space
+Sin atajo = No shortcut
 Idioma = Language
 El de Windows [idioma] = Same as Windows
 Explorador de archivos = File Explorer
@@ -78,6 +82,10 @@ Escritorio = Desktop
 # barra.rs
 Sin audio = No audio
 Sin batería = No battery
+
+# buscador.rs
+Buscando tus apps… = Looking for your apps…
+Ninguna app se llama así = No app has that name
 
 # caidas.rs
 RUSTLEEN se cerró por un error. = RUSTLEEN closed because of an error.

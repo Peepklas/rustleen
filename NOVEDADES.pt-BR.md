@@ -6,6 +6,7 @@
 
 - **Aviso de versão nova.** Quando sai uma, ela aparece nas configurações e no menu da barra, com um botão para ir baixar. O app pergunta ao GitHub uma vez por dia, não instala nada sozinho e pode ser desativado em Configurações > Geral.
 - **Áreas de trabalho virtuais na barra.** Um módulo novo mostra um ponto para cada área de trabalho virtual do Windows e marca em qual você está. Com um clique ou com a rolagem você passa para a do lado. Adicione em Configurações > Barra.
+- **Busca de apps.** Alt + Espaço abre uma caixa para digitar parte do nome de um app e abri-lo com Enter. Também dá para colocar como botão na barra, e o atalho pode ser trocado ou removido em Configurações > Geral.
 
 ## 1.1.0
 

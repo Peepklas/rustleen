@@ -1,0 +1,376 @@
+// RUSTLEEN · Copyright © 2026 Peepklas · Condiciones adicionales en AVISO.md
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! El buscador de apps: se abre con un atajo, se escribe parte del nombre y Enter la abre.
+
+use crate::campo::{Campo, Forma};
+use crate::iconos;
+use crate::idioma::tr;
+use crate::lienzo::{Caja, Imagen, Lienzo};
+use crate::tema::Tema;
+use crate::texto::{Estilo, Textos};
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+use windows::Win32::Foundation::{HINSTANCE, HWND, RECT};
+use windows::Win32::Graphics::Gdi::{BeginPaint, BitBlt, CreateRoundRectRgn, EndPaint, InvalidateRect, PAINTSTRUCT, SRCCOPY, SetWindowRgn};
+use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoTaskMemFree, CoUninitialize};
+use windows::Win32::UI::Shell::{
+    BHID_EnumItems, FOLDERID_AppsFolder, IEnumShellItems, IShellItem, KF_FLAG_DEFAULT, SHGetKnownFolderItem, SIGDN, SIGDN_NORMALDISPLAY,
+    SIGDN_PARENTRELATIVEPARSING,
+};
+use windows::Win32::UI::WindowsAndMessaging::*;
+use windows::core::{PCWSTR, Result, w};
+
+/// Cuántas apps se muestran a la vez.
+pub const FILAS: usize = 7;
+const ANCHO: f32 = 560.0;
+const ARRIBA: f32 = 58.0;
+const FILA: f32 = 44.0;
+const ICONO: f32 = 28.0;
+const MARGEN: f32 = 8.0;
+
+/// Algo que se puede abrir: su nombre, y lo que hay que pedirle a Windows.
+#[derive(Clone, PartialEq, Debug)]
+pub struct Entrada {
+    pub nombre: String,
+    pub abrir: String,
+    /// El nombre en minúsculas y sin tildes, para comparar.
+    clave: String,
+}
+
+impl Entrada {
+    pub fn nueva(nombre: &str, abrir: &str) -> Self {
+        Self { nombre: nombre.into(), abrir: abrir.into(), clave: llano(nombre) }
+    }
+}
+
+/// Minúsculas y sin tildes: quien busca "camara" espera encontrar "Cámara".
+fn llano(texto: &str) -> String {
+    texto
+        .to_lowercase()
+        .chars()
+        .map(|c| match c {
+            'á' | 'à' | 'â' | 'ã' | 'ä' => 'a',
+            'é' | 'è' | 'ê' | 'ë' => 'e',
+            'í' | 'ì' | 'î' | 'ï' => 'i',
+            'ó' | 'ò' | 'ô' | 'õ' | 'ö' => 'o',
+            'ú' | 'ù' | 'û' | 'ü' => 'u',
+            'ç' => 'c',
+            c => c,
+        })
+        .collect()
+}
+
+/// Qué tan bien calza un nombre con lo escrito: menos es mejor, y `None` es que no calza.
+fn puntaje(clave: &str, busca: &str) -> Option<u32> {
+    if clave.starts_with(busca) {
+        return Some(clave.len() as u32); // entre dos que empiezan igual, primero el más corto
+    }
+    if clave.split(|c: char| !c.is_alphanumeric()).any(|palabra| palabra.starts_with(busca)) {
+        return Some(1000 + clave.len() as u32);
+    }
+    if clave.contains(busca) {
+        return Some(2000 + clave.len() as u32);
+    }
+    // Las letras en orden, aunque salteadas: "vsc" encuentra "Visual Studio Code". Con menos de tres letras, o sin
+    // partir por la primera, calzaría casi todo.
+    let mut resto = clave.chars();
+    let salteada = busca.chars().count() >= 3 && clave.chars().next() == busca.chars().next() && busca.chars().all(|b| resto.any(|c| c == b));
+    salteada.then_some(3000 + clave.len() as u32)
+}
+
+/// Las que calzan con lo escrito, de mejor a peor. Sin nada escrito, las primeras por orden alfabético.
+pub fn buscar(lista: &[Entrada], consulta: &str, tope: usize) -> Vec<usize> {
+    let busca = llano(consulta.trim());
+    let mut con_puntaje: Vec<(u32, usize)> = if busca.is_empty() {
+        (0..lista.len()).map(|i| (0, i)).collect()
+    } else {
+        lista.iter().enumerate().filter_map(|(i, e)| Some((puntaje(&e.clave, &busca)?, i))).collect()
+    };
+    con_puntaje.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| lista[a.1].clave.cmp(&lista[b.1].clave)));
+    con_puntaje.into_iter().take(tope).map(|(_, i)| i).collect()
+}
+
+/// Deja la lista ordenada y sin repetidos ni desinstaladores.
+fn limpiar(mut lista: Vec<Entrada>) -> Vec<Entrada> {
+    lista.retain(|e| !e.nombre.trim().is_empty() && !["uninstall", "desinstalar", "désinstaller"].iter().any(|d| e.clave.starts_with(d)));
+    lista.sort_by(|a, b| a.clave.cmp(&b.clave).then_with(|| a.abrir.cmp(&b.abrir)));
+    lista.dedup_by(|a, b| a.clave == b.clave);
+    lista
+}
+
+/// Las apps que Windows muestra en su menú Inicio. Puede demorar: va en otro hilo.
+pub fn instaladas() -> Vec<Entrada> {
+    let mut lista = unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let l = del_menu().unwrap_or_default();
+        CoUninitialize();
+        l
+    };
+    if lista.is_empty() {
+        // Donde Windows no entrega esa lista, quedan los accesos directos del menú Inicio.
+        for base in ["APPDATA", "ProgramData"] {
+            if let Ok(raiz) = std::env::var(base) {
+                accesos_en(&std::path::Path::new(&raiz).join(r"Microsoft\Windows\Start Menu\Programs"), 0, &mut lista);
+            }
+        }
+    }
+    limpiar(lista)
+}
+
+unsafe fn del_menu() -> Result<Vec<Entrada>> {
+    unsafe {
+        let carpeta: IShellItem = SHGetKnownFolderItem(&FOLDERID_AppsFolder, KF_FLAG_DEFAULT, None)?;
+        let todas: IEnumShellItems = carpeta.BindToHandler(None, &BHID_EnumItems)?;
+        let nombre = |i: &IShellItem, cual: SIGDN| {
+            let p = i.GetDisplayName(cual).ok()?;
+            let texto = p.to_string().ok();
+            CoTaskMemFree(Some(p.0.cast()));
+            texto
+        };
+        let mut lista = Vec::new();
+        loop {
+            let (mut uno, mut cuantos) = ([None], 0);
+            if todas.Next(&mut uno, Some(&mut cuantos)).is_err() || cuantos == 0 || lista.len() > 4000 {
+                break;
+            }
+            let Some(item) = uno[0].take() else { break };
+            if let (Some(n), Some(id)) = (nombre(&item, SIGDN_NORMALDISPLAY), nombre(&item, SIGDN_PARENTRELATIVEPARSING)) {
+                lista.push(Entrada::nueva(&n, &format!("shell:AppsFolder\\{id}")));
+            }
+        }
+        Ok(lista)
+    }
+}
+
+fn accesos_en(carpeta: &std::path::Path, hondo: u8, lista: &mut Vec<Entrada>) {
+    let Ok(dentro) = std::fs::read_dir(carpeta) else { return };
+    for e in dentro.flatten() {
+        let ruta = e.path();
+        if ruta.is_dir() {
+            if hondo < 4 {
+                accesos_en(&ruta, hondo + 1, lista);
+            }
+        } else if ruta.extension().is_some_and(|x| x.eq_ignore_ascii_case("lnk"))
+            && let (Some(nombre), Some(completa)) = (ruta.file_stem().and_then(|n| n.to_str()), ruta.to_str())
+        {
+            lista.push(Entrada::nueva(nombre, completa));
+        }
+    }
+}
+
+/// Lo que la persona hace en el buscador.
+pub enum Busca {
+    Escribir,
+    Mover(isize),
+    Pasar(f32),
+    Clic(f32),
+    Abrir,
+}
+
+pub struct Buscador {
+    pub ventana: HWND,
+    campo: Campo,
+    lienzo: Lienzo,
+    u: f32,
+    lista: Arc<Vec<Entrada>>,
+    /// Ya se sabe qué apps hay, aunque no haya ninguna.
+    leida: bool,
+    vistas: Vec<usize>,
+    elegida: usize,
+    iconos: HashMap<usize, Option<Imagen>>,
+    abierto: Instant,
+}
+
+impl Buscador {
+    /// `zona` es la parte de la pantalla donde se puede poner, y `u` su escala.
+    pub fn abrir(instancia: HINSTANCE, clase: PCWSTR, zona: RECT, u: f32, lista: Arc<Vec<Entrada>>, tema: &Tema, letra: &str) -> Result<Self> {
+        let (ancho, alto) = ((ANCHO * u).round() as i32, ((ARRIBA + FILAS as f32 * FILA + MARGEN) * u).round() as i32);
+        let x = zona.left + (zona.right - zona.left - ancho) / 2;
+        let y = zona.top + (zona.bottom - zona.top) / 5;
+        unsafe {
+            let ventana = CreateWindowExW(
+                WS_EX_TOOLWINDOW | WS_EX_TOPMOST,
+                clase,
+                w!("Buscar"),
+                WS_POPUP | WS_CLIPCHILDREN,
+                x,
+                y,
+                ancho,
+                alto,
+                None,
+                None,
+                Some(instancia),
+                None,
+            )?;
+            let radio = (14.0 * tema.esquinas * u).round() as i32 * 2;
+            // La región pasa a ser de la ventana, que la suelta al cerrarse.
+            SetWindowRgn(ventana, Some(CreateRoundRectRgn(0, 0, ancho + 1, alto + 1, radio, radio)), false);
+            let tam = 19.0 * u;
+            let borde = (20.0 * u).round() as i32;
+            let arriba = ((ARRIBA * u - tam * 1.36) / 2.0).round() as i32;
+            let lugar = RECT { left: borde, top: arriba, right: ancho - borde, bottom: arriba + (tam * 1.36).round() as i32 };
+            let forma = Forma { texto: tema.texto, fondo: tema.fondo.al(1.0), letra, tam, fuerte: false, varias_lineas: false };
+            let _ = ShowWindow(ventana, SW_SHOW);
+            let _ = SetForegroundWindow(ventana);
+            let campo = Campo::nuevo(ventana, lugar, "", &forma)?;
+            let mut b = Self {
+                ventana,
+                campo,
+                lienzo: Lienzo::nuevo(ancho, alto)?,
+                u,
+                leida: !lista.is_empty(),
+                lista,
+                vistas: Vec::new(),
+                elegida: 0,
+                iconos: HashMap::new(),
+                abierto: Instant::now(),
+            };
+            b.filtrar();
+            Ok(b)
+        }
+    }
+
+    /// Llegó la lista de apps, o una más nueva.
+    pub fn poner_lista(&mut self, lista: Arc<Vec<Entrada>>) {
+        if self.lista != lista {
+            self.iconos.clear();
+        }
+        self.lista = lista;
+        self.leida = true;
+        self.filtrar();
+    }
+
+    /// Vuelve a buscar con lo que hay escrito.
+    pub fn filtrar(&mut self) {
+        self.vistas = buscar(&self.lista, &self.campo.texto(), FILAS);
+        self.elegida = 0;
+    }
+
+    pub fn mover(&mut self, pasos: isize) {
+        if !self.vistas.is_empty() {
+            self.elegida = (self.elegida as isize + pasos).rem_euclid(self.vistas.len() as isize) as usize;
+        }
+    }
+
+    /// Lo que hay que abrir si se aprieta Enter.
+    pub fn elegida(&self) -> Option<&Entrada> {
+        self.lista.get(*self.vistas.get(self.elegida)?)
+    }
+
+    /// La fila que hay en ese punto de la ventana.
+    fn fila_en(&self, y: f32) -> Option<usize> {
+        let i = ((y - ARRIBA * self.u) / (FILA * self.u)).floor();
+        (i >= 0.0 && (i as usize) < self.vistas.len()).then_some(i as usize)
+    }
+
+    /// Mueve el mouse por la lista. Devuelve si cambió la elegida.
+    pub fn pasar_por(&mut self, y: f32) -> bool {
+        match self.fila_en(y) {
+            Some(i) if i != self.elegida => {
+                self.elegida = i;
+                true
+            }
+            _ => false,
+        }
+    }
+
+    pub fn clic(&mut self, y: f32) -> Option<&Entrada> {
+        self.elegida = self.fila_en(y)?;
+        self.elegida()
+    }
+
+    pub fn pintar(&mut self, tema: &Tema, t: &Textos) {
+        let u = self.u;
+        let (ancho, alto) = (self.lienzo.ancho as f32, self.lienzo.alto as f32);
+        self.lienzo.caja(Caja::nueva(0.0, 0.0, ancho, alto), 0.0, tema.fondo.al(1.0));
+        self.lienzo.caja(Caja::nueva(0.0, ARRIBA * u - u.max(1.0), ancho, u.max(1.0)), 0.0, tema.contorno);
+        let (normal, lado) = (Estilo::normal(15.0 * u), (ICONO * u).round() as i32);
+        if self.vistas.is_empty() {
+            let dice = if !self.leida { tr("Buscando tus apps…") } else { tr("Ninguna app se llama así") };
+            t.linea(&mut self.lienzo, dice, normal, tema.suave, 20.0 * u, t.base((ARRIBA + FILA / 2.0) * u, normal), ancho - 40.0 * u);
+        }
+        for (fila, &i) in self.vistas.iter().enumerate() {
+            let c = Caja::nueva(MARGEN * u, (ARRIBA + fila as f32 * FILA) * u + 2.0 * u, ancho - 2.0 * MARGEN * u, (FILA - 4.0) * u);
+            if fila == self.elegida {
+                self.lienzo.caja(c, 9.0 * tema.esquinas * u, tema.realce);
+            }
+            let Some(e) = self.lista.get(i) else { continue };
+            let icono = self.iconos.entry(i).or_insert_with(|| iconos::de_app(&[&e.abrir], lado));
+            let cy = c.y + c.h / 2.0;
+            if let Some(img) = icono {
+                self.lienzo.imagen((c.x + 10.0 * u).round() as i32, (cy - img.alto as f32 / 2.0).round() as i32, img);
+            }
+            let x = c.x + (10.0 + ICONO + 12.0) * u;
+            t.linea(&mut self.lienzo, &e.nombre, normal, tema.texto, x, t.base(cy, normal), c.x + c.w - x - 10.0 * u);
+        }
+        self.lienzo.borde(Caja::nueva(0.0, 0.0, ancho, alto), 14.0 * tema.esquinas * u, u.max(1.0), tema.contorno);
+        let _ = unsafe { InvalidateRect(Some(self.ventana), None, false) };
+    }
+
+    /// Copia el dibujo a la ventana, cuando Windows lo pide.
+    pub fn copiar(&self) {
+        unsafe {
+            let mut p = PAINTSTRUCT::default();
+            let dc = BeginPaint(self.ventana, &mut p);
+            let _ = BitBlt(dc, 0, 0, self.lienzo.ancho, self.lienzo.alto, Some(self.lienzo.dc()), 0, 0, SRCCOPY);
+            let _ = EndPaint(self.ventana, &p);
+        }
+    }
+
+    /// No tiene el teclado y no lo va a tener: sin esto quedaría encima de todo sin poder cerrarse.
+    pub fn abandonado(&self) -> bool {
+        self.abierto.elapsed() > Duration::from_millis(900) && unsafe { GetForegroundWindow() } != self.ventana
+    }
+
+    pub fn cerrar(self) {
+        let ventana = self.ventana;
+        drop(self.campo);
+        let _ = unsafe { DestroyWindow(ventana) };
+    }
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    fn lista() -> Vec<Entrada> {
+        limpiar(
+            ["Cámara", "Calculadora", "Visual Studio Code", "Código de prueba", "Notas", "Bloc de notas", "Spotify", "Uninstall Spotify", "Notas"]
+                .iter()
+                .map(|n| Entrada::nueva(n, &format!("x:\\{n}.lnk")))
+                .collect(),
+        )
+    }
+
+    fn nombres(l: &[Entrada], consulta: &str) -> Vec<String> {
+        buscar(l, consulta, FILAS).into_iter().map(|i| l[i].nombre.clone()).collect()
+    }
+
+    #[test]
+    fn primero_lo_que_empieza_asi() {
+        let l = lista();
+        assert_eq!(nombres(&l, "ca"), ["Cámara", "Calculadora"]);
+        assert_eq!(nombres(&l, "camara"), ["Cámara"]);
+        // Empieza así, después una palabra empieza así, y al final lo contiene.
+        assert_eq!(nombres(&l, "not"), ["Notas", "Bloc de notas"]);
+        assert_eq!(nombres(&l, "cod"), ["Código de prueba", "Visual Studio Code"]);
+        assert_eq!(nombres(&l, "  SPOT "), ["Spotify"]);
+    }
+
+    #[test]
+    fn las_letras_salteadas_tambien_sirven() {
+        let l = lista();
+        assert_eq!(nombres(&l, "vsc"), ["Visual Studio Code"]);
+        assert!(nombres(&l, "zzz").is_empty() && nombres(&[], "a").is_empty());
+    }
+
+    #[test]
+    fn sin_escribir_salen_por_orden_y_sin_repetidos() {
+        let l = lista();
+        assert_eq!(l.len(), 7, "{l:?}");
+        assert_eq!(nombres(&l, ""), ["Bloc de notas", "Calculadora", "Cámara", "Código de prueba", "Notas", "Spotify", "Visual Studio Code"]);
+        assert_eq!(buscar(&l, "", 3).len(), 3);
+    }
+}

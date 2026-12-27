@@ -48,6 +48,7 @@ RUSTLEEN comes in Spanish, English, and Portuguese. It starts in your Windows la
 | Bar | Click **RAM** | Compares with Seelen UI |
 | Bar | Scroll or click on the volume | Changes it or mutes it |
 | Bar | Scroll or click on the virtual desktops | Switches to the next one |
+| Keyboard | Alt + Space | Opens the app search |
 
 If you set them to hide, they appear when you move the mouse to their edge of the screen. You can click right from there, without having to aim at the icon. They don't pop up over a full-screen game or video.
 

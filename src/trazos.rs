@@ -52,6 +52,7 @@ pub enum Icono {
     Imagen,
     Forma,
     Reloj,
+    Lupa,
     Calendario,
     Nube,
     Pronostico,
@@ -282,6 +283,10 @@ pub fn dibujar(l: &mut Lienzo, que: Icono, c: Caja, color: Color, tema: &Tema) {
             d.marco(1.8, 1.8, 8.6, 8.6, 1.8);
             let centro = d.p(10.2, 10.2);
             d.l.anillo(centro, 3.8 * s, 1.4 * s, 0.0, 1.0, color);
+        }
+        Icono::Lupa => {
+            d.l.anillo(d.p(7.0, 7.0), 4.4 * s, 1.4 * s, 0.0, 1.0, color);
+            d.trazo(&[(10.4, 10.4), (13.8, 13.8)]);
         }
         Icono::Reloj => {
             let centro = d.p(8.0, 8.0);

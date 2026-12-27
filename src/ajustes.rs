@@ -74,6 +74,7 @@ pub enum Op {
     LadoDock,
     MarcaDock,
     Idioma,
+    AtajoBuscador,
 }
 
 pub struct DatoSi {
@@ -159,7 +160,7 @@ const NUMS: [DatoNum; 14] = [
     num(Num::Velocidad, "velocidad", "Velocidad", 100.0, (20.0, 200.0, 10.0), " %"),
 ];
 
-const OPS: [DatoOp; 9] = [
+const OPS: [DatoOp; 10] = [
     op(Op::Modo, "modo", "Modo", &[("windows", "Como Windows"), ("oscuro", "Oscuro"), ("claro", "Claro")]),
     op(Op::Acento, "acento", "Color principal", &[("fondo", "Del fondo"), ("windows", "De Windows"), ("propio", "Elegirlo")]),
     op(Op::Pantallas, "pantallas", "Mostrar la barra y el dock en", &[("todas", "Todas las pantallas"), ("principal", "Solo la principal")]),
@@ -170,6 +171,7 @@ const OPS: [DatoOp; 9] = [
     op(Op::MarcaDock, "marca_dock", "Marca de las abiertas", &[("raya", "Puntos y raya"), ("puntos", "Solo puntos"), ("nada", "Ninguna")]),
     // Cada idioma lleva su nombre como se escribe en él: así lo encuentra quien no entiende el que está puesto.
     op(Op::Idioma, "idioma", "Idioma", &[("windows", "El de Windows [idioma]"), ("es", "Español"), ("en", "English"), ("pt", "Português")]),
+    op(Op::AtajoBuscador, "atajo_buscador", "Buscador de apps", &[("alt", "Alt + Espacio"), ("ctrl_alt", "Ctrl + Alt + Espacio"), ("nada", "Sin atajo")]),
 ];
 
 impl DatoSi {

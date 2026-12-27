@@ -6,6 +6,7 @@
 
 - **New version notice.** When one is out, it shows in the settings and in the bar's menu, with a button to go get it. The app asks GitHub once a day, installs nothing on its own, and you can turn it off in Settings > General.
 - **Virtual desktops on the bar.** A new module shows one dot per Windows virtual desktop and marks the one you are on. Click or scroll to switch to the next one. Add it in Settings > Bar.
+- **App search.** Alt + Space opens a box where you type part of an app's name and press Enter to open it. You can also add it to the bar as a button, and change or remove the shortcut in Settings > General.
 
 ## 1.1.0
 

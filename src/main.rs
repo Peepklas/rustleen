@@ -16,6 +16,7 @@ mod audio;
 mod ayudante;
 mod barra;
 mod bateria;
+mod buscador;
 mod caidas;
 mod campo;
 mod clima;
@@ -60,6 +61,7 @@ mod texto;
 mod trazos;
 mod ui;
 mod ventana_activa;
+use buscador::Busca;
 mod version;
 mod video;
 mod vistas;
@@ -67,7 +69,7 @@ mod wallpaper_engine;
 mod widgets;
 
 use app::App;
-use campo::WM_CAMPO_LISTO;
+use campo::{WM_CAMPO_FLECHA, WM_CAMPO_LISTO};
 use idioma::{tr, tr_con};
 use panel_ajustes::{Buscar, Mouse, elegir_archivo};
 use std::cell::RefCell;
@@ -116,6 +118,12 @@ pub const WM_DATOS: u32 = WM_APP + 15;
 pub const WM_CERRAR_ESCRIBIR: u32 = WM_APP + 16;
 /// El ayudante averiguó algo de lo que se le encargó.
 pub const WM_AVERIGUADO: u32 = WM_APP + 18;
+/// Hay que cerrar el buscador de apps: perdió el teclado o ya se eligió una.
+pub const WM_CERRAR_BUSCADOR: u32 = WM_APP + 19;
+/// Otro hilo terminó de leer la lista de apps instaladas.
+pub const WM_INSTALADAS: u32 = WM_APP + 20;
+/// Abrir el buscador, o cerrarlo si está abierto.
+pub const WM_BUSCADOR: u32 = WM_APP + 21;
 /// Un cambio en Windows, y cuál.
 const WM_CAMBIO: u32 = WM_APP + 17;
 const CAMBIO_DE_TEMA: usize = 0;
@@ -145,6 +153,7 @@ pub const CLASE_PANEL: PCWSTR = w!("RustleenPanel");
 pub const CLASE_AJUSTES: PCWSTR = w!("RustleenAjustes");
 pub const CLASE_WIDGET: PCWSTR = w!("RustleenWidget");
 pub const CLASE_ESCRIBIR: PCWSTR = w!("RustleenEscribir");
+pub const CLASE_BUSCADOR: PCWSTR = w!("RustleenBuscador");
 
 /// Ventana invisible que recibe los avisos de Windows.
 static CONTROL: AtomicIsize = AtomicIsize::new(0);
@@ -211,10 +220,12 @@ fn correr() -> Result<()> {
         registrar(instancia, CLASE_AJUSTES, proc_ajustes)?;
         registrar(instancia, CLASE_WIDGET, proc_widget)?;
         registrar(instancia, CLASE_ESCRIBIR, proc_escribir)?;
+        registrar(instancia, CLASE_BUSCADOR, proc_buscador)?;
 
         let control = CreateWindowExW(WS_EX_TOOLWINDOW, CLASE_CONTROL, w!("RUSTLEEN"), WS_POPUP, 0, 0, 0, 0, None, None, Some(instancia), None)?;
         CONTROL.store(control.0 as isize, Ordering::Relaxed);
         APP.set(Some(App::nueva(instancia, Some(al_cambiar_ventana))?));
+        con_app(|a| a.poner_atajo());
 
         let aviso = HANDLE(control.0);
         let _ = RegisterPowerSettingNotification(aviso, &GUID_BATTERY_PERCENTAGE_REMAINING, DEVICE_NOTIFY_WINDOW_HANDLE);
@@ -430,6 +441,15 @@ unsafe extern "system" fn proc_control(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             WM_AVERIGUADO => {
                 con_app(App::tomar_lo_averiguado);
             }
+            WM_HOTKEY | WM_BUSCADOR => {
+                con_app(App::alternar_buscador);
+            }
+            WM_CERRAR_BUSCADOR => {
+                con_app(App::cerrar_buscador);
+            }
+            WM_INSTALADAS => {
+                con_app(App::llegaron_las_instaladas);
+            }
             WM_CERRAR_ESCRIBIR => {
                 con_app(|a| a.salir_de_escribir(HWND(wp.0 as _)));
             }
@@ -642,6 +662,37 @@ unsafe extern "system" fn proc_escribir(v: HWND, msg: u32, wp: WPARAM, lp: LPARA
             WM_CAMPO_LISTO => {
                 con_app(App::soltar_el_lapiz);
             }
+            _ => return DefWindowProcW(v, msg, wp, lp),
+        }
+        LRESULT(0)
+    }
+}
+
+/// El buscador de apps.
+unsafe extern "system" fn proc_buscador(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    unsafe {
+        let y = (lp.0 >> 16 & 0xFFFF) as i16 as f32;
+        match msg {
+            WM_ACTIVATE if wp.0 & 0xFFFF == WA_INACTIVE as usize => enviar(WM_CERRAR_BUSCADOR, 0),
+            WM_PAINT if con_app(App::copiar_buscador) == Some(true) => {}
+            WM_ERASEBKGND => return LRESULT(1),
+            WM_CTLCOLOREDIT => return campo::colores(HDC(wp.0 as _)),
+            WM_COMMAND if (wp.0 >> 16) as u32 == EN_CHANGE => {
+                con_app(|a| a.en_buscador(Busca::Escribir));
+            }
+            WM_CAMPO_FLECHA => {
+                con_app(|a| a.en_buscador(Busca::Mover(if wp.0 == 1 { 1 } else { -1 })));
+            }
+            WM_MOUSEMOVE => {
+                con_app(|a| a.en_buscador(Busca::Pasar(y)));
+            }
+            WM_LBUTTONUP => {
+                con_app(|a| a.en_buscador(Busca::Clic(y)));
+            }
+            WM_CAMPO_LISTO if wp.0 == 1 => {
+                con_app(|a| a.en_buscador(Busca::Abrir));
+            }
+            WM_CAMPO_LISTO => enviar(WM_CERRAR_BUSCADOR, 0),
             _ => return DefWindowProcW(v, msg, wp, lp),
         }
         LRESULT(0)

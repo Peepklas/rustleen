@@ -46,6 +46,7 @@ pub enum Accion {
     Avisos,
     Peso,
     Escritorios,
+    Buscar,
 }
 
 /// Un módulo que se puede tocar: en qué lado va, en qué lugar, y qué hace.
@@ -313,6 +314,7 @@ impl<'b> Dibujo<'_, 'b> {
                 }
             },
             Modulo::Avisos => Armado { relleno: 8.0 * u, ..armado(Some(Accion::Avisos), vec![Trozo::Icono(Icono::Avisos)]) },
+            Modulo::Buscar => Armado { relleno: 8.0 * u, ..armado(Some(Accion::Buscar), vec![Trozo::Icono(Icono::Lupa)]) },
             Modulo::Escritorios => Armado { relleno: 10.0 * u, ..armado(Some(Accion::Escritorios), vec![Trozo::Puntos(e.escritorios)]) },
             Modulo::Peso => {
                 let ram = if e.peso == 0 { "…".to_string() } else { memoria::legible(e.peso) };

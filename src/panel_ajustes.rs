@@ -1464,6 +1464,7 @@ impl PanelAjustes {
             Fila::Interruptor(tr("Iniciar con Windows"), self.con_windows, Control::Accion(Accion::IniciarConWindows)),
             Fila::Op(Op::Idioma),
             Fila::Op(Op::Pantallas),
+            Fila::Op(Op::AtajoBuscador),
             Fila::Si(Si::Hora12),
             ciudad(ui.a),
         ]);
@@ -1613,6 +1614,7 @@ fn icono_de(m: &Modulo) -> Icono {
         Modulo::Volumen => Icono::Volumen { nivel: 80, silencio: false },
         Modulo::Bateria => Icono::Enchufe,
         Modulo::Avisos => Icono::Avisos,
+        Modulo::Buscar => Icono::Lupa,
         Modulo::Escritorios => Icono::Escritorio,
         Modulo::Peso => Icono::Grafico,
         Modulo::Texto(_) => Icono::Texto,

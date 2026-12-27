@@ -48,6 +48,7 @@ RUSTLEEN viene en español, inglés y portugués. Parte en el idioma de Windows,
 | Barra | Clic en **RAM** | Compara con Seelen UI |
 | Barra | Rueda o clic en el volumen | Lo cambia o lo silencia |
 | Barra | Rueda o clic en los escritorios virtuales | Pasa al de al lado |
+| Teclado | Alt + Espacio | Abre el buscador de apps |
 
 Si eliges que se escondan, aparecen al llevar el mouse a su borde de la pantalla. Desde ahí mismo ya se puede hacer clic, sin tener que apuntarle al ícono. No salen encima de un juego o un video a pantalla completa.
 

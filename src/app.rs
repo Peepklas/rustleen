@@ -9,6 +9,7 @@ use crate::audio::{self, Audio};
 use crate::ayudante::{self, Icono};
 use crate::barra::{self, Accion as Toca, Barra, Estado, Zona};
 use crate::bateria;
+use crate::buscador::{self, Busca, Buscador, Entrada};
 use crate::clima;
 use crate::datos::{Datos, Necesita};
 use crate::dock::{self, Contenido, Dock, Pieza};
@@ -34,16 +35,22 @@ use crate::ventana_activa::{self, Vigia};
 use crate::vistas;
 use crate::widgets::{self, Tipo, Widget};
 use crate::*;
-use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+
+/// La lista de apps instaladas que acaba de leer otro hilo.
+static LEIDAS: Mutex<Option<Vec<Entrada>>> = Mutex::new(None);
 use std::time::{Duration, Instant};
-use windows::Win32::Graphics::Gdi::{EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MonitorFromPoint};
+use windows::Win32::Graphics::Gdi::{
+    EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MonitorFromPoint,
+};
 use windows::Win32::System::Com::CoUninitialize;
 use windows::Win32::System::Shutdown::LockWorkStation;
 use windows::Win32::UI::Accessibility::WINEVENTPROC;
 use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetAsyncKeyState, GetKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY, VK_A, VK_CONTROL,
-    VK_D, VK_LBUTTON, VK_LWIN, VK_N, VK_S, VK_SHIFT, VK_Y, VK_Z,
+    GetAsyncKeyState, GetKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_KEYUP, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT,
+    RegisterHotKey, SendInput, UnregisterHotKey, VIRTUAL_KEY, VK_A, VK_CONTROL, VK_D, VK_LBUTTON, VK_LWIN, VK_N, VK_S, VK_SHIFT, VK_SPACE, VK_Y, VK_Z,
 };
 use windows::Win32::UI::Shell::{SHQUERYRBINFO, SHQueryRecycleBinW};
 use windows::core::BOOL;
@@ -110,6 +117,9 @@ pub struct App {
     panel_ajustes: Option<PanelAjustes>,
     /// Lo que se está escribiendo en una nota del escritorio.
     escribir: Option<Escribir>,
+    buscador: Option<Buscador>,
+    /// Las apps instaladas, tal como se leyeron la última vez.
+    instaladas: Arc<Vec<Entrada>>,
     historial: Historial,
     /// El color que las barras toman del fondo de pantalla.
     color_del_fondo: Option<Color>,
@@ -171,6 +181,8 @@ impl App {
             panel_usado: Instant::now(),
             panel_ajustes: None,
             escribir: None,
+            buscador: None,
+            instaladas: Arc::default(),
             color_del_fondo: None,
             agarre: None,
             ritmo: 0,
@@ -327,6 +339,9 @@ impl App {
             self.panel_usado = ahora;
         } else if self.panel_usado.elapsed() > PANEL_SOLO {
             self.cerrar_panel();
+        }
+        if self.buscador.as_ref().is_some_and(Buscador::abandonado) {
+            self.cerrar_buscador();
         }
         if self.escribir.as_ref().is_some_and(Escribir::abandonada) {
             self.dejar_de_escribir(true);
@@ -1050,6 +1065,7 @@ impl App {
             Some(Toca::Musica) => musica::consultar(control(), WM_MUSICA, Some(Pista::Pausa)),
             Some(Toca::Inicio) => teclas(&[VK_LWIN]),
             Some(Toca::Escritorios) => self.cambiar_de_escritorio(1, true),
+            Some(Toca::Buscar) => enviar(WM_BUSCADOR, 0),
             // Los paneles de Windows ya resuelven esto y no gastan memoria nuestra.
             Some(Toca::Red | Toca::Bateria) => teclas(&[VK_LWIN, VK_A]),
             Some(Toca::Reloj | Toca::Avisos) => teclas(&[VK_LWIN, VK_N]),
@@ -1112,6 +1128,99 @@ impl App {
             Some(Toca::Musica) => musica::consultar(control(), WM_MUSICA, Some(if vueltas < 0.0 { Pista::Siguiente } else { Pista::Anterior })),
             Some(Toca::Escritorios) => self.cambiar_de_escritorio(if vueltas < 0.0 { 1 } else { -1 }, false),
             _ => {}
+        }
+    }
+
+    // ---- Buscador de apps ----
+
+    /// Deja el atajo del teclado como dicen los ajustes. Si otro programa ya lo usa, queda sin atajo.
+    pub fn poner_atajo(&self) {
+        const ATAJO: i32 = 1;
+        unsafe {
+            let _ = UnregisterHotKey(Some(control()), ATAJO);
+            let teclas = match self.ajustes.opcion(Op::AtajoBuscador) {
+                "alt" => MOD_ALT,
+                "ctrl_alt" => MOD_CONTROL | MOD_ALT,
+                _ => return,
+            };
+            let _ = RegisterHotKey(Some(control()), ATAJO, teclas | MOD_NOREPEAT, VK_SPACE.0 as u32);
+        }
+    }
+
+    pub fn alternar_buscador(&mut self) {
+        if self.buscador.is_some() {
+            return self.cerrar_buscador();
+        }
+        // Se pone en la pantalla donde está el mouse, que es donde se está mirando.
+        let m = mouse().map_or_else(|| monitores().first().copied(), |p| Some(unsafe { MonitorFromPoint(p, MONITOR_DEFAULTTONEAREST) }));
+        let Some((zona, u)) = m.and_then(pantalla) else { return };
+        let tema = self.estado.tema;
+        if let Ok(mut b) = Buscador::abrir(self.instancia, CLASE_BUSCADOR, zona, u, self.instaladas.clone(), &tema, &self.ajustes.letra) {
+            b.pintar(&tema, &self.textos);
+            self.buscador = Some(b);
+        }
+        // Cada vez que se abre se lee la lista de nuevo, por si se instaló algo.
+        static LEYENDO: AtomicBool = AtomicBool::new(false);
+        if !LEYENDO.swap(true, Ordering::Relaxed) {
+            std::thread::spawn(|| {
+                let lista = buscador::instaladas();
+                if let Ok(mut l) = LEIDAS.lock() {
+                    *l = Some(lista);
+                }
+                LEYENDO.store(false, Ordering::Relaxed);
+                enviar(WM_INSTALADAS, 0);
+            });
+        }
+    }
+
+    pub fn llegaron_las_instaladas(&mut self) {
+        let Some(lista) = LEIDAS.lock().ok().and_then(|mut l| l.take()) else { return };
+        if *self.instaladas != lista {
+            self.instaladas = Arc::new(lista);
+        }
+        if let Some(b) = &mut self.buscador {
+            b.poner_lista(self.instaladas.clone());
+            b.pintar(&self.estado.tema, &self.textos);
+        }
+    }
+
+    pub fn en_buscador(&mut self, que: Busca) {
+        let Some(b) = &mut self.buscador else { return };
+        let abrir = match que {
+            Busca::Escribir => {
+                b.filtrar();
+                None
+            }
+            Busca::Mover(pasos) => {
+                b.mover(pasos);
+                None
+            }
+            Busca::Pasar(y) => {
+                if !b.pasar_por(y) {
+                    return;
+                }
+                None
+            }
+            Busca::Clic(y) => Some(b.clic(y).map(|e| e.abrir.clone())),
+            Busca::Abrir => Some(b.elegida().map(|e| e.abrir.clone())),
+        };
+        match abrir {
+            None => b.pintar(&self.estado.tema, &self.textos),
+            Some(None) => {}
+            Some(Some(cual)) => {
+                self.cerrar_buscador();
+                apps::abrir(&cual, "");
+            }
+        }
+    }
+
+    pub fn copiar_buscador(&mut self) -> bool {
+        self.buscador.as_ref().map(Buscador::copiar).is_some()
+    }
+
+    pub fn cerrar_buscador(&mut self) {
+        if let Some(b) = self.buscador.take() {
+            b.cerrar();
         }
     }
 
@@ -1622,6 +1731,7 @@ impl App {
                 self.estado.ventana.programa = tr("Escritorio").into();
             }
         }
+        self.poner_atajo();
         self.textos.poner(&self.ajustes.letra, self.ajustes.num(Num::Letra) / 100.0);
         self.estado.datos.hora12 = self.ajustes.si(Si::Hora12);
         self.estado.datos.icono_reproductor = self.ajustes.si(Si::IconoReproductor);

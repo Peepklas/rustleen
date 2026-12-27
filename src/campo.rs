@@ -9,13 +9,17 @@ use windows::Win32::Foundation::*;
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Controls::{EM_GETSEL, EM_REPLACESEL, EM_SETMARGINS, EM_SETSEL};
-use windows::Win32::UI::Input::KeyboardAndMouse::{GetFocus, GetKeyState, SetFocus, VK_BACK, VK_CONTROL, VK_ESCAPE, VK_MENU, VK_RETURN, VK_TAB};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    GetFocus, GetKeyState, SetFocus, VK_BACK, VK_CONTROL, VK_DOWN, VK_ESCAPE, VK_MENU, VK_RETURN, VK_TAB, VK_UP,
+};
 use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{HSTRING, PCWSTR, Result, w};
 
 /// Lo recibe la ventana del campo cuando se terminó de escribir. `wparam`: 1 con Intro, 0 con Escape.
 pub const WM_CAMPO_LISTO: u32 = WM_APP + 40;
+/// En un campo de una línea se apretó la flecha de arriba (0) o la de abajo (1).
+pub const WM_CAMPO_FLECHA: u32 = WM_APP + 41;
 
 thread_local! {
     /// Texto, fondo y pincel del campo que está abierto. Solo hay uno a la vez.
@@ -170,6 +174,11 @@ unsafe extern "system" fn teclas(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM, _: u
         match msg {
             WM_KEYDOWN if wp.0 == VK_ESCAPE.0 as usize => avisar(0),
             WM_KEYDOWN if wp.0 == VK_RETURN.0 as usize && (varias_lineas == 0 || control) => avisar(1),
+            WM_KEYDOWN if varias_lineas == 0 && (wp.0 == VK_UP.0 as usize || wp.0 == VK_DOWN.0 as usize) => {
+                if let Ok(padre) = GetParent(v) {
+                    let _ = PostMessageW(Some(padre), WM_CAMPO_FLECHA, WPARAM((wp.0 == VK_DOWN.0 as usize) as usize), LPARAM(0));
+                }
+            }
             WM_KEYDOWN if wp.0 == 'A' as usize && control => {
                 SendMessageW(v, EM_SETSEL, Some(WPARAM(0)), Some(LPARAM(-1)));
             }
