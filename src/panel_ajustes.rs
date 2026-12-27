@@ -1613,6 +1613,7 @@ fn icono_de(m: &Modulo) -> Icono {
         Modulo::Volumen => Icono::Volumen { nivel: 80, silencio: false },
         Modulo::Bateria => Icono::Enchufe,
         Modulo::Avisos => Icono::Avisos,
+        Modulo::Escritorios => Icono::Escritorio,
         Modulo::Peso => Icono::Grafico,
         Modulo::Texto(_) => Icono::Texto,
     }

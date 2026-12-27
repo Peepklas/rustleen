@@ -6,6 +6,7 @@
 use crate::ajustes::{Ajustes, Num, Op, Si};
 use crate::bateria::Bateria;
 use crate::datos::{Datos, expandir};
+use crate::escritorios::Escritorios;
 use crate::idioma::tr;
 use crate::lienzo::{Caja, Color, Imagen, Lienzo};
 use crate::memoria;
@@ -25,6 +26,7 @@ pub struct Estado {
     pub datos: Datos,
     pub ventana: VentanaActiva,
     pub internet: bool,
+    pub escritorios: Escritorios,
     /// Lo que ocupa esta app.
     pub peso: u64,
     pub tema: Tema,
@@ -43,6 +45,7 @@ pub enum Accion {
     Bateria,
     Avisos,
     Peso,
+    Escritorios,
 }
 
 /// Un módulo que se puede tocar: en qué lado va, en qué lugar, y qué hace.
@@ -55,6 +58,9 @@ pub struct Zona {
 
 // Medidas sin escala.
 const ISLA: f32 = 30.0;
+/// El alto de cada punto de los escritorios virtuales, y el aire entre uno y otro.
+const PUNTO: f32 = 6.0;
+const SEPARA: f32 = 5.0;
 /// Lo que queda libre entre la barra y las ventanas.
 const AIRE: f32 = 4.0;
 const RADIO: f32 = 10.0;
@@ -167,6 +173,8 @@ enum Trozo<'a> {
     /// La portada de lo que suena, en miniatura.
     Portada(Arc<Imagen>),
     Bateria(u8, bool),
+    /// Un punto por escritorio virtual; el actual va más largo.
+    Puntos(Escritorios),
     Imagen(&'a Imagen),
     /// `minimo` evita que todo se corra cuando la cifra cambia de largo.
     Texto {
@@ -305,6 +313,7 @@ impl<'b> Dibujo<'_, 'b> {
                 }
             },
             Modulo::Avisos => Armado { relleno: 8.0 * u, ..armado(Some(Accion::Avisos), vec![Trozo::Icono(Icono::Avisos)]) },
+            Modulo::Escritorios => Armado { relleno: 10.0 * u, ..armado(Some(Accion::Escritorios), vec![Trozo::Puntos(e.escritorios)]) },
             Modulo::Peso => {
                 let ram = if e.peso == 0 { "…".to_string() } else { memoria::legible(e.peso) };
                 armado(Some(Accion::Peso), vec![texto("RAM".into(), rotulo, tema.suave), hueco, fijo(ram, normal, tema.texto, "88,8 MB")])
@@ -326,6 +335,7 @@ impl<'b> Dibujo<'_, 'b> {
             Trozo::Icono(_) => ICONO * self.u,
             Trozo::Portada(i) => i.ancho as f32,
             Trozo::Bateria(..) => 22.0 * self.u,
+            Trozo::Puntos(e) => (PUNTO * (e.total as f32 + 1.5) + SEPARA * (e.total as f32 - 1.0)) * self.u,
             Trozo::Imagen(i) => i.ancho as f32,
             Trozo::Texto { texto, e, minimo, .. } => self.t.ancho(texto, *e).max(*minimo),
             Trozo::Hueco(w) => *w,
@@ -415,6 +425,14 @@ impl<'b> Dibujo<'_, 'b> {
                     }
                     Trozo::Portada(i) => self.l.imagen_redonda(tx.round() as i32, (cy - i.alto as f32 / 2.0).round() as i32, i, tema.r(4.0) * u),
                     Trozo::Bateria(p, enchufada) => trazos::bateria(self.l, tx, cy, u, *p, *enchufada, tema),
+                    Trozo::Puntos(e) => {
+                        let mut px = tx;
+                        for i in 0..e.total {
+                            let (w, color) = if i == e.actual { (PUNTO * 2.5, tema.texto) } else { (PUNTO, tema.suave) };
+                            self.l.caja(Caja::nueva(px, cy - PUNTO * u / 2.0, w * u, PUNTO * u), PUNTO * u / 2.0, color);
+                            px += (w + SEPARA) * u;
+                        }
+                    }
                     Trozo::Imagen(i) => self.l.imagen(tx.round() as i32, (cy - i.alto as f32 / 2.0).round() as i32, i),
                     Trozo::Texto { texto, e, color, .. } => {
                         let base = self.t.base(cy, *e);

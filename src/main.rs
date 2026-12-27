@@ -24,6 +24,7 @@ mod dock;
 mod editor;
 mod escribir;
 mod escritorio;
+mod escritorios;
 mod espectro;
 mod estilos;
 mod etiquetas;

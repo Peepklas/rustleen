@@ -5,6 +5,7 @@
 ## 1.2.0
 
 - **Aviso de versión nueva.** Cuando sale una, aparece en los ajustes y en el menú de la barra, con un botón para ir a bajarla. La app pregunta a GitHub una vez al día, no instala nada sola y se puede apagar en Ajustes > General.
+- **Escritorios virtuales en la barra.** Un módulo nuevo muestra un punto por cada escritorio virtual de Windows y marca en cuál estás. Con un clic o con la rueda pasas al de al lado. Se agrega en Ajustes > Barra.
 
 ## 1.1.0
 

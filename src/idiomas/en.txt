@@ -284,6 +284,7 @@ Memoria del PC = PC memory
 Bajada y subida = Download and upload
 Internet = Internet
 Notificaciones = Notifications
+Escritorios virtuales = Virtual desktops
 RAM de esta app = This app's RAM
 Texto propio = Custom text
 

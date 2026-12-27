@@ -146,7 +146,7 @@ impl App {
         datos.hora12 = ajustes.si(Si::Hora12);
         datos.icono_reproductor = ajustes.si(Si::IconoReproductor);
         datos.bateria = bateria::leer();
-        let estado = Estado { datos, ventana: Default::default(), internet: true, peso: 0, tema: tema::armar(&ajustes, None) };
+        let estado = Estado { datos, ventana: Default::default(), internet: true, escritorios: Default::default(), peso: 0, tema: tema::armar(&ajustes, None) };
         let textos = Textos::nuevo()?;
         textos.poner(&ajustes.letra, ajustes.num(Num::Letra) / 100.0);
         let mesa = Mesa::nueva();
@@ -800,6 +800,10 @@ impl App {
             vistas::volvio_internet();
         }
         self.estado.internet = hay;
+        // De paso, en qué escritorio virtual se está, si la barra lo muestra.
+        if self.ajustes.modulos.iter().flatten().any(|m| *m == Modulo::Escritorios) {
+            self.estado.escritorios = escritorios::leer();
+        }
     }
 
     pub fn actualizar_memoria(&mut self) {
@@ -1045,6 +1049,7 @@ impl App {
             Some(Toca::Volumen) => self.alternar_silencio(),
             Some(Toca::Musica) => musica::consultar(control(), WM_MUSICA, Some(Pista::Pausa)),
             Some(Toca::Inicio) => teclas(&[VK_LWIN]),
+            Some(Toca::Escritorios) => self.cambiar_de_escritorio(1, true),
             // Los paneles de Windows ya resuelven esto y no gastan memoria nuestra.
             Some(Toca::Red | Toca::Bateria) => teclas(&[VK_LWIN, VK_A]),
             Some(Toca::Reloj | Toca::Avisos) => teclas(&[VK_LWIN, VK_N]),
@@ -1105,8 +1110,16 @@ impl App {
                 self.actualizar_volumen();
             }
             Some(Toca::Musica) => musica::consultar(control(), WM_MUSICA, Some(if vueltas < 0.0 { Pista::Siguiente } else { Pista::Anterior })),
+            Some(Toca::Escritorios) => self.cambiar_de_escritorio(if vueltas < 0.0 { 1 } else { -1 }, false),
             _ => {}
         }
+    }
+
+    /// Pasa al escritorio virtual de al lado. Con un clic, del último se vuelve al primero.
+    fn cambiar_de_escritorio(&mut self, hacia: isize, da_la_vuelta: bool) {
+        let ahora = escritorios::leer();
+        escritorios::mover(escritorios::pasos(ahora, hacia, da_la_vuelta));
+        self.repasar_pronto();
     }
 
     /// Tras un clic, adelanta el próximo repaso para que el cambio se note luego.

@@ -5,6 +5,7 @@
 ## 1.2.0
 
 - **New version notice.** When one is out, it shows in the settings and in the bar's menu, with a button to go get it. The app asks GitHub once a day, installs nothing on its own, and you can turn it off in Settings > General.
+- **Virtual desktops on the bar.** A new module shows one dot per Windows virtual desktop and marks the one you are on. Click or scroll to switch to the next one. Add it in Settings > Bar.
 
 ## 1.1.0
 

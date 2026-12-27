@@ -47,6 +47,7 @@ O RUSTLEEN vem em espanhol, inglês e português. Começa no idioma do Windows, 
 | Dock | Botão direito em um app | Janelas do app, fixar, remover, trocar a imagem e fechar |
 | Barra | Clique em **RAM** | Compara com o Seelen UI |
 | Barra | Rolagem ou clique no volume | Muda o volume ou silencia |
+| Barra | Rolagem ou clique nas áreas de trabalho virtuais | Passa para a do lado |
 
 Se você escolher ocultar a barra e o dock, eles aparecem quando você leva o mouse até a borda da tela onde eles ficam. Dali mesmo já dá para clicar, sem precisar mirar no ícone. Eles não aparecem por cima de um jogo ou de um vídeo em tela cheia.
 

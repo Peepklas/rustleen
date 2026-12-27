@@ -20,6 +20,8 @@ pub enum Modulo {
     Volumen,
     Bateria,
     Avisos,
+    /// Los escritorios virtuales de Windows.
+    Escritorios,
     /// Lo que ocupa esta misma app.
     Peso,
     /// Un texto propio, que puede llevar datos: "CPU {cpu}".
@@ -27,7 +29,7 @@ pub enum Modulo {
 }
 
 /// Los que no llevan texto propio, con su clave y su nombre.
-pub const TODOS: [(Modulo, &str, &str); 14] = [
+pub const TODOS: [(Modulo, &str, &str); 15] = [
     (Modulo::Inicio, "inicio", "Inicio"),
     (Modulo::Ventana, "ventana", "Ventana activa"),
     (Modulo::Reloj, "reloj", "Fecha y hora"),
@@ -41,6 +43,7 @@ pub const TODOS: [(Modulo, &str, &str); 14] = [
     (Modulo::Volumen, "volumen", "Volumen"),
     (Modulo::Bateria, "bateria", "Batería"),
     (Modulo::Avisos, "avisos", "Notificaciones"),
+    (Modulo::Escritorios, "escritorios", "Escritorios virtuales"),
     (Modulo::Peso, "peso", "RAM de esta app"),
 ];
 
