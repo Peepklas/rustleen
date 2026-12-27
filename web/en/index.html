@@ -1,0 +1,201 @@
+<!doctype html>
+<!-- RUSTLEEN · Copyright © 2026 Peepklas · Condiciones adicionales en AVISO.md -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUSTLEEN: a bar, dock, widgets, and animated wallpapers for Windows</title>
+<meta name="description" content="A bar, a dock, widgets, and animated wallpapers for Windows 10 and 11. Lightweight, free, and open source. Built in Rust.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050a1c">
+<link rel="canonical" href="https://peepklas.github.io/rustleen/en/">
+<link rel="alternate" hreflang="en" href="https://peepklas.github.io/rustleen/en/">
+<link rel="alternate" hreflang="es" href="https://peepklas.github.io/rustleen/">
+<link rel="alternate" hreflang="pt-BR" href="https://peepklas.github.io/rustleen/pt/">
+<link rel="alternate" hreflang="x-default" href="https://peepklas.github.io/rustleen/en/">
+<link rel="icon" href="../imagenes/logo.png" type="image/png">
+<link rel="preload" href="../fuentes/titulos.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../pagina.css">
+<script type="module" src="../pagina.js"></script>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="RUSTLEEN">
+<meta property="og:title" content="RUSTLEEN: your Windows desktop, your way">
+<meta property="og:description" content="A bar, a dock, widgets, and animated wallpapers for Windows 10 and 11. Free and open source.">
+<meta property="og:url" content="https://peepklas.github.io/rustleen/en/">
+<meta property="og:image" content="https://peepklas.github.io/rustleen/imagenes/en/compartir.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The chrome RUSTLEEN logo next to a desktop with the bar, the dock, and the widgets in place">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"RUSTLEEN","operatingSystem":"Windows 10, Windows 11","applicationCategory":"DesktopEnhancementApplication","softwareVersion":"1.1.0","inLanguage":["es","en","pt-BR"],"description":"A bar, a dock, widgets, and animated wallpapers for Windows 10 and 11.","url":"https://peepklas.github.io/rustleen/en/","downloadUrl":"https://github.com/Peepklas/rustleen/releases/latest","license":"https://www.gnu.org/licenses/gpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Skip to content</a>
+
+<header class="barra">
+  <a class="isla marca" href="#inicio"><img src="../imagenes/logo.png" width="22" height="22" alt=""> RUSTLEEN</a>
+  <p class="isla ahora"><span data-dato="fecha"></span> <b data-dato="hora"></b></p>
+  <nav class="isla" aria-label="Links">
+    <details class="idiomas">
+      <summary><span class="oculto">Language: </span>English</summary>
+      <ul>
+        <li><a href="./" lang="en" hreflang="en" aria-current="page">English</a></li>
+        <li><a href="../" lang="es" hreflang="es">Español</a></li>
+        <li><a href="../pt/" lang="pt-BR" hreflang="pt-BR">Português</a></li>
+      </ul>
+    </details>
+    <a class="codigo" href="https://github.com/Peepklas/rustleen">Code</a>
+    <a class="descarga" href="https://github.com/Peepklas/rustleen/releases/latest/download/Instalar-RUSTLEEN.exe">Download</a>
+  </nav>
+</header>
+
+<main id="contenido">
+
+<section class="escritorio" id="inicio">
+  <canvas class="fondo" aria-hidden="true"></canvas>
+
+  <div class="centro">
+    <h1><canvas class="metal" width="900" height="792" role="img" aria-label="RUSTLEEN"></canvas><span class="sin-metal" hidden><img src="../imagenes/logo.png" width="220" height="220" alt=""> RUSTLEEN</span></h1>
+    <p class="lema">Your Windows desktop, your way.</p>
+    <p class="bajada">A bar, a dock, widgets, and animated wallpapers. Free and open source.</p>
+    <p class="acciones">
+      <a class="boton principal" href="https://github.com/Peepklas/rustleen/releases/latest/download/Instalar-RUSTLEEN.exe">Download for Windows</a>
+      <a class="boton" href="#video">Watch the video</a>
+    </p>
+    <p class="chica">Version 1.1.0, under 2&nbsp;MB. For Windows 10 and 11. In English, Spanish, and Portuguese.</p>
+  </div>
+
+  <div class="widget w-reloj" data-mover>
+    <p class="grande" data-dato="hora"></p>
+    <p class="suave" data-dato="fecha-larga"></p>
+  </div>
+
+  <div class="widget w-calendario" data-mover>
+    <p class="w-titulo" data-dato="mes"></p>
+    <div class="dias" aria-hidden="true"></div>
+  </div>
+
+  <div class="widget w-fondos" data-mover>
+    <p class="w-titulo" id="titulo-fondos">Change the wallpaper</p>
+    <div class="fondos" role="group" aria-labelledby="titulo-fondos"></div>
+  </div>
+
+  <div class="widget w-tareas" data-mover>
+    <p class="w-titulo">For today</p>
+    <label><input type="checkbox" checked> Get to know RUSTLEEN</label>
+    <label><input type="checkbox"> Move its widgets around</label>
+    <label><input type="checkbox"> Install it</label>
+  </div>
+</section>
+
+<section class="video" id="video">
+  <video controls playsinline preload="none" width="1920" height="1080" poster="../imagenes/en/portada.webp" aria-describedby="que-muestra">
+    <source src="../video/rustleen.en.mp4" type="video/mp4">
+  </video>
+  <p id="que-muestra">47 seconds, with music and no voice-over. What you see is the app running in a Windows simulator, with made-up apps and songs.</p>
+</section>
+
+<section class="parte" id="barra">
+  <div class="texto">
+    <h2>The bar holds whatever you want</h2>
+    <p>Time, music, weather, volume, battery, CPU usage, or your own text. You choose what goes on it, on which side, and in what order. It can also sit at the bottom, or hide on its own.</p>
+  </div>
+  <div class="vitrina barra-de-muestra">
+    <div class="riel"><img src="../imagenes/en/barra_0.webp" width="1920" height="74" alt="The bar in three parts: the Start button, the time with the song, and the weather, volume, and battery"></div>
+    <div class="opciones" role="group" aria-label="Bar shape">
+      <button type="button" data-barra="0" aria-pressed="true">Islands</button>
+      <button type="button" data-barra="1" aria-pressed="false">Another order</button>
+      <button type="button" data-barra="2" aria-pressed="false">Full width</button>
+      <button type="button" data-barra="3" aria-pressed="false">Light</button>
+      <button type="button" data-barra="4" aria-pressed="false">Colored</button>
+    </div>
+  </div>
+</section>
+
+<section class="parte solo" id="dock">
+  <div class="texto">
+    <h2>The dock grows under your mouse</h2>
+    <p>It shows your apps, marks the open ones, and carries the cover art of what's playing. <span class="con-mouse">The one on this page does the same math as the app's: move your mouse over it. It hides the same way too, and comes back when you move the mouse to the bottom edge.</span></p>
+  </div>
+</section>
+
+<section class="parte" id="widgets">
+  <div class="texto">
+    <h2>23 widgets, plus the ones you build</h2>
+    <p><span class="con-mouse">Drag them: on the desktop they move the same way. </span>Each one is made of pieces, so you can take any of them apart, and build your own with the same pieces.</p>
+  </div>
+  <div class="vitrina mesa"></div>
+</section>
+
+<section class="parte" id="estilos">
+  <div class="texto">
+    <h2>12 styles to start from</h2>
+    <p>One click changes the colors, the font, the borders, and the corners of everything at once. Then you adjust each thing separately, and Ctrl+Z undoes any change.</p>
+  </div>
+  <div class="probador">
+    <img class="muestra" src="../imagenes/en/estilo_0.webp" width="1600" height="900" loading="lazy" alt="The desktop with the Original style and the settings window open">
+    <div class="opciones" role="group" aria-label="Style"></div>
+  </div>
+</section>
+
+<section class="parte solo" id="peso">
+  <div class="texto">
+    <h2>It's light</h2>
+    <p class="dicho">With the bar, the dock, and six widgets on screen, it uses 6 to 16&nbsp;MB of memory and less than 1% of one CPU core.</p>
+    <p>It's written in Rust and doesn't bundle a browser. It's measured on every change, on Windows 11, Windows Server 2025, and Windows Server 2022. <a href="https://github.com/Peepklas/rustleen/blob/main/docs/PRUEBAS.en.md">How it was tested, and what's left to test</a>.</p>
+  </div>
+</section>
+
+<section class="parte par" id="instalar">
+  <div class="texto">
+    <h2>Install</h2>
+    <ol>
+      <li><span><a href="https://github.com/Peepklas/rustleen/releases/latest/download/Instalar-RUSTLEEN.exe">Download the installer</a>.</span></li>
+      <li>Open it. It doesn't ask for administrator permission: it installs in your account only.</li>
+      <li>Right-click the bar to customize it.</li>
+    </ol>
+    <p>You remove it like any other program, from Windows Settings. The <a href="https://github.com/Peepklas/rustleen/blob/main/docs/GUIA.en.md">guide</a> covers everything you can do.</p>
+  </div>
+  <div class="texto aviso">
+    <h3>If Windows blocks it</h3>
+    <p>It doesn't have a digital signature yet, so Windows may warn you that it doesn't recognize it. If you have Smart App Control turned on, it blocks the app and doesn't let you make an exception.</p>
+    <p>Don't turn that protection off for this app alone. What's missing is the signature, and that's on the project.</p>
+    <h3>Check your download</h3>
+    <p>GitHub builds the installer from the code and leaves a signed attestation. The <a href="https://github.com/Peepklas/rustleen#check-your-download">project's front page</a> explains how to verify it.</p>
+  </div>
+</section>
+
+<section class="parte solo" id="privacidad">
+  <div class="texto">
+    <h2>It doesn't track you</h2>
+    <p>It has no accounts, ads, or usage statistics, and neither does this page. The app connects to the internet only for what you add: the weather, the exchange rate, the logos of your shortcuts, and the addresses you choose. Your settings and notes stay on your PC.</p>
+    <p>The code is out in the open, under the GPL: you can read it, change it, and share it. If something breaks or you think of an improvement, <a href="https://github.com/Peepklas/rustleen/issues/new/choose">tell us on GitHub</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>© 2026 Peepklas. <a href="https://github.com/Peepklas/rustleen/blob/main/LICENSE">GPL license</a>, version 3 or later. <a href="https://github.com/Peepklas/rustleen/blob/main/NOVEDADES.en.md">What's new</a>. <a href="https://github.com/Peepklas/rustleen/blob/main/SECURITY.md">Security</a>.</p>
+  <p>RUSTLEEN is an independent project. It isn't affiliated with Seelen UI, the Rust Foundation, Microsoft, Wallpaper Engine, or Spotify.</p>
+</footer>
+
+<nav class="dock" aria-label="Page sections">
+  <a href="#inicio" data-nombre="Home"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#fff"><rect x="8" y="8" width="8" height="8" rx="2"/><rect x="20" y="8" width="8" height="8" rx="2"/><rect x="32" y="8" width="8" height="8" rx="2"/><rect x="8" y="20" width="8" height="8" rx="2"/><rect class="centro-inicio" x="20" y="20" width="8" height="8" rx="2"/><rect x="32" y="20" width="8" height="8" rx="2"/><rect x="8" y="32" width="8" height="8" rx="2"/><rect x="20" y="32" width="8" height="8" rx="2"/><rect x="32" y="32" width="8" height="8" rx="2"/></g></svg></a>
+  <i></i>
+  <a href="#video" data-nombre="Video"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="11" fill="url(#g1)"/><path d="M19 15.5v17l14-8.5z" fill="#fff"/></svg></a>
+  <a href="#barra" data-nombre="Bar"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="11" fill="url(#g2)"/><rect x="10" y="12" width="28" height="7" rx="3.5" fill="#fff"/><rect x="10" y="24" width="28" height="13" rx="3.5" fill="#fff" opacity=".35"/></svg></a>
+  <a href="#widgets" data-nombre="Widgets"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="11" fill="url(#g3)"/><rect x="10" y="10" width="13" height="16" rx="3.5" fill="#fff"/><rect x="26" y="10" width="12" height="9" rx="3.5" fill="#fff" opacity=".6"/><rect x="10" y="29" width="13" height="9" rx="3.5" fill="#fff" opacity=".6"/><rect x="26" y="22" width="12" height="16" rx="3.5" fill="#fff"/></svg></a>
+  <a href="#estilos" data-nombre="Styles"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="11" fill="url(#g4)"/><path d="M24 9c5 6.3 9 10.700 9 16a9 9 0 0 1-18 0c0-5.300 4-9.700 9-16z" fill="#fff"/></svg></a>
+  <a href="#instalar" data-nombre="Install"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="11" fill="url(#g5)"/><path d="M24 11v16m-7.500-7L24 27.500 31.500 20M12.500 35h23" fill="none" stroke="#fff" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <i></i>
+  <a href="https://github.com/Peepklas/rustleen" data-nombre="Code on GitHub"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="11" fill="url(#g6)"/><path d="M17.500 16.500L10.500 24l7 7.500M30.500 16.500l7 7.500-7 7.500M27 14l-6 20" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#fb7185"/><stop offset="1" stop-color="#be185d"/></linearGradient><linearGradient id="g2" x2="0" y2="1"><stop stop-color="#5aa9ff"/><stop offset="1" stop-color="#2563eb"/></linearGradient><linearGradient id="g3" x2="0" y2="1"><stop stop-color="#34d399"/><stop offset="1" stop-color="#0d9488"/></linearGradient><linearGradient id="g4" x2="0" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient><linearGradient id="g5" x2="0" y2="1"><stop stop-color="#fcd34d"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><linearGradient id="g6" x2="0" y2="1"><stop stop-color="#475569"/><stop offset="1" stop-color="#1e293b"/></linearGradient></defs></svg>
+</nav>
+</body>
+</html>

@@ -73,10 +73,12 @@ With every change, GitHub runs those tests and then uses the app on three versio
 
 The `web` folder is the [project website](https://peepklas.github.io/rustleen/en/). Every change that reaches the main branch is published automatically. It uses no libraries and doesn't need to be built.
 
+It has one file per language: `web/index.html` in Spanish, `web/en/index.html`, and `web/pt/index.html`. The text that `pagina.js` writes is at the top of that file, and images with text have a copy in `web/imagenes/en` and `web/imagenes/pt`. When a text changes, change it in all three languages.
+
 The wallpapers are the ones from the app: the page reads `src/fondos.hlsl` and converts it to WebGL. To see it on your computer, copy that file into `web` and open the folder with a server, for example `python -m http.server -d web`.
 
 ## Publish a release
 
-1. Change the number in `Cargo.toml`, `recursos/app.rc`, and `recursos/app.manifest`. A test tells you if one of them was left different.
+1. Change the number in `Cargo.toml`, `recursos/app.rc`, `recursos/app.manifest`, and the three pages in `web`. A test tells you if one of them was left different.
 2. Write what changed in `NOVEDADES.md`, and in its English and Portuguese versions.
 3. In the Actions tab on GitHub, open **Publicar** and click **Run workflow**. GitHub tests the code, builds the installer, and publishes the release.

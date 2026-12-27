@@ -73,10 +73,12 @@ O que foi testado à mão, e o que falta, está em [PRUEBAS.pt-BR.md](PRUEBAS.pt
 
 A pasta `web` é [a página do projeto](https://peepklas.github.io/rustleen/pt/). Cada mudança que chega à branch principal é publicada automaticamente. A página não usa bibliotecas nem precisa ser compilada.
 
+Ela tem um arquivo por idioma: `web/index.html` em espanhol, `web/en/index.html` e `web/pt/index.html`. Os textos que o `pagina.js` escreve estão no começo desse arquivo, e as imagens com texto têm uma cópia em `web/imagenes/en` e `web/imagenes/pt`. Quando um texto muda, mude nos três idiomas.
+
 Os papéis de parede são os do app: a página lê `src/fondos.hlsl` e o converte para WebGL. Para vê-la no seu computador, copie esse arquivo para `web` e abra a pasta com um servidor, por exemplo `python -m http.server -d web`.
 
 ## Publicar uma versão
 
-1. Mude o número em `Cargo.toml`, `recursos/app.rc` e `recursos/app.manifest`. Um teste avisa se algum ficar diferente.
+1. Mude o número em `Cargo.toml`, `recursos/app.rc`, `recursos/app.manifest` e nas três páginas de `web`. Um teste avisa se algum ficar diferente.
 2. Escreva o que mudou em `NOVEDADES.md` e nas versões dele em inglês e em português.
 3. Na aba Actions do GitHub, entre em **Publicar** e clique em **Run workflow**. O GitHub testa o código, monta o instalador e publica a versão.

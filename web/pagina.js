@@ -8,16 +8,120 @@ const todos = (cual, donde = document) => [...donde.querySelectorAll(cual)];
 const quieta = matchMedia("(prefers-reduced-motion: reduce)");
 const raiz = document.documentElement;
 
+// ---- El idioma ----
+
+// Cada idioma tiene su página (`index.html`, `en/index.html` y `pt/index.html`), y esta dice cuál es.
+// Aquí va lo que el programa escribe o describe: los nombres, las fechas y qué muestra cada imagen.
+const IDIOMA = raiz.lang.slice(0, 2);
+const TEXTOS = {
+  es: {
+    fondos: ["Aurora", "Olas", "Nebulosa", "Viaje", "Burbujas", "Neón"],
+    estilos: ["Original", "Cristal", "Píldora", "Minimal", "Recto", "Noche azul", "Neón", "Bosque", "Café", "Papel", "Pastel", "Terminal"],
+    dias: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+    meses: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+    semana: "LMMJVSD",
+    fecha: (dia, n, mes) => `${dia.slice(0, 3)} ${n} ${mes.slice(0, 3)}`,
+    fecha_larga: (dia, n, mes) => `${dia} ${n} de ${mes}`,
+    barras: [
+      "La barra en tres partes: el botón de inicio, la hora con la canción, y el clima, el volumen y la batería",
+      "La misma barra en otro orden: la hora y el clima a la izquierda, y la canción al centro",
+      "La barra completa, de lado a lado, con un saludo, el procesador, la memoria y la velocidad de internet",
+      "La barra clara, con las puntas redondas",
+      "La barra morada",
+    ],
+    estilo: (nombre) => `El escritorio con el estilo ${nombre} y la ventana de ajustes abierta`,
+    mesa: {
+      semana: "Clima de la semana", equipo: "Uso del procesador, la memoria y el disco", nota: "Una nota amarilla", agujas: "Reloj de agujas", bateria: "Batería al 82 %", cuenta: "Faltan 6 días para Año Nuevo",
+      hoja: "La hoja del día", portada: "La portada de lo que suena", ondas: "La música, con ondas que la siguen", calendario: "Calendario del mes", accesos: "Accesos directos a cuatro apps",
+    },
+    oferta: ["Esta página también está en español.", "Verla en español", "Cerrar"],
+  },
+  en: {
+    fondos: ["Aurora", "Waves", "Nebula", "Journey", "Bubbles", "Neon"],
+    estilos: ["Original", "Glass", "Pill", "Minimal", "Square", "Blue night", "Neon", "Forest", "Coffee", "Paper", "Pastel", "Terminal"],
+    dias: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    meses: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    semana: "SMTWTFS",
+    fecha: (dia, n, mes) => `${dia.slice(0, 3)}, ${mes.slice(0, 3)} ${n}`,
+    fecha_larga: (dia, n, mes) => `${dia}, ${mes} ${n}`,
+    barras: [
+      "The bar in three parts: the Start button, the time with the song, and the weather, volume, and battery",
+      "The same bar in another order: the time and the weather on the left, and the song in the center",
+      "The full-width bar, edge to edge, with a greeting, the CPU, the memory, and the internet speed",
+      "The light bar, with rounded ends",
+      "The purple bar",
+    ],
+    estilo: (nombre) => `The desktop with the ${nombre} style and the settings window open`,
+    mesa: {
+      semana: "Weekly weather", equipo: "CPU, memory, and disk usage", nota: "A yellow note", agujas: "Analog clock", bateria: "Battery at 82%", cuenta: "6 days until New Year",
+      hoja: "Day card", portada: "Cover art of what's playing", ondas: "Music, with waves that follow it", calendario: "Month calendar", accesos: "Shortcuts to four apps",
+    },
+    oferta: ["This page is also available in English.", "Switch to English", "Close"],
+  },
+  pt: {
+    fondos: ["Aurora", "Ondas do mar", "Nebulosa", "Viagem", "Bolhas", "Neon"],
+    estilos: ["Original", "Vidro", "Pílula", "Minimal", "Reto", "Noite azul", "Neon", "Floresta", "Café", "Papel", "Pastel", "Terminal"],
+    dias: ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"],
+    meses: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+    semana: "DSTQQSS",
+    fecha: (dia, n, mes) => `${dia.slice(0, 3)}, ${n} ${mes.slice(0, 3)}`,
+    fecha_larga: (dia, n, mes) => `${dia}, ${n} de ${mes}`,
+    barras: [
+      "A barra em três partes: o botão Iniciar, a hora com a música, e o clima, o volume e a bateria",
+      "A mesma barra em outra ordem: a hora e o clima à esquerda, e a música no centro",
+      "A barra inteira, de ponta a ponta, com uma saudação, o processador, a memória e a velocidade da internet",
+      "A barra clara, com as pontas arredondadas",
+      "A barra roxa",
+    ],
+    estilo: (nombre) => `A área de trabalho com o estilo ${nombre} e a janela de configurações aberta`,
+    mesa: {
+      semana: "Clima da semana", equipo: "Uso do processador, da memória e do disco", nota: "Uma nota amarela", agujas: "Relógio de ponteiros", bateria: "Bateria em 82%", cuenta: "Faltam 6 dias para o Ano Novo",
+      hoja: "A folha do dia", portada: "A capa do que está tocando", ondas: "A música, com ondas que a acompanham", calendario: "Calendário do mês", accesos: "Atalhos para quatro apps",
+    },
+    oferta: ["Esta página também está em português.", "Ver em português", "Fechar"],
+  },
+};
+const T = TEXTOS[IDIOMA] ?? TEXTOS.es;
+
+// Los archivos están junto a este, sea cual sea la página que lo abrió. Las imágenes con textos tienen una por idioma.
+const aqui = (ruta) => new URL(ruta, import.meta.url).href;
+const propia = (nombre) => aqui(IDIOMA === "es" ? `imagenes/${nombre}` : `imagenes/${IDIOMA}/${nombre}`);
+
+function idiomas() {
+  const menu = uno(".idiomas"), enlaces = todos("a", menu);
+  addEventListener("pointerdown", (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { menu.open = false; uno("summary", menu).focus(); } });
+  const guardar = (cual) => { try { localStorage.setItem("idioma", cual); } catch { /* si el navegador no deja guardar, se vuelve a ofrecer */ } };
+  enlaces.forEach((a) => a.addEventListener("click", () => guardar(a.hreflang.slice(0, 2))));
+
+  // A quien tiene el navegador en otro de los idiomas se le ofrece su página. No se le cambia sola, y si ya eligió no se insiste.
+  let elegido = null;
+  try { elegido = localStorage.getItem("idioma"); } catch { /* sin permiso para leer */ }
+  const suyo = (navigator.languages ?? [navigator.language]).map((l) => l.slice(0, 2).toLowerCase()).find((l) => l in TEXTOS);
+  const destino = enlaces.find((a) => a.hreflang.slice(0, 2) === suyo);
+  if (elegido || !destino || suyo === IDIOMA) return;
+  const [texto, ir, cerrar] = TEXTOS[suyo].oferta, oferta = document.createElement("p");
+  const enlace = Object.assign(document.createElement("a"), { href: destino.href, textContent: ir });
+  const boton = Object.assign(document.createElement("button"), { type: "button", textContent: "×" });
+  boton.setAttribute("aria-label", cerrar);
+  oferta.className = "oferta";
+  oferta.lang = destino.lang;
+  oferta.append(`${texto} `, enlace, boton);
+  enlace.addEventListener("click", () => guardar(suyo));
+  boton.addEventListener("click", () => { guardar(IDIOMA); oferta.remove(); });
+  uno(".barra").after(oferta);
+}
+
 // ---- Los fondos ----
 
-// Su clave, su nombre y sus tres colores: el del fondo, el principal y el de la luz. Están en el orden de la app.
+// Su clave y sus tres colores: el del fondo, el principal y el de la luz. Están en el orden de la app, igual que sus nombres.
 const FONDOS = [
-  ["aurora", "Aurora", "050a1c", "1fb58f", "8c6bff"],
-  ["olas", "Olas", "071330", "2563d9", "7fe0ff"],
-  ["nebulosa", "Nebulosa", "07051a", "7a2bd6", "ff6fb1"],
-  ["viaje", "Viaje", "03040c", "3b6cff", "e8f1ff"],
-  ["burbujas", "Burbujas", "160a2b", "e0457b", "ffb057"],
-  ["neon", "Neón", "12052b", "ff2e93", "25d6ff"],
+  ["aurora", "050a1c", "1fb58f", "8c6bff"],
+  ["olas", "071330", "2563d9", "7fe0ff"],
+  ["nebulosa", "07051a", "7a2bd6", "ff6fb1"],
+  ["viaje", "03040c", "3b6cff", "e8f1ff"],
+  ["burbujas", "160a2b", "e0457b", "ffb057"],
+  ["neon", "12052b", "ff2e93", "25d6ff"],
 ];
 const partes = (hexa) => [0, 2, 4].map((i) => parseInt(hexa.slice(i, i + 2), 16) / 255);
 const VERTICES = `#version 300 es
@@ -86,10 +190,10 @@ let elegir = (cual) => pintar(cual);
 
 /// Los colores del fondo pasan a ser los de la página, como en la app.
 function pintar(cual) {
-  const [clave, , fondo, principal, luz] = FONDOS[cual];
+  const [clave, fondo, principal, luz] = FONDOS[cual];
   const lineal = partes(principal).map((c) => (c <= 0.04 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   const claridad = 0.2126 * lineal[0] + 0.7152 * lineal[1] + 0.0722 * lineal[2];
-  const poner = { "--fondo": `#${fondo}`, "--principal": `#${principal}`, "--luz": `#${luz}`, "--foto": `url(imagenes/fondo_${clave}.webp)`, "--sobre-principal": claridad > 0.18 ? "#07090f" : "#fff" };
+  const poner = { "--fondo": `#${fondo}`, "--principal": `#${principal}`, "--luz": `#${luz}`, "--foto": `url("${aqui(`imagenes/fondo_${clave}.webp`)}")`, "--sobre-principal": claridad > 0.18 ? "#07090f" : "#fff" };
   for (const [n, v] of Object.entries(poner)) raiz.style.setProperty(n, v);
   uno('meta[name="theme-color"]').content = `#${fondo}`;
   todos(".fondos button").forEach((b, i) => b.setAttribute("aria-pressed", i === cual));
@@ -97,13 +201,13 @@ function pintar(cual) {
 
 async function fondos() {
   const lista = uno(".fondos");
-  FONDOS.forEach(([clave, nombre], i) => {
+  FONDOS.forEach(([clave], i) => {
     const b = document.createElement("button"), foto = new Image(160, 100);
     b.type = "button";
-    foto.src = `imagenes/fondo_${clave}.webp`;
+    foto.src = aqui(`imagenes/fondo_${clave}.webp`);
     foto.alt = "";
     foto.draggable = false;
-    b.append(foto, nombre);
+    b.append(foto, T.fondos[i]);
     b.addEventListener("click", (e) => elegir(i, e));
     lista.append(b);
   });
@@ -111,7 +215,7 @@ async function fondos() {
 
   const lienzo = uno(".fondo"), gl = lienzo.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" });
   if (!gl) { lienzo.remove(); return; }
-  const codigo = aGlsl(await (await fetch("fondos.hlsl")).text());
+  const codigo = aGlsl(await (await fetch(aqui("fondos.hlsl"))).text());
   const cabeza = `#version 300 es
 precision highp float;
 #define BURBUJAS 26
@@ -136,7 +240,7 @@ in vec2 uv; out vec4 sale;
     lienzo.height = Math.max(2, Math.round(r.height * e * tope));
   };
   const uno_solo = (i, t, circulo) => {
-    const { p, en } = el_de(i), [clave, , ...colores] = FONDOS[i], w = lienzo.width, h = lienzo.height, musica = 0.18 + 0.1 * Math.sin(t * 0.9);
+    const { p, en } = el_de(i), [clave, ...colores] = FONDOS[i], w = lienzo.width, h = lienzo.height, musica = 0.18 + 0.1 * Math.sin(t * 0.9);
     gl.useProgram(p);
     gl.uniform4f(en("caja"), -1, -1, 1, 1);
     gl.uniform2f(en("medida"), w, h);
@@ -245,7 +349,7 @@ async function metal() {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return { t, forma: i.naturalWidth / i.naturalHeight };
   };
-  const [logo, nombre] = await Promise.all([abrir("imagenes/relieve_logo.webp"), abrir("imagenes/relieve_nombre.webp")]);
+  const [logo, nombre] = await Promise.all([abrir(aqui("imagenes/relieve_logo.webp")), abrir(aqui("imagenes/relieve_nombre.webp"))]);
   const { p, en } = programa(gl, METAL), frente = rampa(gl, FRENTE), atras = rampa(gl, ATRAS), [ANCHO, ALTO] = [900, 792];
   cuadrado(gl);
   gl.useProgram(p);
@@ -292,22 +396,20 @@ async function metal() {
 
 // ---- La hora y el calendario ----
 
-const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-
 function reloj() {
   let del_dia = "";
   const poner = (dato, texto) => todos(`[data-dato="${dato}"]`).forEach((e) => { if (e.textContent !== texto) e.textContent = texto; });
   const ver = () => {
-    const h = new Date(), [dia, mes] = [DIAS[h.getDay()], MESES[h.getMonth()]];
+    const h = new Date(), [dia, mes] = [T.dias[h.getDay()], T.meses[h.getMonth()]];
     poner("hora", `${h.getHours()}:${String(h.getMinutes()).padStart(2, "0")}`);
-    poner("fecha", `${dia.slice(0, 3)} ${h.getDate()} ${mes.slice(0, 3)}`);
-    poner("fecha-larga", `${dia} ${h.getDate()} de ${mes}`);
+    poner("fecha", T.fecha(dia, h.getDate(), mes));
+    poner("fecha-larga", T.fecha_larga(dia, h.getDate(), mes));
     poner("mes", `${mes[0].toUpperCase()}${mes.slice(1)} ${h.getFullYear()}`);
     if (del_dia !== h.toDateString()) {
       del_dia = h.toDateString();
-      const vacios = (new Date(h.getFullYear(), h.getMonth(), 1).getDay() + 6) % 7, cuantos = new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate();
-      uno(".dias").replaceChildren(...[..."LMMJVSD"].map((n) => ["nombre", n]).concat(Array(vacios).fill(["", ""]), Array.from({ length: cuantos }, (_, i) => [i + 1 === h.getDate() ? "hoy" : "", i + 1])).map(([clase, texto]) => Object.assign(document.createElement("span"), { className: clase, textContent: texto })));
+      // La semana parte el lunes o el domingo, según la primera letra de la fila de los días.
+      const primero = new Date(h.getFullYear(), h.getMonth(), 1).getDay(), vacios = T.semana === TEXTOS.es.semana ? (primero + 6) % 7 : primero, cuantos = new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate();
+      uno(".dias").replaceChildren(...[...T.semana].map((n) => ["nombre", n]).concat(Array(vacios).fill(["", ""]), Array.from({ length: cuantos }, (_, i) => [i + 1 === h.getDate() ? "hoy" : "", i + 1])).map(([clase, texto]) => Object.assign(document.createElement("span"), { className: clase, textContent: texto })));
     }
     setTimeout(ver, 1000 - (Date.now() % 1000));
   };
@@ -403,19 +505,19 @@ function mover(e) {
   w.addEventListener("pointercancel", soltar, { once: true });
 }
 
-// Qué widgets hay en la mesa: su imagen, qué se ve, y su lugar en una de 1190 por 640.
+// Qué widgets hay en la mesa: su imagen y su lugar en una de 1190 por 640. Qué se ve en cada uno está con los textos.
 const MESA = [
-  ["semana", "Clima de la semana", 28, 28, 340, 214], ["equipo", "Uso del procesador, la memoria y el disco", 28, 262, 330, 138], ["nota", "Una nota amarilla", 28, 420, 236, 200],
-  ["agujas", "Reloj de agujas", 388, 28, 176, 176], ["bateria", "Batería al 82 %", 378, 254, 132, 132], ["cuenta", "Faltan 6 días para Año Nuevo", 284, 420, 220, 128],
-  ["hoja", "La hoja del día", 584, 34, 150, 156], ["portada", "La portada de lo que suena", 530, 224, 236, 334], ["ondas", "La música, con ondas que la siguen", 790, 28, 360, 150],
-  ["calendario", "Calendario del mes", 790, 198, 256, 248], ["accesos", "Accesos directos a cuatro apps", 790, 466, 300, 104],
+  ["semana", 28, 28, 340, 214], ["equipo", 28, 262, 330, 138], ["nota", 28, 420, 236, 200],
+  ["agujas", 388, 28, 176, 176], ["bateria", 378, 254, 132, 132], ["cuenta", 284, 420, 220, 128],
+  ["hoja", 584, 34, 150, 156], ["portada", 530, 224, 236, 334], ["ondas", 790, 28, 360, 150],
+  ["calendario", 790, 198, 256, 248], ["accesos", 790, 466, 300, 104],
 ];
 
 function mesa() {
   const m = uno(".mesa");
-  for (const [clave, alt, x, y, w, h] of MESA) {
+  for (const [clave, x, y, w, h] of MESA) {
     const i = new Image(w * 2, h * 2);
-    Object.assign(i, { loading: "lazy", alt, draggable: false, src: `imagenes/widget_${clave}.webp` });
+    Object.assign(i, { loading: "lazy", alt: T.mesa[clave], draggable: false, src: propia(`widget_${clave}.webp`) });
     i.dataset.mover = "";
     for (const [n, v] of Object.entries({ "--x": x, "--y": y, "--w": w })) i.style.setProperty(n, v);
     m.append(i);
@@ -424,15 +526,6 @@ function mesa() {
 }
 
 // ---- Las muestras que cambian con un botón ----
-
-const BARRAS = [
-  "La barra en tres partes: el botón de inicio, la hora con la canción, y el clima, el volumen y la batería",
-  "La misma barra en otro orden: la hora y el clima a la izquierda, y la canción al centro",
-  "La barra completa, de lado a lado, con un saludo, el procesador, la memoria y la velocidad de internet",
-  "La barra clara, con las puntas redondas",
-  "La barra morada",
-];
-const ESTILOS = ["Original", "Cristal", "Píldora", "Minimal", "Recto", "Noche azul", "Neón", "Bosque", "Café", "Papel", "Pastel", "Terminal"];
 
 function muestra(botones, imagen, ruta, alt) {
   const abiertas = {};
@@ -451,17 +544,18 @@ function muestras() {
   // En una pantalla angosta la barra no cabe: se parte mostrando el centro.
   const riel = uno(".riel");
   riel.scrollLeft = (riel.scrollWidth - riel.clientWidth) / 2;
-  muestra(todos("[data-barra]"), uno(".riel img"), (i) => `imagenes/barra_${i}.webp`, (i) => BARRAS[i]);
+  muestra(todos("[data-barra]"), uno(".riel img"), (i) => propia(`barra_${i}.webp`), (i) => T.barras[i]);
   const lista = uno("#estilos .opciones");
-  const botones = ESTILOS.map((nombre, i) => {
+  const botones = T.estilos.map((nombre, i) => {
     const b = Object.assign(document.createElement("button"), { type: "button", textContent: nombre });
     b.setAttribute("aria-pressed", i === 0);
     return b;
   });
   lista.append(...botones);
-  muestra(botones, uno(".muestra"), (i) => `imagenes/estilo_${i}.webp`, (i) => `El escritorio con el estilo ${ESTILOS[i]} y la ventana de ajustes abierta`);
+  muestra(botones, uno(".muestra"), (i) => propia(`estilo_${i}.webp`), (i) => T.estilo(T.estilos[i]));
 }
 
+idiomas();
 reloj();
 dock();
 mesa();

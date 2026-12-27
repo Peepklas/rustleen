@@ -262,7 +262,7 @@ mod pruebas {
     use super::es_instalador;
     use std::path::Path;
 
-    /// La versión está escrita en tres archivos. Si se cambia una, hay que cambiar todas.
+    /// La versión está escrita en varios archivos. Si se cambia una, hay que cambiar todas.
     #[test]
     fn la_version_es_la_misma_en_todas_partes() {
         let v = env!("CARGO_PKG_VERSION");
@@ -270,6 +270,11 @@ mod pruebas {
         assert_eq!(rc.matches(&format!("\"{v}\"")).count(), 2);
         assert_eq!(rc.matches(&format!("{},0", v.replace('.', ","))).count(), 2);
         assert!(manifiesto.contains(&format!("version=\"{v}.0\"")));
+        // La página la dice dos veces en cada idioma: a la vista y para los buscadores.
+        for pagina in [include_str!("../web/index.html"), include_str!("../web/en/index.html"), include_str!("../web/pt/index.html")] {
+            assert!(pagina.contains(&format!("\"softwareVersion\":\"{v}\"")));
+            assert_eq!(pagina.matches(v).count(), 2);
+        }
     }
 
     #[test]

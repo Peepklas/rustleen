@@ -11,6 +11,10 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#050a1c">
 <link rel="canonical" href="https://peepklas.github.io/rustleen/">
+<link rel="alternate" hreflang="en" href="https://peepklas.github.io/rustleen/en/">
+<link rel="alternate" hreflang="es" href="https://peepklas.github.io/rustleen/">
+<link rel="alternate" hreflang="pt-BR" href="https://peepklas.github.io/rustleen/pt/">
+<link rel="alternate" hreflang="x-default" href="https://peepklas.github.io/rustleen/en/">
 <link rel="icon" href="imagenes/logo.png" type="image/png">
 <link rel="preload" href="fuentes/titulos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="pagina.css">
@@ -27,7 +31,7 @@
 <meta property="og:image:alt" content="El logo cromado de RUSTLEEN junto a un escritorio con la barra, el dock y los widgets puestos">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"RUSTLEEN","operatingSystem":"Windows 10, Windows 11","applicationCategory":"DesktopEnhancementApplication","softwareVersion":"1.0.0","inLanguage":"es","description":"Una barra, un dock, widgets y fondos animados para Windows 10 y 11.","url":"https://peepklas.github.io/rustleen/","downloadUrl":"https://github.com/Peepklas/rustleen/releases/latest","license":"https://www.gnu.org/licenses/gpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"RUSTLEEN","operatingSystem":"Windows 10, Windows 11","applicationCategory":"DesktopEnhancementApplication","softwareVersion":"1.1.0","inLanguage":["es","en","pt-BR"],"description":"Una barra, un dock, widgets y fondos animados para Windows 10 y 11.","url":"https://peepklas.github.io/rustleen/","downloadUrl":"https://github.com/Peepklas/rustleen/releases/latest","license":"https://www.gnu.org/licenses/gpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 </head>
 <body>
@@ -37,7 +41,15 @@
   <a class="isla marca" href="#inicio"><img src="imagenes/logo.png" width="22" height="22" alt=""> RUSTLEEN</a>
   <p class="isla ahora"><span data-dato="fecha"></span> <b data-dato="hora"></b></p>
   <nav class="isla" aria-label="Enlaces">
-    <a href="https://github.com/Peepklas/rustleen">Código</a>
+    <details class="idiomas">
+      <summary><span class="oculto">Idioma: </span>Español</summary>
+      <ul>
+        <li><a href="en/" lang="en" hreflang="en">English</a></li>
+        <li><a href="./" lang="es" hreflang="es" aria-current="page">Español</a></li>
+        <li><a href="pt/" lang="pt-BR" hreflang="pt-BR">Português</a></li>
+      </ul>
+    </details>
+    <a class="codigo" href="https://github.com/Peepklas/rustleen">Código</a>
     <a class="descarga" href="https://github.com/Peepklas/rustleen/releases/latest/download/Instalar-RUSTLEEN.exe">Descargar</a>
   </nav>
 </header>
@@ -55,7 +67,7 @@
       <a class="boton principal" href="https://github.com/Peepklas/rustleen/releases/latest/download/Instalar-RUSTLEEN.exe">Descargar para Windows</a>
       <a class="boton" href="#video">Ver el video</a>
     </p>
-    <p class="chica">Versión 1.0.0, de 1,7&nbsp;MB. Para Windows 10 y 11.</p>
+    <p class="chica">Versión 1.1.0, de menos de 2&nbsp;MB. Para Windows 10 y 11. En español, inglés y portugués.</p>
   </div>
 
   <div class="widget w-reloj" data-mover>
@@ -154,7 +166,7 @@
     <p>Todavía no tiene firma digital, así que Windows puede avisar que no la conoce. Si tienes activado el Control inteligente de aplicaciones, la bloquea y no deja hacer una excepción.</p>
     <p>No apagues esa protección solo por esta app. Lo que falta es la firma, y eso le toca al proyecto.</p>
     <h3>Comprobar la descarga</h3>
-    <p>GitHub arma el instalador a partir del código y deja una constancia firmada. En la <a href="https://github.com/Peepklas/rustleen#comprobar-la-descarga">portada del proyecto</a> está cómo revisarla.</p>
+    <p>GitHub arma el instalador a partir del código y deja una constancia firmada. En la <a href="https://github.com/Peepklas/rustleen/blob/main/README.es.md#comprobar-la-descarga">portada del proyecto</a> está cómo revisarla.</p>
   </div>
 </section>
 
@@ -169,7 +181,7 @@
 </main>
 
 <footer>
-  <p>© 2026 Peepklas. <a href="https://github.com/Peepklas/rustleen/blob/main/LICENSE">Licencia GPL</a>, versión 3 o posterior. <a href="https://github.com/Peepklas/rustleen/blob/main/NOVEDADES.md">Novedades</a>. <a href="https://github.com/Peepklas/rustleen/blob/main/SECURITY.md">Seguridad</a>.</p>
+  <p>© 2026 Peepklas. <a href="https://github.com/Peepklas/rustleen/blob/main/LICENSE">Licencia GPL</a>, versión 3 o posterior. <a href="https://github.com/Peepklas/rustleen/blob/main/NOVEDADES.md">Novedades</a>. <a href="https://github.com/Peepklas/rustleen/blob/main/SECURITY.es.md">Seguridad</a>.</p>
   <p>RUSTLEEN es un proyecto independiente. No tiene relación con Seelen UI, la Rust Foundation, Microsoft, Wallpaper Engine ni Spotify.</p>
 </footer>
 
