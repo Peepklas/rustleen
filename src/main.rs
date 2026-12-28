@@ -582,6 +582,12 @@ unsafe extern "system" fn proc_ajustes(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                 let info = &mut *(lp.0 as *mut MINMAXINFO);
                 let (w, h) = panel_ajustes::MINIMA;
                 info.ptMinTrackSize = POINT { x: (w * escala) as i32, y: (h * escala) as i32 };
+                // Maximizada cabe entre la barra y el dock. Lo que venía en negativo es el marco, que queda fuera de la pantalla.
+                if let Some(Some((pantalla, libre))) = con_app(|a| a.libre_para_ajustes(v)) {
+                    let (mx, my) = ((-info.ptMaxPosition.x).max(0), (-info.ptMaxPosition.y).max(0));
+                    info.ptMaxPosition = POINT { x: libre.left - pantalla.left - mx, y: libre.top - pantalla.top - my };
+                    info.ptMaxSize = POINT { x: libre.right - libre.left + 2 * mx, y: libre.bottom - libre.top + 2 * my };
+                }
             }
             WM_CTLCOLOREDIT => return campo::colores(HDC(wp.0 as _)),
             WM_COMMAND if (wp.0 >> 16) as u32 == EN_CHANGE => {

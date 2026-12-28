@@ -42,7 +42,7 @@ use std::sync::{Arc, Mutex};
 static LEIDAS: Mutex<Option<Vec<Entrada>>> = Mutex::new(None);
 use std::time::{Duration, Instant};
 use windows::Win32::Graphics::Gdi::{
-    EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MonitorFromPoint,
+    EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MonitorFromPoint, MonitorFromWindow,
 };
 use windows::Win32::System::Com::CoUninitialize;
 use windows::Win32::System::Shutdown::LockWorkStation;
@@ -1609,6 +1609,14 @@ impl App {
         if self.panel_ajustes.as_mut().is_some_and(|p| p.medir(ancho, alto)) {
             self.pintar_ajustes();
         }
+    }
+
+    /// La pantalla donde está la ventana de ajustes y lo que la barra y el dock dejan libre en ella.
+    /// Con eso la ventana, al maximizarse, queda entre los dos y no debajo: sus botones siguen a mano.
+    pub fn libre_para_ajustes(&self, ventana: HWND) -> Option<(RECT, RECT)> {
+        let m = unsafe { MonitorFromWindow(ventana, MONITOR_DEFAULTTONEAREST) };
+        let mut info = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
+        unsafe { GetMonitorInfoW(m, &mut info) }.as_bool().then(|| (info.rcMonitor, self.entre_las_barras(info.rcMonitor, info.rcWork)))
     }
 
     pub fn escala_de_ajustes(&self) -> f32 {

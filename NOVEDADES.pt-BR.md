@@ -12,6 +12,7 @@
 - **A janela de configurações aparece no dock,** como qualquer outro app aberto. Serve para voltar a ela quando a barra de tarefas do Windows está escondida.
 - **Correção:** os papéis de parede do Wallpaper Engine não aparecem mais repetidos na lista.
 - **Correção:** com a janela de configurações aberta mas atrás de outra, a barra e o dock voltam a se esconder. Antes ficavam à vista e cobriam as janelas.
+- **Correção:** a janela de configurações, ao ser maximizada, fica entre a barra e o dock. Antes a barra cobria os botões de fechar e minimizar.
 
 ## 1.1.0
 

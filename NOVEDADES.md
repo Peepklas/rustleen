@@ -12,6 +12,7 @@
 - **La ventana de ajustes aparece en el dock,** como cualquier otra app abierta. Sirve para volver a ella cuando la barra de tareas de Windows está escondida.
 - **Arreglo:** los fondos de Wallpaper Engine ya no salen repetidos en la lista.
 - **Arreglo:** con la ventana de ajustes abierta pero detrás de otra, la barra y el dock vuelven a esconderse. Antes se quedaban a la vista y tapaban las ventanas.
+- **Arreglo:** la ventana de ajustes, al maximizarla, queda entre la barra y el dock. Antes la barra le tapaba los botones de cerrar y minimizar.
 
 ## 1.1.0
 

@@ -12,6 +12,7 @@
 - **The settings window shows on the dock,** like any other open app. That is how you get back to it when the Windows taskbar is hidden.
 - **Fix:** Wallpaper Engine wallpapers no longer show up twice in the list.
 - **Fix:** with the settings window open but behind another one, the bar and the dock hide again. They used to stay on screen and cover other windows.
+- **Fix:** when maximized, the settings window sits between the bar and the dock. The bar used to cover its close and minimize buttons.
 
 ## 1.1.0
 
