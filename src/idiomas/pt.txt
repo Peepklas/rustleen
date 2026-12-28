@@ -33,6 +33,7 @@ Música con los colores de la portada = Música com as cores da capa
 Avisar cuando salga una versión nueva = Avisar quando sair uma versão nova
 Esconder la barra de tareas de Windows = Esconder a barra de tarefas do Windows
 Menú Inicio de RUSTLEEN = Menu Iniciar do RUSTLEEN
+Abrirlo con la tecla Windows = Abrir com a tecla Windows
 Tamaño de la letra = Tamanho da fonte
 Esquinas redondas = Cantos arredondados
 Tamaño = Tamanho

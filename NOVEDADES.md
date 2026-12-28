@@ -11,6 +11,7 @@
 - **Esconder la barra de tareas de Windows.** Una opción nueva en Ajustes > General la quita mientras RUSTLEEN está abierta, y la devuelve al salir.
 - **La ventana de ajustes aparece en el dock,** como cualquier otra app abierta. Sirve para volver a ella cuando la barra de tareas de Windows está escondida.
 - **Menú Inicio propio.** El botón de inicio abre un menú de RUSTLEEN al centro de la pantalla, con un buscador, tus apps en una cuadrícula con las más usadas primero y, abajo, los botones de ajustes, bloquear, suspender, reiniciar y apagar. Reiniciar y apagar piden un segundo clic. Si prefieres el de Windows, se cambia en Ajustes > General.
+- **La tecla Windows abre el menú propio,** en la pantalla donde está el mouse. Para eso la app mira el teclado, pero de cada tecla solo ve si es la de Windows: no guarda ni envía lo que escribes. Las combinaciones como Windows + E siguen igual, y se apaga en Ajustes > General.
 - **Arreglo:** los fondos de Wallpaper Engine ya no salen repetidos en la lista.
 - **Arreglo:** con la ventana de ajustes abierta pero detrás de otra, la barra y el dock vuelven a esconderse. Antes se quedaban a la vista y tapaban las ventanas.
 - **Arreglo:** la ventana de ajustes, al maximizarla, queda entre la barra y el dock. Antes la barra le tapaba los botones de cerrar y minimizar.

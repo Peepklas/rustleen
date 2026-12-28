@@ -33,6 +33,7 @@ Música con los colores de la portada = Music in the colors of the cover art
 Avisar cuando salga una versión nueva = Tell me when a new version is out
 Esconder la barra de tareas de Windows = Hide the Windows taskbar
 Menú Inicio de RUSTLEEN = RUSTLEEN's Start menu
+Abrirlo con la tecla Windows = Open it with the Windows key
 Tamaño de la letra = Font size
 Esquinas redondas = Rounded corners
 Tamaño = Size

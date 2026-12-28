@@ -43,6 +43,7 @@ pub enum Si {
     AvisarVersion,
     EsconderBarraDeWindows,
     InicioPropio,
+    TeclaWindows,
 }
 
 /// Un ajuste con cifra.
@@ -121,7 +122,7 @@ const fn op(cual: Op, clave: &'static str, texto: &'static str, opciones: &'stat
 }
 
 // En el mismo orden que `Si`, `Num` y `Op`.
-const SIES: [DatoSi; 25] = [
+const SIES: [DatoSi; 26] = [
     si(Si::Borde, "borde", "Borde fino", true),
     si(Si::VerBarra, "ver_barra", "Mostrar la barra", true),
     si(Si::EsconderBarra, "esconder_barra", "Esconder cuando no la uso", false),
@@ -147,6 +148,7 @@ const SIES: [DatoSi; 25] = [
     si(Si::AvisarVersion, "avisar_version", "Avisar cuando salga una versión nueva", true),
     si(Si::EsconderBarraDeWindows, "esconder_barra_de_windows", "Esconder la barra de tareas de Windows", false),
     si(Si::InicioPropio, "inicio_propio", "Menú Inicio de RUSTLEEN", true),
+    si(Si::TeclaWindows, "tecla_windows", "Abrirlo con la tecla Windows", true),
 ];
 
 const NUMS: [DatoNum; 16] = [

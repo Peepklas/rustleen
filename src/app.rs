@@ -212,6 +212,7 @@ impl App {
 
     pub fn cerrar(mut self) {
         crate::barra_windows::devolver();
+        crate::tecla_windows::poner(false);
         self.cerrar_panel();
         self.cerrar_ajustes();
         self.dejar_de_escribir(true);
@@ -1149,6 +1150,8 @@ impl App {
     /// Esconde la barra de tareas de Windows o la deja como estaba, según el ajuste.
     pub fn barra_de_windows(&self) {
         crate::barra_windows::poner(self.ajustes.si(Si::EsconderBarraDeWindows));
+        // La tecla Windows solo se mira si abre el menú propio.
+        crate::tecla_windows::poner(self.ajustes.si(Si::InicioPropio) && self.ajustes.si(Si::TeclaWindows));
     }
 
     /// El botón de inicio: el menú propio, o el de Windows si así se eligió.

@@ -57,6 +57,7 @@ mod red;
 mod reloj;
 mod superficie;
 mod svg;
+mod tecla_windows;
 mod tema;
 mod texto;
 mod trazos;

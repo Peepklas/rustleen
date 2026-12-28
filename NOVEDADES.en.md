@@ -11,6 +11,7 @@
 - **Hide the Windows taskbar.** A new option in Settings > General removes it while RUSTLEEN is open, and brings it back when you quit.
 - **The settings window shows on the dock,** like any other open app. That is how you get back to it when the Windows taskbar is hidden.
 - **Its own Start menu.** The start button opens a RUSTLEEN menu in the middle of the screen, with a search box, your apps in a grid with the most used ones first and, at the bottom, buttons for settings, lock, sleep, restart, and shut down. Restart and shut down ask for a second click. If you prefer the Windows one, switch it in Settings > General.
+- **The Windows key opens RUSTLEEN's own menu,** on the screen where the mouse is. To do that the app watches the keyboard, but for each key it only checks whether it is the Windows key: it doesn't store or send what you type. Combinations like Windows + E work as before, and you can turn it off in Settings > General.
 - **Fix:** Wallpaper Engine wallpapers no longer show up twice in the list.
 - **Fix:** with the settings window open but behind another one, the bar and the dock hide again. They used to stay on screen and cover other windows.
 - **Fix:** when maximized, the settings window sits between the bar and the dock. The bar used to cover its close and minimize buttons.

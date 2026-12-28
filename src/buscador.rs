@@ -19,6 +19,7 @@ use windows::Win32::Foundation::{HINSTANCE, HWND, RECT};
 use windows::Win32::Graphics::Gdi::{BeginPaint, BitBlt, CreateRoundRectRgn, EndPaint, InvalidateRect, PAINTSTRUCT, SRCCOPY, SetWindowRgn};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoTaskMemFree, CoUninitialize};
 use windows::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, KEY_READ, RegCloseKey, RegEnumValueW, RegOpenKeyExW};
+use windows::Win32::UI::Input::KeyboardAndMouse::{INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput, VK_MENU};
 use windows::Win32::UI::Shell::{
     BHID_EnumItems, FOLDERID_AppsFolder, IEnumShellItems, IShellItem, KF_FLAG_DEFAULT, SHGetKnownFolderItem, SIGDN, SIGDN_NORMALDISPLAY,
     SIGDN_PARENTRELATIVEPARSING,
@@ -356,6 +357,19 @@ impl Buscador {
             let forma = Forma { texto: tema.texto, fondo: tema.fondo.al(1.0), letra, tam, fuerte: false, varias_lineas: false };
             let _ = ShowWindow(ventana, SW_SHOW);
             let _ = SetForegroundWindow(ventana);
+            // Windows a veces no deja pasar al frente a quien no tenía el teclado, como al abrirse con la tecla
+            // Windows. Con Alt apretada sí deja, y al soltarla ya en esta ventana no abre ningún menú.
+            if GetForegroundWindow() != ventana {
+                let alt = |suelta: bool| INPUT {
+                    r#type: INPUT_KEYBOARD,
+                    Anonymous: INPUT_0 {
+                        ki: KEYBDINPUT { wVk: VK_MENU, dwFlags: if suelta { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) }, ..Default::default() },
+                    },
+                };
+                SendInput(&[alt(false)], size_of::<INPUT>() as i32);
+                let _ = SetForegroundWindow(ventana);
+                SendInput(&[alt(true)], size_of::<INPUT>() as i32);
+            }
             let campo = Campo::nuevo(ventana, lugar, "", &forma)?;
             let mut b = Self {
                 ventana,
