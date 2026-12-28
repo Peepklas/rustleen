@@ -46,7 +46,7 @@ RUSTLEEN comes in Spanish, English, and Portuguese. It starts in your Windows la
 | Dock | Drag an icon | Changes the order |
 | Dock | Right-click an app | Its windows, pin, unpin, change the image, and close |
 | Bar | Click **RAM** | Compares with Seelen UI |
-| Bar | Scroll or click on the volume | Changes it or mutes it |
+| Bar | Scroll or click on the volume | Changes it, or opens the quick panel |
 | Bar | Scroll or click on the virtual desktops | Switches to the next one |
 | Keyboard | Alt + Space | Opens the app search |
 

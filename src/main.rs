@@ -54,6 +54,7 @@ mod panel_ajustes;
 mod pintar_widget;
 mod portada;
 mod procesos;
+mod rapido;
 mod red;
 mod reloj;
 mod superficie;
@@ -129,6 +130,7 @@ pub const WM_INSTALADAS: u32 = WM_APP + 20;
 pub const WM_BUSCADOR: u32 = WM_APP + 21;
 /// Se apretó una tecla de volumen: 0 silencio, 1 bajar, 2 subir.
 pub const WM_TECLA_VOLUMEN: u32 = WM_APP + 22;
+pub const WM_CERRAR_RAPIDO: u32 = WM_APP + 23;
 /// Un cambio en Windows, y cuál.
 const WM_CAMBIO: u32 = WM_APP + 17;
 const CAMBIO_DE_TEMA: usize = 0;
@@ -162,6 +164,8 @@ pub const CLASE_WIDGET: PCWSTR = w!("RustleenWidget");
 pub const CLASE_ESCRIBIR: PCWSTR = w!("RustleenEscribir");
 pub const CLASE_BUSCADOR: PCWSTR = w!("RustleenBuscador");
 pub const CLASE_VOLUMEN: PCWSTR = w!("RustleenVolumen");
+pub const CLASE_RAPIDO: PCWSTR = w!("RustleenRapido");
+pub const CLASE_MENU: PCWSTR = w!("RustleenMenu");
 
 /// Ventana invisible que recibe los avisos de Windows.
 static CONTROL: AtomicIsize = AtomicIsize::new(0);
@@ -230,6 +234,8 @@ fn correr() -> Result<()> {
         registrar(instancia, CLASE_ESCRIBIR, proc_escribir)?;
         registrar(instancia, CLASE_BUSCADOR, proc_buscador)?;
         registrar(instancia, CLASE_VOLUMEN, proc_volumen)?;
+        registrar(instancia, CLASE_RAPIDO, proc_rapido)?;
+        registrar(instancia, CLASE_MENU, menus::proc_menu)?;
 
         let control = CreateWindowExW(WS_EX_TOOLWINDOW, CLASE_CONTROL, w!("RUSTLEEN"), WS_POPUP, 0, 0, 0, 0, None, None, Some(instancia), None)?;
         CONTROL.store(control.0 as isize, Ordering::Relaxed);
@@ -478,6 +484,9 @@ unsafe extern "system" fn proc_control(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             WM_ABRIR_PANEL => {
                 con_app(|a| a.abrir_panel(None));
             }
+            WM_CERRAR_RAPIDO => {
+                con_app(App::cerrar_rapido);
+            }
             WM_CERRAR_PANEL => {
                 con_app(App::cerrar_panel);
             }
@@ -548,6 +557,38 @@ unsafe extern "system" fn proc_panel(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             WM_MOUSEMOVE | WM_LBUTTONUP => {
                 let (x, y) = ((lp.0 & 0xFFFF) as i16 as f32, (lp.0 >> 16 & 0xFFFF) as i16 as f32);
                 con_app(|a| a.mouse_en_panel(x, y, msg == WM_LBUTTONUP));
+            }
+            _ => return DefWindowProcW(v, msg, wp, lp),
+        }
+        LRESULT(0)
+    }
+}
+
+/// El panel rápido.
+unsafe extern "system" fn proc_rapido(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    unsafe {
+        let (x, y) = ((lp.0 & 0xFFFF) as i16 as f32, (lp.0 >> 16 & 0xFFFF) as i16 as f32);
+        match msg {
+            WM_ACTIVATE if wp.0 & 0xFFFF == WA_INACTIVE as usize => enviar(WM_CERRAR_RAPIDO, 0),
+            WM_KEYDOWN if wp.0 == VK_ESCAPE.0 as usize => enviar(WM_CERRAR_RAPIDO, 0),
+            WM_MOUSEMOVE => {
+                con_app(|a| a.mouse_en_rapido(x, y, Mouse::Mover));
+            }
+            WM_LBUTTONDOWN => {
+                SetCapture(v);
+                con_app(|a| a.mouse_en_rapido(x, y, Mouse::Apretar));
+            }
+            WM_LBUTTONUP => {
+                con_app(|a| a.mouse_en_rapido(x, y, Mouse::Soltar));
+                let _ = ReleaseCapture();
+            }
+            // Si otra ventana se quedó con el mouse, el deslizador se suelta.
+            WM_CAPTURECHANGED => {
+                con_app(|a| a.mouse_en_rapido(-1.0, -1.0, Mouse::Salir));
+            }
+            WM_MOUSEWHEEL => {
+                let vueltas = (wp.0 >> 16) as u16 as i16 as f32 / WHEEL_DELTA as f32;
+                con_app(|a| a.mover_volumen(vueltas * 2.0));
             }
             _ => return DefWindowProcW(v, msg, wp, lp),
         }

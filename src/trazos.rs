@@ -80,6 +80,9 @@ pub enum Icono {
     Luna,
     Reiniciar,
     Apagar,
+    // Los menús.
+    Visto,
+    Cerrar,
 }
 
 const SOL: Color = Color::nuevo(255, 196, 61, 255);
@@ -411,6 +414,11 @@ pub fn dibujar(l: &mut Lienzo, que: Icono, c: Caja, color: Color, tema: &Tema) {
             let centro = d.p(8.0, 8.4);
             d.l.anillo(centro, 4.8 * s, 1.4 * s, 0.14, 0.76, color);
             d.trazo(&[(11.9, 1.8), (12.0, 5.2), (8.8, 5.4)]);
+        }
+        Icono::Visto => d.trazo(&[(3.0, 8.4), (6.6, 12.0), (13.0, 4.6)]),
+        Icono::Cerrar => {
+            d.trazo(&[(4.0, 4.0), (12.0, 12.0)]);
+            d.trazo(&[(12.0, 4.0), (4.0, 12.0)]);
         }
         Icono::Apagar => {
             let centro = d.p(8.0, 8.8);

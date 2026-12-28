@@ -46,7 +46,7 @@ RUSTLEEN viene en español, inglés y portugués. Parte en el idioma de Windows,
 | Dock | Arrastrar un ícono | Cambia el orden |
 | Dock | Clic derecho en una app | Sus ventanas, fijar, quitar, cambiar la imagen y cerrar |
 | Barra | Clic en **RAM** | Compara con Seelen UI |
-| Barra | Rueda o clic en el volumen | Lo cambia o lo silencia |
+| Barra | Rueda o clic en el volumen | Lo cambia, o abre el panel rápido |
 | Barra | Rueda o clic en los escritorios virtuales | Pasa al de al lado |
 | Teclado | Alt + Espacio | Abre el buscador de apps |
 

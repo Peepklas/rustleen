@@ -1469,6 +1469,7 @@ impl PanelAjustes {
             Fila::Si(Si::EsconderBarraDeWindows),
             Fila::Si(Si::InicioPropio),
             Fila::Si(Si::TeclaWindows),
+            Fila::Si(Si::PanelPropio),
             Fila::Si(Si::Hora12),
             ciudad(ui.a),
         ]);

@@ -26,6 +26,7 @@ use crate::musica::{self, Orden as Pista};
 use crate::panel::Panel;
 use crate::panel_ajustes::{self, AppDelDock, Mouse, PanelAjustes, Respuesta, Vista};
 use crate::pintar_widget::{Toque, tema_de};
+use crate::rapido::{Parte, Rapido};
 use crate::red::Red;
 use crate::reloj;
 use crate::superficie::{Lado, Orden, Superficie};
@@ -115,6 +116,8 @@ pub struct App {
     /// Lo que usaba Seelen UI la última vez que estuvo abierto.
     recuerdo: Option<Grupo>,
     panel: Option<Panel>,
+    rapido: Option<Rapido>,
+    rapido_usado: Instant,
     panel_usado: Instant,
     panel_ajustes: Option<PanelAjustes>,
     /// Lo que se está escribiendo en una nota del escritorio.
@@ -183,6 +186,8 @@ impl App {
             seelen_revisado: Instant::now(),
             recuerdo: None,
             panel: None,
+            rapido: None,
+            rapido_usado: Instant::now(),
             panel_usado: Instant::now(),
             panel_ajustes: None,
             escribir: None,
@@ -351,6 +356,11 @@ impl App {
             unsafe { GetWindowThreadProcessId(al_frente, Some(&mut de_quien)) };
             !unsafe { IsIconic(p.ventana) }.as_bool() && (al_frente == p.ventana || de_quien == std::process::id())
         });
+        if self.rapido.as_ref().is_none_or(|x| x.en_uso(p)) {
+            self.rapido_usado = ahora;
+        } else if self.rapido_usado.elapsed() > PANEL_SOLO {
+            self.cerrar_rapido();
+        }
         if self.panel.as_ref().is_none_or(|x| x.en_uso(p)) {
             self.panel_usado = ahora;
         } else if self.panel_usado.elapsed() > PANEL_SOLO {
@@ -372,7 +382,7 @@ impl App {
             self.mirar_seelen();
         }
         for i in 0..self.barras.len() {
-            let retener = ocupado || self.panel.is_some();
+            let retener = ocupado || self.panel.is_some() || self.rapido.is_some();
             let s = &mut self.barras[i].s;
             match if cede_barra { s.ceder() } else { s.vigilar(p, arrastrando, retener, a_prueba || !self.ajustes.si(Si::EsconderBarra), espera_barra) } {
                 Orden::Mostrar => self.mostrar_barra(i),
@@ -430,7 +440,7 @@ impl App {
             10
         } else if self.superficies().any(|s| s.se_ve() && !s.fija) || (con_dock && self.repaso_pronto) || self.docks.iter().any(|d| d.le_faltan) {
             50 // hay que notar luego si se fue el mouse, si se abrió la app o si ya se pueden leer los íconos
-        } else if self.superficies().next().is_none() && self.panel.is_none() {
+        } else if self.superficies().next().is_none() && self.panel.is_none() && self.rapido.is_none() {
             1000 // solo hay widgets, que llevan su propio ritmo
         } else if self.superficies().all(|s| s.a_la_vista) {
             250 // todo queda a la vista: basta con notar si algo pasa a pantalla completa
@@ -710,6 +720,7 @@ impl App {
                 self.pintar_barra(i);
             }
         }
+        self.pintar_rapido();
     }
 
     fn pintar_docks(&mut self) {
@@ -802,7 +813,8 @@ impl App {
     /// Muestra el aviso propio de volumen por un rato, en la pantalla donde está el mouse.
     fn avisar_volumen(&mut self) {
         let Some(v) = self.estado.datos.volumen else { return };
-        if !self.ajustes.si(Si::VolumenPropio) {
+        // Con el panel rápido abierto ya se ve ahí.
+        if !self.ajustes.si(Si::VolumenPropio) || self.rapido.is_some() {
             return;
         }
         let tema = self.estado.tema;
@@ -859,6 +871,7 @@ impl App {
             audio.conectar();
         }
         self.actualizar_volumen();
+        self.pintar_rapido();
     }
 
     pub fn actualizar_energia(&mut self) {
@@ -1140,6 +1153,8 @@ impl App {
         match zona {
             Some(Toca::Peso) if self.panel.is_some() => self.cerrar_panel(),
             Some(Toca::Peso) => self.abrir_panel(Some(v)),
+            Some(Toca::Volumen | Toca::Red | Toca::Bateria) if self.rapido.is_some() => self.cerrar_rapido(),
+            Some(cual @ (Toca::Volumen | Toca::Red | Toca::Bateria)) if self.ajustes.si(Si::PanelPropio) => self.abrir_rapido(v, cual),
             Some(Toca::Volumen) => self.alternar_silencio(),
             Some(Toca::Musica) => musica::consultar(control(), WM_MUSICA, Some(Pista::Pausa)),
             Some(Toca::Inicio) => self.inicio(),
@@ -1179,6 +1194,14 @@ impl App {
         }
     }
 
+    /// Sube o baja el volumen en puntos.
+    pub fn mover_volumen(&mut self, puntos: f32) {
+        if let Some(audio) = &self.audio {
+            audio.mover(puntos);
+        }
+        self.actualizar_volumen();
+    }
+
     fn alternar_silencio(&mut self) {
         if let Some(audio) = &self.audio {
             audio.alternar_silencio();
@@ -1199,10 +1222,7 @@ impl App {
     pub fn rueda(&mut self, v: HWND, vueltas: f32) {
         match self.zona_bajo_el_mouse(v).map(|z| z.accion) {
             Some(Toca::Volumen) => {
-                if let Some(audio) = &self.audio {
-                    audio.mover(vueltas * 2.0);
-                }
-                self.actualizar_volumen();
+                self.mover_volumen(vueltas * 2.0);
             }
             Some(Toca::Musica) => musica::consultar(control(), WM_MUSICA, Some(if vueltas < 0.0 { Pista::Siguiente } else { Pista::Anterior })),
             Some(Toca::Escritorios) => self.cambiar_de_escritorio(if vueltas < 0.0 { 1 } else { -1 }, false),
@@ -1212,7 +1232,6 @@ impl App {
 
     // ---- Buscador de apps ----
 
-    /// Deja el atajo del teclado como dicen los ajustes. Si otro programa ya lo usa, queda sin atajo.
     /// Esconde la barra de tareas de Windows o la deja como estaba, según el ajuste.
     pub fn barra_de_windows(&self) {
         crate::barra_windows::poner(self.ajustes.si(Si::EsconderBarraDeWindows));
@@ -1227,6 +1246,7 @@ impl App {
         if self.ajustes.si(Si::InicioPropio) { enviar(WM_BUSCADOR, 1) } else { teclas(&[VK_LWIN]) }
     }
 
+    /// Deja el atajo del teclado como dicen los ajustes. Si otro programa ya lo usa, queda sin atajo.
     pub fn poner_atajo(&self) {
         const ATAJO: i32 = 1;
         unsafe {
@@ -1632,6 +1652,98 @@ impl App {
         }
         if cambio || clic {
             self.pintar_panel();
+        }
+    }
+
+    /// Para dibujar algo que no es de la app, como un menú: con qué colores y con qué letra.
+    pub fn para_dibujar<R>(&self, dibujar: impl FnOnce(&tema::Tema, &Textos) -> R) -> R {
+        dibujar(&self.estado.tema, &self.textos)
+    }
+
+    // ---- Panel rápido ----
+
+    /// Sale del módulo de la barra donde se hizo clic.
+    fn abrir_rapido(&mut self, ventana: HWND, cual: Toca) {
+        let Some(b) = self.barras.iter().find(|b| b.s.ventana == ventana) else { return };
+        let (salida, escala, tope) = (b.salida_de(cual), b.s.escala, b.s.monitor.left);
+        if let Ok(r) = Rapido::abrir(self.instancia, CLASE_RAPIDO, escala, salida, tope) {
+            self.cerrar_aviso_volumen();
+            self.rapido = Some(r);
+            self.pintar_rapido();
+            if let Some(r) = &self.rapido {
+                r.mostrar();
+            }
+        }
+    }
+
+    pub fn cerrar_rapido(&mut self) {
+        if let Some(r) = self.rapido.take() {
+            r.destruir();
+        }
+    }
+
+    fn pintar_rapido(&mut self) {
+        let Some(r) = &mut self.rapido else { return };
+        // Mientras se arrastra el deslizador lo demás no cambia: no hace falta preguntarlo de nuevo.
+        if !r.arrastrando {
+            r.contenido.salidas = self.audio.as_ref().map(Audio::salidas).unwrap_or_default();
+            #[cfg(feature = "demo")]
+            if r.contenido.salidas.is_empty() {
+                r.contenido.salidas = crate::audio::de_prueba();
+            }
+            r.contenido.red = self.red.nombre();
+            r.contenido.minutos = bateria::minutos();
+        }
+        r.contenido.volumen = self.estado.datos.volumen;
+        r.contenido.internet = self.estado.internet;
+        r.contenido.bateria = Some(self.estado.datos.bateria);
+        r.pintar(&self.estado.tema, &self.textos);
+    }
+
+    pub fn mouse_en_rapido(&mut self, x: f32, y: f32, que: Mouse) {
+        let Some(r) = &mut self.rapido else { return };
+        let cambio = r.pasar_por(x, y);
+        let en = r.que_hay_en(x, y);
+        match que {
+            Mouse::Apretar if en == Some(Parte::Nivel) => r.arrastrando = true,
+            Mouse::Soltar if !r.arrastrando => {
+                match en {
+                    Some(Parte::Silencio) => self.alternar_silencio(),
+                    Some(Parte::Salida(i)) => {
+                        if let (Some(audio), Some(s)) = (&self.audio, r.contenido.salidas.get(i)) {
+                            audio.usar(s);
+                        }
+                        self.cambiar_parlante();
+                    }
+                    Some(Parte::Internet) => {
+                        self.cerrar_rapido();
+                        apps::abrir("ms-settings:network", "");
+                    }
+                    Some(Parte::Energia) => {
+                        self.cerrar_rapido();
+                        apps::abrir("ms-settings:powersleep", "");
+                    }
+                    _ => {}
+                }
+                return;
+            }
+            _ => {}
+        }
+        if r.arrastrando && que != Mouse::Salir {
+            if let (Some(n), Some(audio)) = (r.nivel_en(x), &self.audio) {
+                audio.poner(n);
+            }
+            if que == Mouse::Soltar {
+                r.arrastrando = false;
+            }
+            self.actualizar_volumen();
+            return self.pintar_rapido();
+        }
+        if que == Mouse::Salir {
+            r.arrastrando = false;
+        }
+        if cambio {
+            r.pintar(&self.estado.tema, &self.textos);
         }
     }
 
@@ -2083,7 +2195,7 @@ fn monitores() -> Vec<HMONITOR> {
 }
 
 /// El lugar de un monitor y su escala.
-fn pantalla(m: HMONITOR) -> Option<Pantalla> {
+pub fn pantalla(m: HMONITOR) -> Option<Pantalla> {
     let mut info = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
     unsafe {
         GetMonitorInfoW(m, &mut info).ok().ok()?;

@@ -2,6 +2,11 @@
 
 [English](NOVEDADES.en.md) · **Español** · [Português](NOVEDADES.pt-BR.md)
 
+## 1.3.0
+
+- **Panel rápido propio.** El volumen, internet y la batería de la barra abren un panel de RUSTLEEN, en la pantalla donde hiciste clic. Ahí se mueve el volumen y se elige por qué parlante o audífonos sale el sonido. Si prefieres el de Windows, se cambia en Ajustes > General.
+- **Menús del clic derecho nuevos,** con los colores de la app y un ícono en cada opción.
+
 ## 1.2.0
 
 - **Aviso de versión nueva.** Cuando sale una, aparece en los ajustes y en el menú de la barra, con un botón para ir a bajarla. La app pregunta a GitHub una vez al día, no instala nada sola y se puede apagar en Ajustes > General.

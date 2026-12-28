@@ -2,6 +2,11 @@
 
 **English** · [Español](NOVEDADES.md) · [Português](NOVEDADES.pt-BR.md)
 
+## 1.3.0
+
+- **Its own quick panel.** The volume, internet, and battery on the bar open a RUSTLEEN panel, on the screen where you clicked. There you change the volume and choose which speakers or headphones play the sound. If you prefer the Windows one, switch it in Settings > General.
+- **New right-click menus,** in the app's colors and with an icon on each option.
+
 ## 1.2.0
 
 - **New version notice.** When one is out, it shows in the settings and in the bar's menu, with a button to go get it. The app asks GitHub once a day, installs nothing on its own, and you can turn it off in Settings > General.

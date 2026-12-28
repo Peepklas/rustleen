@@ -31,6 +31,13 @@ pub fn leer() -> Bateria {
     Bateria::Nivel { porcentaje: s.BatteryLifePercent, enchufada: s.ACLineStatus == 1 }
 }
 
+/// Los minutos que le quedan, según Windows. Recién desenchufado todavía no lo sabe.
+pub fn minutos() -> Option<u32> {
+    let mut s = SYSTEM_POWER_STATUS::default();
+    unsafe { GetSystemPowerStatus(&mut s) }.ok()?;
+    (s.ACLineStatus == 0 && s.BatteryLifeTime != u32::MAX && s.BatteryLifeTime > 0).then_some(s.BatteryLifeTime / 60)
+}
+
 /// Solo para pruebas: DEMO_BATERIA=87 o DEMO_BATERIA=42+ (el + es "enchufada"). También puede ser un archivo
 /// donde esté escrito, para cambiarlo mientras la app está abierta.
 #[cfg(feature = "demo")]

@@ -45,6 +45,7 @@ pub enum Si {
     InicioPropio,
     TeclaWindows,
     VolumenPropio,
+    PanelPropio,
 }
 
 /// Un ajuste con cifra.
@@ -127,7 +128,7 @@ const fn op(cual: Op, clave: &'static str, texto: &'static str, opciones: &'stat
 }
 
 // En el mismo orden que `Si`, `Num` y `Op`.
-const SIES: [DatoSi; 27] = [
+const SIES: [DatoSi; 28] = [
     si(Si::Borde, "borde", "Borde fino", true),
     si(Si::VerBarra, "ver_barra", "Mostrar la barra", true),
     si(Si::EsconderBarra, "esconder_barra", "Esconder cuando no la uso", false),
@@ -155,6 +156,7 @@ const SIES: [DatoSi; 27] = [
     si(Si::InicioPropio, "inicio_propio", "Menú Inicio de RUSTLEEN", true),
     si(Si::TeclaWindows, "tecla_windows", "Abrirlo con la tecla Windows", true),
     si(Si::VolumenPropio, "volumen_propio", "Aviso de volumen de RUSTLEEN", true),
+    si(Si::PanelPropio, "panel_propio", "Panel rápido de RUSTLEEN", true),
 ];
 
 const NUMS: [DatoNum; 18] = [

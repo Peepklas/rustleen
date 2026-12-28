@@ -35,6 +35,7 @@ Esconder la barra de tareas de Windows = Hide the Windows taskbar
 Menú Inicio de RUSTLEEN = RUSTLEEN's Start menu
 Abrirlo con la tecla Windows = Open it with the Windows key
 Aviso de volumen de RUSTLEEN = RUSTLEEN's volume indicator
+Panel rápido de RUSTLEEN = RUSTLEEN's quick panel
 Tamaño de la letra = Font size
 Esquinas redondas = Rounded corners
 Tamaño = Size
@@ -408,6 +409,18 @@ Clic derecho para elegir la foto = Right-click to choose the photo
 {n} más arriba = {n} more above
 {n} más abajo = {n} more below
 Agrega tus accesos en los ajustes = Add your shortcuts in settings
+
+# rapido.rs
+No hay parlantes = No speakers
+Salida de sonido = Sound output
+Conectado = Connected
+Con internet = Internet access
+Sin internet = No internet
+Cargada = Fully charged
+Enchufada = Plugged in
+Quedan {h} h {m} min = {h} h {m} min left
+Quedan {m} min = {m} min left
+Usando la batería = On battery
 
 # reloj.rs
 hoy = Today
