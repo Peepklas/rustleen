@@ -1537,6 +1537,8 @@ impl App {
             p.mostrar();
         }
         self.cambiar_ritmo(10);
+        // Windows no avisa de las ventanas propias: el dock tiene que mirar de nuevo para mostrarla.
+        self.repaso_pronto = true;
     }
 
     pub fn cerrar_ajustes(&mut self) {
@@ -1552,6 +1554,7 @@ impl App {
             self.mesa.guardar();
             ajustes::guardar_ajustes(&self.ajustes);
             self.anotar();
+            self.repaso_pronto = true;
         }
     }
 

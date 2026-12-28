@@ -400,6 +400,12 @@ fn es_de_usuario(v: HWND) -> bool {
     }
 }
 
+fn es_la_de_ajustes(v: HWND) -> bool {
+    let mut letras = [0u16; 32];
+    let n = unsafe { GetClassNameW(v, &mut letras) }.max(0) as usize;
+    String::from_utf16_lossy(&letras[..n]) == "RustleenAjustes"
+}
+
 /// Programas cuyas ventanas son paneles sobre el escritorio, no algo que se cambie con el dock.
 /// Las de WebView2 siempre son parte de otro programa, que es el que tiene la ventana.
 fn es_adorno(programa: &str) -> bool {
@@ -408,7 +414,8 @@ fn es_adorno(programa: &str) -> bool {
 }
 
 fn describir(v: HWND, pid: u32) -> Option<Ventana> {
-    if pid == std::process::id() {
+    // De las ventanas propias solo cuenta la de ajustes: es la única que alguien querría volver a traer.
+    if pid == std::process::id() && !es_la_de_ajustes(v) {
         return None;
     }
     let (programa, id_proceso) = procesos::datos(pid).unwrap_or_default();

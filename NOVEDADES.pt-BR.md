@@ -9,6 +9,7 @@
 - **Busca de apps.** Alt + Espaço abre uma caixa para digitar parte do nome de um app e abri-lo com Enter. Também dá para colocar como botão na barra, e o atalho pode ser trocado ou removido em Configurações > Geral.
 - **Tempo antes de esconder.** Se a barra ou o dock se escondem sozinhos, agora você escolhe quantos segundos eles esperam, em Configurações > Barra e Configurações > Dock.
 - **Esconder a barra de tarefas do Windows.** Uma opção nova em Configurações > Geral a remove enquanto o RUSTLEEN está aberto, e a devolve ao sair.
+- **A janela de configurações aparece no dock,** como qualquer outro app aberto. Serve para voltar a ela quando a barra de tarefas do Windows está escondida.
 - **Correção:** os papéis de parede do Wallpaper Engine não aparecem mais repetidos na lista.
 - **Correção:** com a janela de configurações aberta mas atrás de outra, a barra e o dock voltam a se esconder. Antes ficavam à vista e cobriam as janelas.
 

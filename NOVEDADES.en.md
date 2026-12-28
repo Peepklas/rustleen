@@ -9,6 +9,7 @@
 - **App search.** Alt + Space opens a box where you type part of an app's name and press Enter to open it. You can also add it to the bar as a button, and change or remove the shortcut in Settings > General.
 - **Time before hiding.** If the bar or the dock hide on their own, you now choose how many seconds they wait, in Settings > Bar and Settings > Dock.
 - **Hide the Windows taskbar.** A new option in Settings > General removes it while RUSTLEEN is open, and brings it back when you quit.
+- **The settings window shows on the dock,** like any other open app. That is how you get back to it when the Windows taskbar is hidden.
 - **Fix:** Wallpaper Engine wallpapers no longer show up twice in the list.
 - **Fix:** with the settings window open but behind another one, the bar and the dock hide again. They used to stay on screen and cover other windows.
 
