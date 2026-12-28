@@ -634,4 +634,21 @@ mod pruebas {
         assert_eq!(nombres(&l, ""), ["Bloc de notas", "Calculadora", "Cámara", "Código de prueba", "Notas", "Spotify", "Visual Studio Code"]);
         assert_eq!(buscar(&l, "", 3).len(), 3);
     }
+
+    #[test]
+    fn las_mas_usadas_van_primero() {
+        let mut l = lista();
+        let ultima = l.len() - 1;
+        l[ultima].usos = 9;
+        let orden = buscar(&l, "", usize::MAX);
+        assert_eq!(orden[0], ultima, "la más usada sale primero aunque su nombre vaya al final");
+        let resto: Vec<_> = orden[1..].iter().map(|&i| l[i].clave.clone()).collect();
+        assert!(resto.windows(2).all(|p| p[0] <= p[1]), "las demás siguen por orden alfabético");
+    }
+
+    #[test]
+    fn los_nombres_que_anota_windows_se_leen() {
+        assert_eq!(descorrer("Puebzr"), "Chrome");
+        assert_eq!(descorrer("{6Q809377}\\Oyraqre 5.3\\oyraqre.rkr"), "{6D809377}\\Blender 5.3\\blender.exe");
+    }
 }

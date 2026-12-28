@@ -587,7 +587,8 @@ unsafe extern "system" fn proc_ajustes(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                 let (w, h) = panel_ajustes::MINIMA;
                 info.ptMinTrackSize = POINT { x: (w * escala) as i32, y: (h * escala) as i32 };
                 // Maximizada cabe entre la barra y el dock. Lo que venía en negativo es el marco, que queda fuera de la pantalla.
-                if let Some(Some((pantalla, libre))) = con_app(|a| a.libre_para_ajustes(v)) {
+                let cabe = |r: &RECT| r.right - r.left >= info.ptMinTrackSize.x && r.bottom - r.top >= info.ptMinTrackSize.y;
+                if let Some(Some((pantalla, libre))) = con_app(|a| a.libre_para_ajustes(v)).filter(|l| l.as_ref().is_some_and(|(_, libre)| cabe(libre))) {
                     let (mx, my) = ((-info.ptMaxPosition.x).max(0), (-info.ptMaxPosition.y).max(0));
                     info.ptMaxPosition = POINT { x: libre.left - pantalla.left - mx, y: libre.top - pantalla.top - my };
                     info.ptMaxSize = POINT { x: libre.right - libre.left + 2 * mx, y: libre.bottom - libre.top + 2 * my };

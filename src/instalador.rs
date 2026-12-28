@@ -125,6 +125,8 @@ fn desinstalar(yo: &Path, clase_control: PCWSTR) -> Result<()> {
         return Ok(());
     }
     cerrar_abierta(clase_control);
+    // Si la app se cerró mal con la barra de Windows escondida, aquí vuelve a su lugar.
+    crate::barra_windows::devolver();
     borrar_accesos(ACCESO);
     ajustes::borrar(&ajustes::carpeta());
     iniciar_con_windows(false)?;

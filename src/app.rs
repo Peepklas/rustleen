@@ -338,7 +338,12 @@ impl App {
         // Con los ajustes abiertos todo queda a la vista, para ver los cambios al hacerlos.
         // Mientras se usan los ajustes, la barra y el dock se quedan a la vista para ir viendo los cambios.
         // Solo mientras se usan: con la ventana abierta pero detrás de otra, todo vuelve a esconderse como siempre.
-        let a_prueba = self.panel_ajustes.as_ref().is_some_and(|p| unsafe { GetForegroundWindow() } == p.ventana);
+        // Cuentan también las ventanas que salen de ella, como la de elegir un archivo, y los widgets que se editan.
+        let a_prueba = self.panel_ajustes.as_ref().is_some_and(|p| {
+            let (al_frente, mut de_quien) = (unsafe { GetForegroundWindow() }, 0u32);
+            unsafe { GetWindowThreadProcessId(al_frente, Some(&mut de_quien)) };
+            !unsafe { IsIconic(p.ventana) }.as_bool() && (al_frente == p.ventana || de_quien == std::process::id())
+        });
         if self.panel.as_ref().is_none_or(|x| x.en_uso(p)) {
             self.panel_usado = ahora;
         } else if self.panel_usado.elapsed() > PANEL_SOLO {
