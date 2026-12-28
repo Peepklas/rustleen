@@ -19,7 +19,7 @@ use windows::Win32::Foundation::{HINSTANCE, HWND, RECT};
 use windows::Win32::Graphics::Gdi::{BeginPaint, BitBlt, CreateRoundRectRgn, EndPaint, InvalidateRect, PAINTSTRUCT, SRCCOPY, SetWindowRgn};
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoTaskMemFree, CoUninitialize};
 use windows::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, KEY_READ, RegCloseKey, RegEnumValueW, RegOpenKeyExW};
-use windows::Win32::UI::Input::KeyboardAndMouse::{INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput, VK_MENU};
+use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
 use windows::Win32::UI::Shell::{
     BHID_EnumItems, FOLDERID_AppsFolder, IEnumShellItems, IShellItem, KF_FLAG_DEFAULT, SHGetKnownFolderItem, SIGDN, SIGDN_NORMALDISPLAY,
     SIGDN_PARENTRELATIVEPARSING,
@@ -235,6 +235,36 @@ fn descorrer(texto: &str) -> String {
         .collect()
 }
 
+thread_local! {
+    /// Los íconos ya leídos. Leer uno toma un momento, y con esto el menú abre al instante.
+    static GUARDADOS: std::cell::RefCell<HashMap<(String, i32), Option<Imagen>>> = std::cell::RefCell::new(HashMap::new());
+}
+
+fn icono_guardado(abrir: &str, lado: i32) -> Option<Imagen> {
+    GUARDADOS.with(|g| {
+        let mut g = g.borrow_mut();
+        // Son chicos, pero no hace falta acumular los de todas las apps del equipo.
+        if g.len() > 120 {
+            g.clear();
+        }
+        g.entry((abrir.to_string(), lado)).or_insert_with(|| iconos::de_app(&[abrir], lado)).clone()
+    })
+}
+
+/// Cuánto se agranda el menú Inicio en una pantalla de ese ancho, para ocupar cerca de la mitad en cualquiera.
+fn escala_de_inicio(zona: &RECT, u: f32) -> f32 {
+    u * ((zona.right - zona.left) as f32 / (1500.0 * u)).clamp(1.0, 1.7)
+}
+
+/// Lee de antemano los íconos de las apps que el menú Inicio muestra al abrirse. Así la ventana aparece
+/// ya completa, en vez de mostrarse vacía mientras los busca.
+pub fn preparar_inicio(lista: &[Entrada], zona: &RECT, u: f32) {
+    let lado = (ICONO_GRANDE * escala_de_inicio(zona, u)).round() as i32;
+    for i in buscar(lista, "", COLUMNAS * HILERAS) {
+        let _ = icono_guardado(&lista[i].abrir, lado);
+    }
+}
+
 /// Lo que la persona hace en el buscador.
 pub enum Busca {
     Escribir,
@@ -324,8 +354,7 @@ impl Buscador {
     /// `zona` es la parte de la pantalla donde se puede poner, y `u` su escala. `inicio`: como menú Inicio.
     #[allow(clippy::too_many_arguments)]
     pub fn abrir(instancia: HINSTANCE, clase: PCWSTR, zona: RECT, u: f32, lista: Arc<Vec<Entrada>>, tema: &Tema, letra: &str, inicio: bool) -> Result<Self> {
-        // El menú Inicio se agranda con la pantalla, para ocupar cerca de la mitad de su ancho en cualquiera.
-        let u = if inicio { u * ((zona.right - zona.left) as f32 / (1500.0 * u)).clamp(1.0, 1.7) } else { u };
+        let u = if inicio { escala_de_inicio(&zona, u) } else { u };
         let (ancho, alto) =
             if inicio { (ANCHO_DE_INICIO, ARRIBA + HILERAS as f32 * CELDA + 2.0 * MARGEN + PIE) } else { (ANCHO, ARRIBA + FILAS as f32 * FILA + MARGEN) };
         let (ancho, alto) = ((ancho * u).round() as i32, (alto * u).round() as i32);
@@ -358,17 +387,14 @@ impl Buscador {
             let _ = ShowWindow(ventana, SW_SHOW);
             let _ = SetForegroundWindow(ventana);
             // Windows a veces no deja pasar al frente a quien no tenía el teclado, como al abrirse con la tecla
-            // Windows. Con Alt apretada sí deja, y al soltarla ya en esta ventana no abre ningún menú.
-            if GetForegroundWindow() != ventana {
-                let alt = |suelta: bool| INPUT {
-                    r#type: INPUT_KEYBOARD,
-                    Anonymous: INPUT_0 {
-                        ki: KEYBDINPUT { wVk: VK_MENU, dwFlags: if suelta { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) }, ..Default::default() },
-                    },
-                };
-                SendInput(&[alt(false)], size_of::<INPUT>() as i32);
-                let _ = SetForegroundWindow(ventana);
-                SendInput(&[alt(true)], size_of::<INPUT>() as i32);
+            // Windows. Unida por un momento a la ventana que sí lo tiene, lo permite.
+            let al_frente = GetForegroundWindow();
+            if al_frente != ventana && !cfg!(feature = "demo") {
+                let (suyo, mio) = (GetWindowThreadProcessId(al_frente, None), GetCurrentThreadId());
+                if suyo != 0 && suyo != mio && AttachThreadInput(mio, suyo, true).as_bool() {
+                    let _ = SetForegroundWindow(ventana);
+                    let _ = AttachThreadInput(mio, suyo, false);
+                }
             }
             let campo = Campo::nuevo(ventana, lugar, "", &forma)?;
             let mut b = Self {
@@ -563,7 +589,7 @@ impl Buscador {
                 self.lienzo.caja(c, (if inicio { 6.0 } else { 9.0 }) * tema.esquinas * u, tema.realce);
             }
             let Some(e) = self.lista.get(i) else { continue };
-            let icono = self.iconos.entry(i).or_insert_with(|| iconos::de_app(&[&e.abrir], lado));
+            let icono = self.iconos.entry(i).or_insert_with(|| icono_guardado(&e.abrir, lado));
             if inicio {
                 // El ícono arriba y el nombre debajo, centrados.
                 if let Some(img) = icono {

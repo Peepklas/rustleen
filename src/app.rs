@@ -1182,6 +1182,9 @@ impl App {
         let Some((zona, u)) = m.and_then(pantalla) else { return };
         // El menú Inicio queda sobre el dock, no encima de él.
         let zona = if inicio { self.entre_las_barras(zona, zona) } else { zona };
+        if inicio {
+            buscador::preparar_inicio(&self.instaladas, &zona, u);
+        }
         let tema = self.estado.tema;
         if let Ok(mut b) = Buscador::abrir(self.instancia, CLASE_BUSCADOR, zona, u, self.instaladas.clone(), &tema, &self.ajustes.letra, inicio) {
             b.pintar(&tema, &self.textos);

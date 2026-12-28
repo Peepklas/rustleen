@@ -11,7 +11,7 @@
 - **Esconder a barra de tarefas do Windows.** Uma opção nova em Configurações > Geral a remove enquanto o RUSTLEEN está aberto, e a devolve ao sair.
 - **A janela de configurações aparece no dock,** como qualquer outro app aberto. Serve para voltar a ela quando a barra de tarefas do Windows está escondida.
 - **Menu Iniciar próprio.** O botão de início abre um menu do RUSTLEEN no centro da tela, com uma busca, seus apps em uma grade com os mais usados primeiro e, embaixo, os botões de configurações, bloquear, suspender, reiniciar e desligar. Reiniciar e desligar pedem um segundo clique. Se preferir o do Windows, troque em Configurações > Geral.
-- **A tecla Windows abre o menu próprio,** na tela onde está o mouse. Para isso o app observa o teclado, mas de cada tecla só vê se é a do Windows: não guarda nem envia o que você digita. As combinações como Windows + E continuam iguais, e dá para desativar em Configurações > Geral.
+- **A tecla Windows abre o menu próprio,** na tela onde está o mouse. Para isso o app observa o teclado e retém essa tecla, mas de cada tecla só vê se é a do Windows: não guarda nem envia o que você digita. As combinações como Windows + E continuam iguais, e dá para desativar em Configurações > Geral.
 - **Correção:** os papéis de parede do Wallpaper Engine não aparecem mais repetidos na lista.
 - **Correção:** com a janela de configurações aberta mas atrás de outra, a barra e o dock voltam a se esconder. Antes ficavam à vista e cobriam as janelas.
 - **Correção:** a janela de configurações, ao ser maximizada, fica entre a barra e o dock. Antes a barra cobria os botões de fechar e minimizar.

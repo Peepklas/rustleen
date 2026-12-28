@@ -693,6 +693,8 @@ unsafe extern "system" fn proc_buscador(v: HWND, msg: u32, wp: WPARAM, lp: LPARA
                 con_app(|a| a.en_buscador(Busca::Rueda(vueltas)));
             }
             WM_PAINT if con_app(App::copiar_buscador) == Some(true) => {}
+            // Soltar Alt sola pone a la ventana a esperar un menú que no tiene, y el teclado deja de llegar al campo.
+            WM_SYSCOMMAND if wp.0 & 0xFFF0 == SC_KEYMENU as usize => {}
             WM_ERASEBKGND => return LRESULT(1),
             WM_CTLCOLOREDIT => return campo::colores(HDC(wp.0 as _)),
             WM_COMMAND if (wp.0 >> 16) as u32 == EN_CHANGE => {
