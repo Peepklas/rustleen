@@ -210,6 +210,7 @@ impl App {
     }
 
     pub fn cerrar(mut self) {
+        crate::barra_windows::devolver();
         self.cerrar_panel();
         self.cerrar_ajustes();
         self.dejar_de_escribir(true);
@@ -817,6 +818,7 @@ impl App {
             vistas::volvio_internet();
         }
         self.estado.internet = hay;
+        crate::barra_windows::repasar();
         // De paso, en qué escritorio virtual se está, si la barra lo muestra.
         if self.ajustes.modulos.iter().flatten().any(|m| *m == Modulo::Escritorios) {
             self.estado.escritorios = escritorios::leer();
@@ -1136,6 +1138,11 @@ impl App {
     // ---- Buscador de apps ----
 
     /// Deja el atajo del teclado como dicen los ajustes. Si otro programa ya lo usa, queda sin atajo.
+    /// Esconde la barra de tareas de Windows o la deja como estaba, según el ajuste.
+    pub fn barra_de_windows(&self) {
+        crate::barra_windows::poner(self.ajustes.si(Si::EsconderBarraDeWindows));
+    }
+
     pub fn poner_atajo(&self) {
         const ATAJO: i32 = 1;
         unsafe {
@@ -1734,6 +1741,7 @@ impl App {
             }
         }
         self.poner_atajo();
+        self.barra_de_windows();
         self.textos.poner(&self.ajustes.letra, self.ajustes.num(Num::Letra) / 100.0);
         self.estado.datos.hora12 = self.ajustes.si(Si::Hora12);
         self.estado.datos.icono_reproductor = self.ajustes.si(Si::IconoReproductor);

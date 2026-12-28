@@ -46,6 +46,7 @@ fn al_caer(info: &PanicHookInfo) {
     }
     anotar(&info.to_string());
     superficie::devolver_reservas();
+    crate::barra_windows::devolver();
     if let Some(caidas) = PARTIDA.get().and_then(|(desde, caidas)| siguiente(desde.elapsed(), *caidas))
         && let Ok(yo) = std::env::current_exe()
         && std::process::Command::new(yo).args([instalador::EN_SILENCIO, TRAS_CAIDA, &caidas.to_string()]).spawn().is_ok()

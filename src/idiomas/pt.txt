@@ -31,6 +31,7 @@ Papelera y escritorio con las imágenes de Windows = Lixeira e área de trabalho
 Música con los colores de la portada = Música com as cores da capa
 Ícono del reproductor sobre la portada = Ícone do player sobre a capa
 Avisar cuando salga una versión nueva = Avisar quando sair uma versão nova
+Esconder la barra de tareas de Windows = Esconder a barra de tarefas do Windows
 Tamaño de la letra = Tamanho da fonte
 Esquinas redondas = Cantos arredondados
 Tamaño = Tamanho

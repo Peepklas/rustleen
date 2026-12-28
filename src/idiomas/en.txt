@@ -31,6 +31,7 @@ Papelera y escritorio con las imágenes de Windows = Windows icons for Recycle B
 Música con los colores de la portada = Music in the colors of the cover art
 Ícono del reproductor sobre la portada = Player icon over the cover art
 Avisar cuando salga una versión nueva = Tell me when a new version is out
+Esconder la barra de tareas de Windows = Hide the Windows taskbar
 Tamaño de la letra = Font size
 Esquinas redondas = Rounded corners
 Tamaño = Size

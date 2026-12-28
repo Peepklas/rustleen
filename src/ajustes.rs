@@ -41,6 +41,7 @@ pub enum Si {
     MusicaConPortada,
     IconoReproductor,
     AvisarVersion,
+    EsconderBarraDeWindows,
 }
 
 /// Un ajuste con cifra.
@@ -119,7 +120,7 @@ const fn op(cual: Op, clave: &'static str, texto: &'static str, opciones: &'stat
 }
 
 // En el mismo orden que `Si`, `Num` y `Op`.
-const SIES: [DatoSi; 23] = [
+const SIES: [DatoSi; 24] = [
     si(Si::Borde, "borde", "Borde fino", true),
     si(Si::VerBarra, "ver_barra", "Mostrar la barra", true),
     si(Si::EsconderBarra, "esconder_barra", "Esconder cuando no la uso", false),
@@ -143,6 +144,7 @@ const SIES: [DatoSi; 23] = [
     si(Si::MusicaConPortada, "musica_con_portada", "Música con los colores de la portada", true),
     si(Si::IconoReproductor, "icono_reproductor", "Ícono del reproductor sobre la portada", true),
     si(Si::AvisarVersion, "avisar_version", "Avisar cuando salga una versión nueva", true),
+    si(Si::EsconderBarraDeWindows, "esconder_barra_de_windows", "Esconder la barra de tareas de Windows", false),
 ];
 
 const NUMS: [DatoNum; 16] = [

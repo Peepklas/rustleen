@@ -1466,6 +1466,7 @@ impl PanelAjustes {
             Fila::Op(Op::Idioma),
             Fila::Op(Op::Pantallas),
             Fila::Op(Op::AtajoBuscador),
+            Fila::Si(Si::EsconderBarraDeWindows),
             Fila::Si(Si::Hora12),
             ciudad(ui.a),
         ]);

@@ -15,6 +15,7 @@ mod archivos;
 mod audio;
 mod ayudante;
 mod barra;
+mod barra_windows;
 mod bateria;
 mod buscador;
 mod caidas;
@@ -226,6 +227,7 @@ fn correr() -> Result<()> {
         CONTROL.store(control.0 as isize, Ordering::Relaxed);
         APP.set(Some(App::nueva(instancia, Some(al_cambiar_ventana))?));
         con_app(|a| a.poner_atajo());
+        con_app(|a| a.barra_de_windows());
 
         let aviso = HANDLE(control.0);
         let _ = RegisterPowerSettingNotification(aviso, &GUID_BATTERY_PERCENTAGE_REMAINING, DEVICE_NOTIFY_WINDOW_HANDLE);
