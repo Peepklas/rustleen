@@ -416,6 +416,7 @@ Salida de sonido = Sound output
 Conectado = Connected
 Con internet = Internet access
 Sin internet = No internet
+Notificaciones de Windows = Windows notifications
 Cargada = Fully charged
 Enchufada = Plugged in
 Quedan {h} h {m} min = {h} h {m} min left

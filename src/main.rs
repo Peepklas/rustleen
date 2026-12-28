@@ -588,7 +588,7 @@ unsafe extern "system" fn proc_rapido(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
             }
             WM_MOUSEWHEEL => {
                 let vueltas = (wp.0 >> 16) as u16 as i16 as f32 / WHEEL_DELTA as f32;
-                con_app(|a| a.mover_volumen(vueltas * 2.0));
+                con_app(|a| a.rueda_en_rapido(vueltas));
             }
             _ => return DefWindowProcW(v, msg, wp, lp),
         }

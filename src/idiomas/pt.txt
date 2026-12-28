@@ -416,6 +416,7 @@ Salida de sonido = Saída de som
 Conectado = Conectado
 Con internet = Com internet
 Sin internet = Sem internet
+Notificaciones de Windows = Notificações do Windows
 Cargada = Carregada
 Enchufada = Na tomada
 Quedan {h} h {m} min = Restam {h} h {m} min

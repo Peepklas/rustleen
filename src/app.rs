@@ -26,7 +26,7 @@ use crate::musica::{self, Orden as Pista};
 use crate::panel::Panel;
 use crate::panel_ajustes::{self, AppDelDock, Mouse, PanelAjustes, Respuesta, Vista};
 use crate::pintar_widget::{Toque, tema_de};
-use crate::rapido::{Parte, Rapido};
+use crate::rapido::{self, Parte, Rapido};
 use crate::red::Red;
 use crate::reloj;
 use crate::superficie::{Lado, Orden, Superficie};
@@ -1153,8 +1153,8 @@ impl App {
         match zona {
             Some(Toca::Peso) if self.panel.is_some() => self.cerrar_panel(),
             Some(Toca::Peso) => self.abrir_panel(Some(v)),
-            Some(Toca::Volumen | Toca::Red | Toca::Bateria) if self.rapido.is_some() => self.cerrar_rapido(),
-            Some(cual @ (Toca::Volumen | Toca::Red | Toca::Bateria)) if self.ajustes.si(Si::PanelPropio) => self.abrir_rapido(v, cual),
+            Some(Toca::Volumen | Toca::Red | Toca::Bateria | Toca::Reloj) if self.rapido.is_some() => self.cerrar_rapido(),
+            Some(cual @ (Toca::Volumen | Toca::Red | Toca::Bateria | Toca::Reloj)) if self.ajustes.si(Si::PanelPropio) => self.abrir_rapido(v, cual),
             Some(Toca::Volumen) => self.alternar_silencio(),
             Some(Toca::Musica) => musica::consultar(control(), WM_MUSICA, Some(Pista::Pausa)),
             Some(Toca::Inicio) => self.inicio(),
@@ -1195,7 +1195,7 @@ impl App {
     }
 
     /// Sube o baja el volumen en puntos.
-    pub fn mover_volumen(&mut self, puntos: f32) {
+    fn mover_volumen(&mut self, puntos: f32) {
         if let Some(audio) = &self.audio {
             audio.mover(puntos);
         }
@@ -1665,8 +1665,13 @@ impl App {
     /// Sale del módulo de la barra donde se hizo clic.
     fn abrir_rapido(&mut self, ventana: HWND, cual: Toca) {
         let Some(b) = self.barras.iter().find(|b| b.s.ventana == ventana) else { return };
-        let (salida, escala, tope) = (b.salida_de(cual), b.s.escala, b.s.monitor.left);
-        if let Ok(r) = Rapido::abrir(self.instancia, CLASE_RAPIDO, escala, salida, tope) {
+        let (mut salida, escala, m) = (b.salida_de(cual), b.s.escala, b.s.monitor);
+        let mes = (cual == Toca::Reloj).then_some(0);
+        if mes.is_some() {
+            // El calendario queda centrado bajo la hora.
+            salida.0.0 += ((rapido::ANCHO * escala) as i32 - b.ancho_de(cual)) / 2;
+        }
+        if let Ok(r) = Rapido::abrir(self.instancia, CLASE_RAPIDO, escala, salida, (m.left, m.right), mes) {
             self.cerrar_aviso_volumen();
             self.rapido = Some(r);
             self.pintar_rapido();
@@ -1685,7 +1690,7 @@ impl App {
     fn pintar_rapido(&mut self) {
         let Some(r) = &mut self.rapido else { return };
         // Mientras se arrastra el deslizador lo demás no cambia: no hace falta preguntarlo de nuevo.
-        if !r.arrastrando {
+        if !r.arrastrando && r.mes.is_none() {
             r.contenido.salidas = self.audio.as_ref().map(Audio::salidas).unwrap_or_default();
             #[cfg(feature = "demo")]
             if r.contenido.salidas.is_empty() {
@@ -1697,6 +1702,14 @@ impl App {
         r.contenido.volumen = self.estado.datos.volumen;
         r.contenido.internet = self.estado.internet;
         r.contenido.bateria = Some(self.estado.datos.bateria);
+        r.pintar(&self.estado.tema, &self.textos);
+    }
+
+    /// La rueda: en el calendario pasa de mes, y en lo demás cambia el volumen.
+    pub fn rueda_en_rapido(&mut self, vueltas: f32) {
+        let Some(r) = &mut self.rapido else { return };
+        let Some(m) = &mut r.mes else { return self.mover_volumen(vueltas * 2.0) };
+        *m -= vueltas.signum() as i32;
         r.pintar(&self.estado.tema, &self.textos);
     }
 
@@ -1718,6 +1731,18 @@ impl App {
                     Some(Parte::Internet) => {
                         self.cerrar_rapido();
                         apps::abrir("ms-settings:network", "");
+                    }
+                    Some(Parte::Mes(paso)) => {
+                        r.mes = r.mes.map(|m| m + paso);
+                        r.pintar(&self.estado.tema, &self.textos);
+                    }
+                    Some(Parte::Hoy) => {
+                        r.mes = Some(0);
+                        r.pintar(&self.estado.tema, &self.textos);
+                    }
+                    Some(Parte::Avisos) => {
+                        self.cerrar_rapido();
+                        teclas(&[VK_LWIN, VK_N]);
                     }
                     Some(Parte::Energia) => {
                         self.cerrar_rapido();

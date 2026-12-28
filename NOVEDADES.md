@@ -5,6 +5,7 @@
 ## 1.3.0
 
 - **Panel rápido propio.** El volumen, internet y la batería de la barra abren un panel de RUSTLEEN, en la pantalla donde hiciste clic. Ahí se mueve el volumen y se elige por qué parlante o audífonos sale el sonido. Si prefieres el de Windows, se cambia en Ajustes > General.
+- **Calendario al tocar la hora,** bajo la barra donde hiciste clic. Con la rueda o las flechas pasas de mes.
 - **Menús del clic derecho nuevos,** con los colores de la app y un ícono en cada opción.
 
 ## 1.2.0

@@ -5,6 +5,7 @@
 ## 1.3.0
 
 - **Its own quick panel.** The volume, internet, and battery on the bar open a RUSTLEEN panel, on the screen where you clicked. There you change the volume and choose which speakers or headphones play the sound. If you prefer the Windows one, switch it in Settings > General.
+- **A calendar when you click the time,** under the bar where you clicked. Scroll or use the arrows to change months.
 - **New right-click menus,** in the app's colors and with an icon on each option.
 
 ## 1.2.0

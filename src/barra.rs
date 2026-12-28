@@ -108,6 +108,11 @@ impl Barra {
         ((o.x + derecha as i32, o.y + y as i32), abajo)
     }
 
+    /// Lo que mide de ancho un módulo, para centrar un panel en él.
+    pub fn ancho_de(&self, accion: Accion) -> i32 {
+        self.zonas.iter().find(|(z, _)| z.accion == accion).map_or(0, |(_, c)| c.w as i32)
+    }
+
     /// Recuerda qué zona hay bajo el mouse. Devuelve si cambió.
     pub fn pasar_por(&mut self, zona: Option<Zona>) -> bool {
         let cambio = self.encima != zona;

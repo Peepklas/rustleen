@@ -4,11 +4,14 @@
 //! El panel rápido: volumen, por dónde sale el sonido, internet y batería.
 //!
 //! El de Windows se abre siempre en la pantalla principal. Este sale del módulo donde se hizo clic.
+//! Desde el reloj, la misma ventana muestra un calendario.
 
 use crate::audio::{Salida, Volumen};
 use crate::bateria::Bateria;
-use crate::idioma::{tr, tr_con};
+use crate::idioma::{self, Idioma, tr, tr_con};
 use crate::lienzo::{Caja, Color, Lienzo};
+use crate::pintar_widget::sobre;
+use crate::reloj;
 use crate::tema::Tema;
 use crate::texto::{Alinear, Estilo, Textos};
 use crate::trazos::{self, Icono};
@@ -16,10 +19,11 @@ use windows::Win32::Foundation::{HINSTANCE, HWND, POINT, RECT};
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{PCWSTR, Result, w};
 
-const ANCHO: f32 = 340.0;
+pub const ANCHO: f32 = 340.0;
 const SOMBRA: f32 = 22.0;
 const RELLENO: f32 = 16.0;
 const FILA: f32 = 38.0;
+const ALTO_DEL_CALENDARIO: f32 = 376.0;
 /// Más parlantes que estos no se muestran: el panel no cabría en una pantalla chica.
 const TOPE_DE_SALIDAS: usize = 6;
 
@@ -32,6 +36,11 @@ pub enum Parte {
     Salida(usize),
     Internet,
     Energia,
+    /// Pasar al mes anterior, con -1, o al siguiente, con 1.
+    Mes(i32),
+    /// Volver al mes de hoy.
+    Hoy,
+    Avisos,
 }
 
 /// Lo que muestra.
@@ -53,8 +62,10 @@ pub struct Rapido {
     /// Esquina derecha del panel en la pantalla, sin contar la sombra: la de arriba o la de abajo.
     esquina: (i32, i32),
     hacia_arriba: bool,
-    /// Lo más a la izquierda que puede llegar: el borde de su pantalla.
-    tope: i32,
+    /// Hasta dónde puede llegar a cada lado: los bordes de su pantalla.
+    topes: (i32, i32),
+    /// Si muestra el calendario, cuántos meses se corrió desde el de hoy.
+    pub mes: Option<i32>,
     lienzo: Lienzo,
     pub contenido: Contenido,
     zonas: Vec<(Parte, Caja)>,
@@ -64,7 +75,14 @@ pub struct Rapido {
 }
 
 impl Rapido {
-    pub fn abrir(instancia: HINSTANCE, clase: PCWSTR, escala: f32, (esquina, hacia_arriba): ((i32, i32), bool), tope: i32) -> Result<Self> {
+    pub fn abrir(
+        instancia: HINSTANCE,
+        clase: PCWSTR,
+        escala: f32,
+        (esquina, hacia_arriba): ((i32, i32), bool),
+        topes: (i32, i32),
+        mes: Option<i32>,
+    ) -> Result<Self> {
         let estilo = WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST;
         let ventana = unsafe { CreateWindowExW(estilo, clase, w!("Panel rápido"), WS_POPUP, esquina.0, esquina.1, 1, 1, None, None, Some(instancia), None)? };
         Ok(Self {
@@ -72,7 +90,8 @@ impl Rapido {
             escala,
             esquina,
             hacia_arriba,
-            tope,
+            topes,
+            mes,
             lienzo: Lienzo::nuevo(1, 1)?,
             contenido: Contenido::default(),
             zonas: Vec::new(),
@@ -103,7 +122,8 @@ impl Rapido {
         let salidas = self.contenido.salidas.len().min(TOPE_DE_SALIDAS);
         let filas_de_salida = if salidas > 0 { 26.0 + salidas as f32 * FILA } else { 0.0 };
         let con_bateria = matches!(self.contenido.bateria, Some(Bateria::Nivel { .. }));
-        let alto = 12.0 + 50.0 + filas_de_salida + 10.0 + 54.0 + if con_bateria { 54.0 } else { 0.0 } + 6.0;
+        let alto =
+            if self.mes.is_some() { ALTO_DEL_CALENDARIO } else { 12.0 + 50.0 + filas_de_salida + 10.0 + 54.0 + if con_bateria { 54.0 } else { 0.0 } + 6.0 };
 
         let margen = (SOMBRA * s).round();
         let c = Caja::nueva(margen, margen, (ANCHO * s).round(), (alto * s).round());
@@ -131,6 +151,11 @@ impl Rapido {
         };
         self.zonas.clear();
         let mut y = c.y + 12.0 * s;
+
+        if let Some(corrido) = self.mes {
+            calendario(l, &mut self.zonas, encima, corrido, c, s, tema, t);
+            return self.publicar(margen as i32);
+        }
 
         // ---- Volumen ----
         let boton = Caja::nueva(x - 6.0 * s, y + 7.0 * s, 36.0 * s, 36.0 * s);
@@ -208,11 +233,16 @@ impl Rapido {
             trazos::bateria(l, x, cy, s, porcentaje, enchufada, tema);
         }
 
+        self.publicar(margen as i32);
+    }
+
+    /// Pone lo dibujado en la pantalla. `m` es lo que ocupa la sombra a cada lado.
+    fn publicar(&mut self, m: i32) {
+        let ((ex, ey), ancho, alto) = (self.esquina, self.lienzo.ancho, self.lienzo.alto);
         // Con la barra abajo, el panel se abre hacia arriba.
-        let (ex, ey, m) = (self.esquina.0, self.esquina.1, margen as i32);
-        let py = if self.hacia_arriba { ey - total_h + m } else { ey - m };
-        let px = (ex - total_w + m).max(self.tope - m);
-        let _ = self.lienzo.publicar(self.ventana, px, py, 255);
+        let y = if self.hacia_arriba { ey - alto + m } else { ey - m };
+        let x = (ex - ancho + m).min(self.topes.1 - ancho + m).max(self.topes.0 - m);
+        let _ = self.lienzo.publicar(self.ventana, x, y, 255);
     }
 
     /// ¿Se está usando? Está al frente, o el mouse está encima.
@@ -235,6 +265,74 @@ impl Rapido {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
+fn calendario(l: &mut Lienzo, zonas: &mut Vec<(Parte, Caja)>, encima: Option<Parte>, corrido: i32, c: Caja, s: f32, tema: &Tema, t: &Textos) {
+    let hoy = reloj::ahora();
+    let (x, interior) = (c.x + RELLENO * s, c.w - 2.0 * RELLENO * s);
+    let (normal, fuerte, chica) = (Estilo::normal(13.5 * s), Estilo::fuerte(13.5 * s), Estilo::normal(12.0 * s));
+    let mayuscula = |texto: &str| texto.chars().next().map_or(String::new(), |p| p.to_uppercase().chain(texto.chars().skip(1)).collect());
+    let mut tocable = |l: &mut Lienzo, parte: Parte, caja: Caja| {
+        if encima == Some(parte) {
+            l.caja(caja, 8.0 * tema.esquinas * s, tema.realce);
+        }
+        zonas.push((parte, caja));
+    };
+
+    // Arriba la fecha de hoy, que además vuelve a su mes.
+    let entera = Estilo::fuerte(15.0 * s);
+    tocable(l, Parte::Hoy, Caja::nueva(x - 6.0 * s, c.y + 10.0 * s, interior + 12.0 * s, 34.0 * s));
+    t.linea(l, &mayuscula(&reloj::fecha(&hoy, "completa")), entera, tema.texto, x, t.base(c.y + 27.0 * s, entera), interior);
+
+    let meses = hoy.wYear as i32 * 12 + hoy.wMonth as i32 - 1 + corrido;
+    let (anio, mes) = (meses.div_euclid(12), meses.rem_euclid(12) + 1);
+    let y = c.y + 50.0 * s;
+    let titulo = format!("{} {anio}", mayuscula(reloj::mes(mes as u16)));
+    t.linea(l, &titulo, normal, tema.texto, x, t.base(y + 17.0 * s, normal), interior - 72.0 * s);
+    for (paso, k) in [(-1, 2.0), (1, 1.0)] {
+        let lado = 32.0 * s;
+        let b = Caja::nueva(x + interior + 4.0 * s - lado * k, y + s, lado, lado);
+        tocable(l, Parte::Mes(paso), b);
+        let (cx, cy, g, d) = (b.x + lado / 2.0, b.y + lado / 2.0, 4.0 * s, paso as f32);
+        l.trazo(&[(cx - g * 0.5 * d, cy - g), (cx + g * 0.5 * d, cy), (cx - g * 0.5 * d, cy + g)], 1.5 * s, tema.texto);
+    }
+
+    // En inglés la semana parte en domingo.
+    let desde_domingo = idioma::actual() == Idioma::En;
+    let (ancho, fila) = (interior / 7.0, 33.0 * s);
+    let sitio = |col: i32, f: i32| Caja::nueva(x + col as f32 * ancho, y + 38.0 * s + f as f32 * fila, ancho, fila);
+    for col in 0..7 {
+        let inicial = reloj::inicial((col + i32::from(!desde_domingo)) as usize);
+        t.en_caja(l, inicial, chica, tema.suave, sitio(col, 0), Alinear::Centro);
+    }
+    let primero = reloj::dia_absoluto(anio, mes, 1);
+    let hueco = hueco_del_mes(primero, desde_domingo);
+    let el_de_hoy = reloj::dia_absoluto(hoy.wYear as i32, hoy.wMonth as i32, hoy.wDay as i32);
+    for dia in 1..=reloj::dias_del_mes(anio, mes) {
+        let lugar = hueco + dia - 1;
+        let d = sitio(lugar % 7, 1 + lugar / 7);
+        let es_hoy = primero + dia - 1 == el_de_hoy;
+        if es_hoy {
+            l.disco((d.x + d.w / 2.0, d.y + d.h / 2.0), 14.5 * s, tema.acento);
+        }
+        let color = if es_hoy { sobre(tema.acento) } else { tema.texto };
+        t.en_caja(l, &dia.to_string(), if es_hoy { fuerte } else { normal }, color, d, Alinear::Centro);
+    }
+
+    let pie = c.y + c.h - 48.0 * s;
+    l.caja(Caja::nueva(x, pie, interior, s.max(1.0)), 0.0, tema.contorno);
+    let fila = Caja::nueva(x - 6.0 * s, pie + 6.0 * s, interior + 12.0 * s, 36.0 * s);
+    tocable(l, Parte::Avisos, fila);
+    let (cy, dibujo) = (fila.y + fila.h / 2.0, 17.0 * s);
+    trazos::dibujar(l, Icono::Avisos, Caja::nueva(x + 2.0 * s, cy - dibujo / 2.0, dibujo, dibujo), tema.texto, tema);
+    t.linea(l, tr("Notificaciones de Windows"), normal, tema.texto, x + 30.0 * s, t.base(cy, normal), interior - 30.0 * s);
+}
+
+/// Cuántos lugares quedan vacíos antes del primer día del mes.
+fn hueco_del_mes(primero: i32, desde_domingo: bool) -> i32 {
+    let semana = (primero + 3).rem_euclid(7); // 0 es domingo
+    if desde_domingo { semana } else { (semana + 6) % 7 }
+}
+
 fn estado_de_la_bateria(porcentaje: u8, enchufada: bool, minutos: Option<u32>) -> String {
     match (enchufada, minutos) {
         (true, _) if porcentaje >= 100 => tr("Cargada").into(),
@@ -248,6 +346,13 @@ fn estado_de_la_bateria(porcentaje: u8, enchufada: bool, minutos: Option<u32>) -
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    #[test]
+    fn el_mes_parte_en_su_dia() {
+        // El 1 de diciembre de 2026 es martes, y el 1 de marzo de 2026, domingo.
+        assert_eq!((hueco_del_mes(reloj::dia_absoluto(2026, 12, 1), false), hueco_del_mes(reloj::dia_absoluto(2026, 12, 1), true)), (1, 2));
+        assert_eq!((hueco_del_mes(reloj::dia_absoluto(2026, 3, 1), false), hueco_del_mes(reloj::dia_absoluto(2026, 3, 1), true)), (6, 0));
+    }
 
     #[test]
     fn dice_cuanto_le_queda_a_la_bateria() {
