@@ -1255,8 +1255,10 @@ impl App {
 
     /// Los botones de abajo del menú Inicio.
     fn boton_de_inicio(&mut self, boton: Pie) {
-        if boton == Pie::Ajustes {
-            return self.abrir_ajustes(None, None);
+        match boton {
+            Pie::Ajustes => return self.abrir_ajustes(None, None),
+            Pie::Windows => return apps::abrir("ms-settings:", ""),
+            _ => {}
         }
         // En las pruebas no se apaga ni se bloquea nada.
         if cfg!(feature = "demo") {
@@ -1276,7 +1278,7 @@ impl App {
             }
             Pie::Reiniciar => apagar("/r"),
             Pie::Apagar => apagar("/s"),
-            Pie::Ajustes => {}
+            Pie::Ajustes | Pie::Windows => {}
         }
     }
 

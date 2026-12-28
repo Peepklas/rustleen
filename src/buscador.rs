@@ -235,19 +235,23 @@ pub enum Busca {
 /// Los botones de abajo del menú Inicio.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Pie {
+    /// Los ajustes de esta app, con su logo.
     Ajustes,
+    /// La configuración de Windows.
+    Windows,
     Bloquear,
     Suspender,
     Reiniciar,
     Apagar,
 }
 
-const DEL_PIE: [Pie; 5] = [Pie::Ajustes, Pie::Bloquear, Pie::Suspender, Pie::Reiniciar, Pie::Apagar];
+const DEL_PIE: [Pie; 6] = [Pie::Ajustes, Pie::Windows, Pie::Bloquear, Pie::Suspender, Pie::Reiniciar, Pie::Apagar];
 
 impl Pie {
     pub fn texto(self) -> &'static str {
         match self {
-            Pie::Ajustes => tr("Ajustes"),
+            Pie::Ajustes => tr("Ajustes de RUSTLEEN"),
+            Pie::Windows => tr("Configuración de Windows"),
             Pie::Bloquear => tr("Bloquear"),
             Pie::Suspender => tr("Suspender"),
             Pie::Reiniciar => tr("Reiniciar"),
@@ -257,7 +261,7 @@ impl Pie {
 
     fn icono(self) -> Icono {
         match self {
-            Pie::Ajustes => Icono::Engranaje,
+            Pie::Ajustes | Pie::Windows => Icono::Engranaje,
             Pie::Bloquear => Icono::Bloquear,
             Pie::Suspender => Icono::Luna,
             Pie::Reiniciar => Icono::Reiniciar,
@@ -298,6 +302,8 @@ pub struct Buscador {
     /// El botón que ya recibió su primer clic y espera el segundo.
     por_confirmar: Option<Pie>,
     iconos: HashMap<usize, Option<Imagen>>,
+    /// El logo de la app, para el botón de sus ajustes.
+    logo: Option<Imagen>,
     abierto: Instant,
 }
 
@@ -351,6 +357,11 @@ impl Buscador {
                 pie_encima: None,
                 por_confirmar: None,
                 iconos: HashMap::new(),
+                logo: if inicio {
+                    std::env::current_exe().ok().and_then(|yo| iconos::de_app(&[&yo.display().to_string()], (22.0 * u).round() as i32))
+                } else {
+                    None
+                },
                 abierto: Instant::now(),
             };
             b.filtrar();
@@ -455,8 +466,10 @@ impl Buscador {
         let (ancho, alto) = (self.lienzo.ancho as f32, self.lienzo.alto as f32);
         let (h, aire) = ((PIE - 18.0) * u, 4.0 * u);
         let y = alto - PIE * u + (PIE * u - h) / 2.0;
-        let mut cajas = vec![(Pie::Ajustes, Caja::nueva(2.0 * MARGEN * u, y, BOTON * u, h))];
-        let resto = &DEL_PIE[1..];
+        let izquierda = 2.0 * MARGEN * u;
+        let mut cajas =
+            vec![(Pie::Ajustes, Caja::nueva(izquierda, y, BOTON * u, h)), (Pie::Windows, Caja::nueva(izquierda + BOTON * u + aire, y, BOTON * u, h))];
+        let resto = &DEL_PIE[2..];
         let mut x = ancho - 2.0 * MARGEN * u - resto.len() as f32 * BOTON * u - (resto.len() - 1) as f32 * aire;
         for p in resto {
             cajas.push((*p, Caja::nueva(x, y, BOTON * u, h)));
@@ -550,7 +563,13 @@ impl Buscador {
                     self.lienzo.caja(*c, 6.0 * tema.esquinas * u, tema.realce);
                 }
                 let color = if espera { tema.fondo.al(1.0) } else { tema.texto };
-                let dibujo = 18.0 * u;
+                // Los ajustes propios llevan el logo de la app. Si no se pudo leer, queda la rueda.
+                if let (Pie::Ajustes, Some(logo)) = (*p, &self.logo) {
+                    let (x, y) = (c.x + (c.w - logo.ancho as f32) / 2.0, c.y + (c.h - logo.alto as f32) / 2.0);
+                    self.lienzo.imagen(x.round() as i32, y.round() as i32, logo);
+                    continue;
+                }
+                let dibujo = 20.0 * u;
                 trazos::dibujar(&mut self.lienzo, p.icono(), Caja::nueva(c.x + (c.w - dibujo) / 2.0, c.y + (c.h - dibujo) / 2.0, dibujo, dibujo), color, tema);
             }
             // Entre los botones se dice para qué es el que está bajo el mouse, o qué falta para apagar.
@@ -560,7 +579,7 @@ impl Buscador {
                 (None, Some(p)) => p.texto(),
                 (None, None) => "",
             };
-            if let (Some((_, primero)), Some((_, segundo))) = (botones.first(), botones.get(1)) {
+            if let (Some((_, primero)), Some((_, segundo))) = (botones.get(1), botones.get(2)) {
                 let libre = Caja::nueva(primero.x + primero.w + 10.0 * u, primero.y, segundo.x - primero.x - primero.w - 20.0 * u, primero.h);
                 let color = if self.por_confirmar.is_some() { tema.texto } else { tema.suave };
                 t.en_caja(&mut self.lienzo, dice, Estilo::normal(13.0 * u), color, libre, Alinear::Derecha);

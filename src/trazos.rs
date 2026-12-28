@@ -362,13 +362,13 @@ pub fn dibujar(l: &mut Lienzo, que: Icono, c: Caja, color: Color, tema: &Tema) {
         }
         Icono::Engranaje => {
             let centro = d.p(8.0, 8.0);
-            d.l.anillo(centro, 4.2 * s, 1.5 * s, 0.0, 1.0, color);
+            // Un aro grueso con los dientes pegados a él y el centro vacío: así se lee como rueda y no como sol.
+            d.l.anillo(centro, 3.7 * s, 2.0 * s, 0.0, 1.0, color);
             for i in 0..8 {
                 let (sen, cos) = (i as f32 * std::f32::consts::FRAC_PI_4).sin_cos();
-                d.g = 1.9 * s;
-                d.trazo(&[(8.0 + 5.2 * cos, 8.0 + 5.2 * sen), (8.0 + 6.4 * cos, 8.0 + 6.4 * sen)]);
+                d.g = 2.3 * s;
+                d.trazo(&[(8.0 + 4.6 * cos, 8.0 + 4.6 * sen), (8.0 + 5.9 * cos, 8.0 + 5.9 * sen)]);
             }
-            d.disco(8.0, 8.0, 1.2, color);
         }
         Icono::Mas => {
             d.trazo(&[(8.0, 3.0), (8.0, 13.0)]);

@@ -87,7 +87,8 @@ Sin audio = No audio
 Sin batería = No battery
 
 # buscador.rs
-Ajustes = Settings
+Ajustes de RUSTLEEN = RUSTLEEN settings
+Configuración de Windows = Windows settings
 Bloquear = Lock
 Suspender = Sleep
 Reiniciar = Restart
