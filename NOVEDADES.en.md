@@ -10,6 +10,7 @@
 - **Time before hiding.** If the bar or the dock hide on their own, you now choose how many seconds they wait, in Settings > Bar and Settings > Dock.
 - **Hide the Windows taskbar.** A new option in Settings > General removes it while RUSTLEEN is open, and brings it back when you quit.
 - **Fix:** Wallpaper Engine wallpapers no longer show up twice in the list.
+- **Fix:** with the settings window open but behind another one, the bar and the dock hide again. They used to stay on screen and cover other windows.
 
 ## 1.1.0
 

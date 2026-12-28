@@ -335,7 +335,9 @@ impl App {
         let arrastrando = || unsafe { GetAsyncKeyState(VK_LBUTTON.0 as i32) } < 0;
         let ocupado = menus::hay_uno_abierto() || self.agarre.is_some();
         // Con los ajustes abiertos todo queda a la vista, para ver los cambios al hacerlos.
-        let a_prueba = self.panel_ajustes.as_ref().is_some_and(|p| !unsafe { IsIconic(p.ventana) }.as_bool());
+        // Mientras se usan los ajustes, la barra y el dock se quedan a la vista para ir viendo los cambios.
+        // Solo mientras se usan: con la ventana abierta pero detrás de otra, todo vuelve a esconderse como siempre.
+        let a_prueba = self.panel_ajustes.as_ref().is_some_and(|p| unsafe { GetForegroundWindow() } == p.ventana);
         if self.panel.as_ref().is_none_or(|x| x.en_uso(p)) {
             self.panel_usado = ahora;
         } else if self.panel_usado.elapsed() > PANEL_SOLO {

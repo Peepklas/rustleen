@@ -10,6 +10,7 @@
 - **Tempo antes de esconder.** Se a barra ou o dock se escondem sozinhos, agora você escolhe quantos segundos eles esperam, em Configurações > Barra e Configurações > Dock.
 - **Esconder a barra de tarefas do Windows.** Uma opção nova em Configurações > Geral a remove enquanto o RUSTLEEN está aberto, e a devolve ao sair.
 - **Correção:** os papéis de parede do Wallpaper Engine não aparecem mais repetidos na lista.
+- **Correção:** com a janela de configurações aberta mas atrás de outra, a barra e o dock voltam a se esconder. Antes ficavam à vista e cobriam as janelas.
 
 ## 1.1.0
 
