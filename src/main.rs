@@ -443,8 +443,12 @@ unsafe extern "system" fn proc_control(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             WM_AVERIGUADO => {
                 con_app(App::tomar_lo_averiguado);
             }
-            WM_HOTKEY | WM_BUSCADOR => {
-                con_app(App::alternar_buscador);
+            WM_HOTKEY => {
+                con_app(|a| a.alternar_buscador(false));
+            }
+            // Con un 1 se abre como menú Inicio.
+            WM_BUSCADOR => {
+                con_app(|a| a.alternar_buscador(wp.0 == 1));
             }
             WM_CERRAR_BUSCADOR => {
                 con_app(App::cerrar_buscador);
@@ -679,9 +683,13 @@ unsafe extern "system" fn proc_escribir(v: HWND, msg: u32, wp: WPARAM, lp: LPARA
 /// El buscador de apps.
 unsafe extern "system" fn proc_buscador(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
     unsafe {
-        let y = (lp.0 >> 16 & 0xFFFF) as i16 as f32;
+        let (x, y) = ((lp.0 & 0xFFFF) as i16 as f32, (lp.0 >> 16 & 0xFFFF) as i16 as f32);
         match msg {
             WM_ACTIVATE if wp.0 & 0xFFFF == WA_INACTIVE as usize => enviar(WM_CERRAR_BUSCADOR, 0),
+            WM_MOUSEWHEEL => {
+                let vueltas = (wp.0 >> 16) as u16 as i16 as f32 / WHEEL_DELTA as f32;
+                con_app(|a| a.en_buscador(Busca::Rueda(vueltas)));
+            }
             WM_PAINT if con_app(App::copiar_buscador) == Some(true) => {}
             WM_ERASEBKGND => return LRESULT(1),
             WM_CTLCOLOREDIT => return campo::colores(HDC(wp.0 as _)),
@@ -692,10 +700,10 @@ unsafe extern "system" fn proc_buscador(v: HWND, msg: u32, wp: WPARAM, lp: LPARA
                 con_app(|a| a.en_buscador(Busca::Mover(if wp.0 == 1 { 1 } else { -1 })));
             }
             WM_MOUSEMOVE => {
-                con_app(|a| a.en_buscador(Busca::Pasar(y)));
+                con_app(|a| a.en_buscador(Busca::Pasar(x, y)));
             }
             WM_LBUTTONUP => {
-                con_app(|a| a.en_buscador(Busca::Clic(y)));
+                con_app(|a| a.en_buscador(Busca::Clic(x, y)));
             }
             WM_CAMPO_LISTO if wp.0 == 1 => {
                 con_app(|a| a.en_buscador(Busca::Abrir));

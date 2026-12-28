@@ -32,6 +32,7 @@ Música con los colores de la portada = Music in the colors of the cover art
 Ícono del reproductor sobre la portada = Player icon over the cover art
 Avisar cuando salga una versión nueva = Tell me when a new version is out
 Esconder la barra de tareas de Windows = Hide the Windows taskbar
+Menú Inicio de RUSTLEEN = RUSTLEEN's Start menu
 Tamaño de la letra = Font size
 Esquinas redondas = Rounded corners
 Tamaño = Size
@@ -86,6 +87,11 @@ Sin audio = No audio
 Sin batería = No battery
 
 # buscador.rs
+Ajustes = Settings
+Bloquear = Lock
+Suspender = Sleep
+Reiniciar = Restart
+Apagar = Shut down
 Buscando tus apps… = Looking for your apps…
 Ninguna app se llama así = No app has that name
 

@@ -10,6 +10,7 @@
 - **Time before hiding.** If the bar or the dock hide on their own, you now choose how many seconds they wait, in Settings > Bar and Settings > Dock.
 - **Hide the Windows taskbar.** A new option in Settings > General removes it while RUSTLEEN is open, and brings it back when you quit.
 - **The settings window shows on the dock,** like any other open app. That is how you get back to it when the Windows taskbar is hidden.
+- **Its own Start menu.** The start button opens a RUSTLEEN menu with a search box, all your apps and, at the bottom, buttons for settings, lock, sleep, restart, and shut down. Restart and shut down ask for a second click. If you prefer the Windows one, switch it in Settings > General.
 - **Fix:** Wallpaper Engine wallpapers no longer show up twice in the list.
 - **Fix:** with the settings window open but behind another one, the bar and the dock hide again. They used to stay on screen and cover other windows.
 - **Fix:** when maximized, the settings window sits between the bar and the dock. The bar used to cover its close and minimize buttons.

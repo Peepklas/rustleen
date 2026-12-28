@@ -9,7 +9,7 @@ use crate::audio::{self, Audio};
 use crate::ayudante::{self, Icono};
 use crate::barra::{self, Accion as Toca, Barra, Estado, Zona};
 use crate::bateria;
-use crate::buscador::{self, Busca, Buscador, Entrada};
+use crate::buscador::{self, Busca, Buscador, Entrada, Hizo, Pie};
 use crate::clima;
 use crate::datos::{Datos, Necesita};
 use crate::dock::{self, Contenido, Dock, Pieza};
@@ -45,6 +45,7 @@ use windows::Win32::Graphics::Gdi::{
     EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MonitorFromPoint, MonitorFromWindow,
 };
 use windows::Win32::System::Com::CoUninitialize;
+use windows::Win32::System::Power::SetSuspendState;
 use windows::Win32::System::Shutdown::LockWorkStation;
 use windows::Win32::UI::Accessibility::WINEVENTPROC;
 use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
@@ -1069,7 +1070,7 @@ impl App {
             Some(Toca::Peso) => self.abrir_panel(Some(v)),
             Some(Toca::Volumen) => self.alternar_silencio(),
             Some(Toca::Musica) => musica::consultar(control(), WM_MUSICA, Some(Pista::Pausa)),
-            Some(Toca::Inicio) => teclas(&[VK_LWIN]),
+            Some(Toca::Inicio) => self.inicio(),
             Some(Toca::Escritorios) => self.cambiar_de_escritorio(1, true),
             Some(Toca::Buscar) => enviar(WM_BUSCADOR, 0),
             // Los paneles de Windows ya resuelven esto y no gastan memoria nuestra.
@@ -1080,7 +1081,7 @@ impl App {
             None => {}
         }
         match pieza {
-            Some(Pieza::Inicio) => teclas(&[VK_LWIN]),
+            Some(Pieza::Inicio) => self.inicio(),
             Some(Pieza::Escritorio) => teclas(&[VK_LWIN, VK_D]),
             Some(Pieza::Papelera) => apps::abrir("shell:RecycleBinFolder", ""),
             Some(Pieza::Musica(orden)) => musica::consultar(control(), WM_MUSICA, Some(orden)),
@@ -1145,6 +1146,11 @@ impl App {
         crate::barra_windows::poner(self.ajustes.si(Si::EsconderBarraDeWindows));
     }
 
+    /// El botón de inicio: el menú propio, o el de Windows si así se eligió.
+    fn inicio(&self) {
+        if self.ajustes.si(Si::InicioPropio) { enviar(WM_BUSCADOR, 1) } else { teclas(&[VK_LWIN]) }
+    }
+
     pub fn poner_atajo(&self) {
         const ATAJO: i32 = 1;
         unsafe {
@@ -1158,15 +1164,18 @@ impl App {
         }
     }
 
-    pub fn alternar_buscador(&mut self) {
+    /// `inicio`: como menú Inicio, con todas las apps y los botones de ajustes y de apagar.
+    pub fn alternar_buscador(&mut self, inicio: bool) {
         if self.buscador.is_some() {
             return self.cerrar_buscador();
         }
         // Se pone en la pantalla donde está el mouse, que es donde se está mirando.
         let m = mouse().map_or_else(|| monitores().first().copied(), |p| Some(unsafe { MonitorFromPoint(p, MONITOR_DEFAULTTONEAREST) }));
         let Some((zona, u)) = m.and_then(pantalla) else { return };
+        // El menú Inicio queda sobre el dock, no encima de él.
+        let zona = if inicio { self.entre_las_barras(zona, zona) } else { zona };
         let tema = self.estado.tema;
-        if let Ok(mut b) = Buscador::abrir(self.instancia, CLASE_BUSCADOR, zona, u, self.instaladas.clone(), &tema, &self.ajustes.letra) {
+        if let Ok(mut b) = Buscador::abrir(self.instancia, CLASE_BUSCADOR, zona, u, self.instaladas.clone(), &tema, &self.ajustes.letra, inicio) {
             b.pintar(&tema, &self.textos);
             self.buscador = Some(b);
         }
@@ -1206,13 +1215,27 @@ impl App {
                 b.mover(pasos);
                 None
             }
-            Busca::Pasar(y) => {
-                if !b.pasar_por(y) {
+            Busca::Pasar(x, y) => {
+                if !b.pasar_por(x, y) {
                     return;
                 }
                 None
             }
-            Busca::Clic(y) => Some(b.clic(y).map(|e| e.abrir.clone())),
+            Busca::Rueda(vueltas) => {
+                if !b.rodar(vueltas) {
+                    return;
+                }
+                None
+            }
+            Busca::Clic(x, y) => match b.clic(x, y) {
+                Hizo::Nada => return,
+                Hizo::Pintar => None,
+                Hizo::Abrir(cual) => Some(Some(cual)),
+                Hizo::Pie(boton) => {
+                    self.cerrar_buscador();
+                    return self.boton_de_inicio(boton);
+                }
+            },
             Busca::Abrir => Some(b.elegida().map(|e| e.abrir.clone())),
         };
         match abrir {
@@ -1222,6 +1245,33 @@ impl App {
                 self.cerrar_buscador();
                 apps::abrir(&cual, "");
             }
+        }
+    }
+
+    /// Los botones de abajo del menú Inicio.
+    fn boton_de_inicio(&mut self, boton: Pie) {
+        if boton == Pie::Ajustes {
+            return self.abrir_ajustes(None, None);
+        }
+        // En las pruebas no se apaga ni se bloquea nada.
+        if cfg!(feature = "demo") {
+            return;
+        }
+        let apagar = |como: &str| {
+            use std::os::windows::process::CommandExt;
+            const SIN_VENTANA: u32 = 0x0800_0000;
+            let _ = std::process::Command::new(vistas::completa("shutdown.exe")).args([como, "/t", "0"]).creation_flags(SIN_VENTANA).spawn();
+        };
+        match boton {
+            Pie::Bloquear => {
+                let _ = unsafe { LockWorkStation() };
+            }
+            Pie::Suspender => {
+                let _ = unsafe { SetSuspendState(false, false, false) };
+            }
+            Pie::Reiniciar => apagar("/r"),
+            Pie::Apagar => apagar("/s"),
+            Pie::Ajustes => {}
         }
     }
 
@@ -1334,7 +1384,7 @@ impl App {
             "pausa" => pista(Pista::Pausa),
             "siguiente" => pista(Pista::Siguiente),
             "silencio" => self.alternar_silencio(),
-            "inicio" => teclas(&[VK_LWIN]),
+            "inicio" => self.inicio(),
             "escritorio" => teclas(&[VK_LWIN, VK_D]),
             "captura" => teclas(&[VK_LWIN, VK_SHIFT, VK_S]),
             "bloquear" => drop(unsafe { LockWorkStation() }),

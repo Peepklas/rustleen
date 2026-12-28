@@ -2,13 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! El buscador de apps: se abre con un atajo, se escribe parte del nombre y Enter la abre.
+//! Con el botón de inicio se abre la misma ventana como menú Inicio: más alta, con todas las apps para
+//! recorrer con la rueda, y abajo los botones de ajustes y de apagar.
 
 use crate::campo::{Campo, Forma};
 use crate::iconos;
 use crate::idioma::tr;
 use crate::lienzo::{Caja, Imagen, Lienzo};
 use crate::tema::Tema;
-use crate::texto::{Estilo, Textos};
+use crate::texto::{Alinear, Estilo, Textos};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -29,6 +31,11 @@ const ARRIBA: f32 = 58.0;
 const FILA: f32 = 44.0;
 const ICONO: f32 = 28.0;
 const MARGEN: f32 = 8.0;
+/// Como menú Inicio muestra más apps, y abajo lleva una franja con botones.
+const FILAS_DE_INICIO: usize = 9;
+const PIE: f32 = 56.0;
+const BOTON: f32 = 90.0;
+const BOTON_DE_AJUSTES: f32 = 124.0;
 
 /// Algo que se puede abrir: su nombre, y lo que hay que pedirle a Windows.
 #[derive(Clone, PartialEq, Debug)]
@@ -164,9 +171,48 @@ fn accesos_en(carpeta: &std::path::Path, hondo: u8, lista: &mut Vec<Entrada>) {
 pub enum Busca {
     Escribir,
     Mover(isize),
-    Pasar(f32),
-    Clic(f32),
+    Pasar(f32, f32),
+    Clic(f32, f32),
+    Rueda(f32),
     Abrir,
+}
+
+/// Los botones de abajo del menú Inicio.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Pie {
+    Ajustes,
+    Bloquear,
+    Suspender,
+    Reiniciar,
+    Apagar,
+}
+
+const DEL_PIE: [Pie; 5] = [Pie::Ajustes, Pie::Bloquear, Pie::Suspender, Pie::Reiniciar, Pie::Apagar];
+
+impl Pie {
+    fn texto(self) -> &'static str {
+        match self {
+            Pie::Ajustes => tr("Ajustes"),
+            Pie::Bloquear => tr("Bloquear"),
+            Pie::Suspender => tr("Suspender"),
+            Pie::Reiniciar => tr("Reiniciar"),
+            Pie::Apagar => tr("Apagar"),
+        }
+    }
+
+    /// Apagar y reiniciar cierran todo lo abierto: piden un segundo clic.
+    fn se_confirma(self) -> bool {
+        matches!(self, Pie::Reiniciar | Pie::Apagar)
+    }
+}
+
+/// Lo que resultó de un clic.
+pub enum Hizo {
+    Nada,
+    /// Cambió algo que se ve.
+    Pintar,
+    Abrir(String),
+    Pie(Pie),
 }
 
 pub struct Buscador {
@@ -179,16 +225,27 @@ pub struct Buscador {
     leida: bool,
     vistas: Vec<usize>,
     elegida: usize,
+    /// La primera fila que se ve, cuando hay más apps que filas.
+    desde: usize,
+    /// Si es el menú Inicio, con su franja de botones.
+    inicio: bool,
+    pie_encima: Option<Pie>,
+    /// El botón que ya recibió su primer clic y espera el segundo.
+    por_confirmar: Option<Pie>,
     iconos: HashMap<usize, Option<Imagen>>,
     abierto: Instant,
 }
 
 impl Buscador {
-    /// `zona` es la parte de la pantalla donde se puede poner, y `u` su escala.
-    pub fn abrir(instancia: HINSTANCE, clase: PCWSTR, zona: RECT, u: f32, lista: Arc<Vec<Entrada>>, tema: &Tema, letra: &str) -> Result<Self> {
-        let (ancho, alto) = ((ANCHO * u).round() as i32, ((ARRIBA + FILAS as f32 * FILA + MARGEN) * u).round() as i32);
+    /// `zona` es la parte de la pantalla donde se puede poner, y `u` su escala. `inicio`: como menú Inicio.
+    #[allow(clippy::too_many_arguments)]
+    pub fn abrir(instancia: HINSTANCE, clase: PCWSTR, zona: RECT, u: f32, lista: Arc<Vec<Entrada>>, tema: &Tema, letra: &str, inicio: bool) -> Result<Self> {
+        let filas = if inicio { FILAS_DE_INICIO } else { FILAS };
+        let pie = if inicio { PIE } else { 0.0 };
+        let (ancho, alto) = ((ANCHO * u).round() as i32, ((ARRIBA + filas as f32 * FILA + MARGEN + pie) * u).round() as i32);
         let x = zona.left + (zona.right - zona.left - ancho) / 2;
-        let y = zona.top + (zona.bottom - zona.top) / 5;
+        // El menú Inicio sale desde abajo, cerca de su botón. El buscador, a la altura de los ojos.
+        let y = if inicio { (zona.bottom - alto - (14.0 * u) as i32).max(zona.top) } else { zona.top + (zona.bottom - zona.top) / 5 };
         unsafe {
             let ventana = CreateWindowExW(
                 WS_EX_TOOLWINDOW | WS_EX_TOPMOST,
@@ -224,6 +281,10 @@ impl Buscador {
                 lista,
                 vistas: Vec::new(),
                 elegida: 0,
+                desde: 0,
+                inicio,
+                pie_encima: None,
+                por_confirmar: None,
                 iconos: HashMap::new(),
                 abierto: Instant::now(),
             };
@@ -244,13 +305,37 @@ impl Buscador {
 
     /// Vuelve a buscar con lo que hay escrito.
     pub fn filtrar(&mut self) {
-        self.vistas = buscar(&self.lista, &self.campo.texto(), FILAS);
-        self.elegida = 0;
+        // El menú Inicio trae todas, para recorrerlas con la rueda.
+        let tope = if self.inicio { usize::MAX } else { FILAS };
+        self.vistas = buscar(&self.lista, &self.campo.texto(), tope);
+        (self.elegida, self.desde) = (0, 0);
+    }
+
+    fn filas(&self) -> usize {
+        if self.inicio { FILAS_DE_INICIO } else { FILAS }
+    }
+
+    /// Deja a la vista la fila elegida.
+    fn seguir_a_la_elegida(&mut self) {
+        let filas = self.filas();
+        if self.elegida < self.desde {
+            self.desde = self.elegida;
+        } else if self.elegida >= self.desde + filas {
+            self.desde = self.elegida + 1 - filas;
+        }
+    }
+
+    /// La rueda del mouse: hacia arriba, las de más arriba.
+    pub fn rodar(&mut self, vueltas: f32) -> bool {
+        let tope = self.vistas.len().saturating_sub(self.filas()) as isize;
+        let nueva = (self.desde as isize - (vueltas * 3.0).round() as isize).clamp(0, tope) as usize;
+        std::mem::replace(&mut self.desde, nueva) != nueva
     }
 
     pub fn mover(&mut self, pasos: isize) {
         if !self.vistas.is_empty() {
             self.elegida = (self.elegida as isize + pasos).rem_euclid(self.vistas.len() as isize) as usize;
+            self.seguir_a_la_elegida();
         }
     }
 
@@ -262,11 +347,42 @@ impl Buscador {
     /// La fila que hay en ese punto de la ventana.
     fn fila_en(&self, y: f32) -> Option<usize> {
         let i = ((y - ARRIBA * self.u) / (FILA * self.u)).floor();
-        (i >= 0.0 && (i as usize) < self.vistas.len()).then_some(i as usize)
+        (i >= 0.0 && (i as usize) < self.filas() && self.desde + (i as usize) < self.vistas.len()).then_some(self.desde + i as usize)
+    }
+
+    /// Dónde va cada botón de abajo: ajustes a la izquierda y los demás a la derecha.
+    fn botones(&self) -> Vec<(Pie, Caja)> {
+        if !self.inicio {
+            return Vec::new();
+        }
+        let u = self.u;
+        let (ancho, alto) = (self.lienzo.ancho as f32, self.lienzo.alto as f32);
+        let (y, h, aire) = (alto - (PIE - 10.0) * u, (PIE - 20.0) * u, 6.0 * u);
+        let mut cajas = vec![(Pie::Ajustes, Caja::nueva(2.0 * MARGEN * u, y, BOTON_DE_AJUSTES * u, h))];
+        let resto = &DEL_PIE[1..];
+        let mut x = ancho - 2.0 * MARGEN * u - resto.len() as f32 * BOTON * u - (resto.len() - 1) as f32 * aire;
+        for p in resto {
+            cajas.push((*p, Caja::nueva(x, y, BOTON * u, h)));
+            x += BOTON * u + aire;
+        }
+        cajas
+    }
+
+    fn boton_en(&self, x: f32, y: f32) -> Option<Pie> {
+        self.botones().into_iter().find(|(_, c)| x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h).map(|(p, _)| p)
     }
 
     /// Mueve el mouse por la lista. Devuelve si cambió la elegida.
-    pub fn pasar_por(&mut self, y: f32) -> bool {
+    pub fn pasar_por(&mut self, x: f32, y: f32) -> bool {
+        let encima = self.boton_en(x, y);
+        if encima != self.pie_encima {
+            self.pie_encima = encima;
+            // Al salir de un botón se olvida el primer clic: el segundo tiene que ser seguido.
+            if encima != self.por_confirmar {
+                self.por_confirmar = None;
+            }
+            return true;
+        }
         match self.fila_en(y) {
             Some(i) if i != self.elegida => {
                 self.elegida = i;
@@ -276,9 +392,17 @@ impl Buscador {
         }
     }
 
-    pub fn clic(&mut self, y: f32) -> Option<&Entrada> {
-        self.elegida = self.fila_en(y)?;
-        self.elegida()
+    pub fn clic(&mut self, x: f32, y: f32) -> Hizo {
+        if let Some(p) = self.boton_en(x, y) {
+            if p.se_confirma() && self.por_confirmar != Some(p) {
+                self.por_confirmar = Some(p);
+                return Hizo::Pintar;
+            }
+            return Hizo::Pie(p);
+        }
+        let Some(fila) = self.fila_en(y) else { return Hizo::Nada };
+        self.elegida = fila;
+        self.elegida().map_or(Hizo::Nada, |e| Hizo::Abrir(e.abrir.clone()))
     }
 
     pub fn pintar(&mut self, tema: &Tema, t: &Textos) {
@@ -291,9 +415,12 @@ impl Buscador {
             let dice = if !self.leida { tr("Buscando tus apps…") } else { tr("Ninguna app se llama así") };
             t.linea(&mut self.lienzo, dice, normal, tema.suave, 20.0 * u, t.base((ARRIBA + FILA / 2.0) * u, normal), ancho - 40.0 * u);
         }
-        for (fila, &i) in self.vistas.iter().enumerate() {
+        let (desde, filas) = (self.desde, self.filas());
+        for (fila, &i) in self.vistas.iter().enumerate().skip(desde).take(filas) {
+            let elegida = fila == self.elegida;
+            let fila = fila - desde;
             let c = Caja::nueva(MARGEN * u, (ARRIBA + fila as f32 * FILA) * u + 2.0 * u, ancho - 2.0 * MARGEN * u, (FILA - 4.0) * u);
-            if fila == self.elegida {
+            if elegida {
                 self.lienzo.caja(c, 9.0 * tema.esquinas * u, tema.realce);
             }
             let Some(e) = self.lista.get(i) else { continue };
@@ -304,6 +431,25 @@ impl Buscador {
             }
             let x = c.x + (10.0 + ICONO + 12.0) * u;
             t.linea(&mut self.lienzo, &e.nombre, normal, tema.texto, x, t.base(cy, normal), c.x + c.w - x - 10.0 * u);
+        }
+        if self.inicio {
+            self.lienzo.caja(Caja::nueva(0.0, alto - PIE * u, ancho, u.max(1.0)), 0.0, tema.contorno);
+            let chica = Estilo::normal(13.0 * u);
+            for (p, c) in self.botones() {
+                let espera = self.por_confirmar == Some(p);
+                let fondo = if espera {
+                    tema.acento
+                } else if self.pie_encima == Some(p) {
+                    tema.realce
+                } else {
+                    tema.carril
+                };
+                self.lienzo.caja(c, 9.0 * tema.esquinas * u, fondo);
+                // El segundo clic es el que vale: el botón lo pregunta.
+                let dice = if espera { format!("¿{}?", p.texto()) } else { p.texto().to_string() };
+                let color = if espera { tema.fondo.al(1.0) } else { tema.texto };
+                t.en_caja(&mut self.lienzo, &dice, chica, color, c, Alinear::Centro);
+            }
         }
         self.lienzo.borde(Caja::nueva(0.0, 0.0, ancho, alto), 14.0 * tema.esquinas * u, u.max(1.0), tema.contorno);
         let _ = unsafe { InvalidateRect(Some(self.ventana), None, false) };
