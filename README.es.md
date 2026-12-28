@@ -8,7 +8,7 @@ Una barra, un dock, widgets y fondos animados para Windows 10 y 11. Está escrit
 
 [![Video de RUSTLEEN, de 47 segundos](docs/imagenes/video.jpg)](https://peepklas.github.io/rustleen/#video)
 
-**[Descargar](https://github.com/Peepklas/rustleen/releases/latest)** · [Página, para probar los fondos y el dock](https://peepklas.github.io/rustleen/) · [Guía de uso](docs/GUIA.md) · [Avisar de un error o pedir una mejora](https://github.com/Peepklas/rustleen/issues/new/choose)
+**[Descargar](https://github.com/Peepklas/rustleen/releases/latest/download/Instalar-RUSTLEEN.exe)** · [Página, para probar los fondos y el dock](https://peepklas.github.io/rustleen/) · [Guía de uso](docs/GUIA.md) · [Avisar de un error o pedir una mejora](https://github.com/Peepklas/rustleen/issues/new/choose)
 
 ## Qué trae
 
@@ -30,7 +30,7 @@ Las capturas son de la app funcionando en un simulador de Windows, con apps y ca
 
 ## Instalar
 
-1. Descarga `Instalar-RUSTLEEN.exe` desde la [última versión](https://github.com/Peepklas/rustleen/releases/latest).
+1. Descarga [`Instalar-RUSTLEEN.exe`](https://github.com/Peepklas/rustleen/releases/latest/download/Instalar-RUSTLEEN.exe). Siempre es la última versión.
 2. Ábrelo. No pide permisos de administrador: se instala solo en tu cuenta, deja un acceso directo en el Escritorio y otro en el menú Inicio, y se abre.
 
 Para actualizar, abre el instalador nuevo. Tus ajustes y widgets se conservan. Para quitarla: Configuración > Aplicaciones > Aplicaciones instaladas > RUSTLEEN.
