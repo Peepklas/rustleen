@@ -50,7 +50,7 @@ pub struct Entrada {
     pub abrir: String,
     /// El nombre en minúsculas y sin tildes, para comparar.
     clave: String,
-    /// Cuántas veces la abrió la persona, según Windows. Las más usadas van primero.
+    /// Cuánto la usa la persona, según Windows. Las más usadas van primero.
     usos: u32,
 }
 
@@ -135,7 +135,7 @@ pub fn instaladas() -> Vec<Entrada> {
     let mut lista = limpiar(lista);
     let usos = usos_segun_windows();
     for e in &mut lista {
-        e.usos = usos.get(&e.abrir.to_lowercase()).copied().unwrap_or(0);
+        e.usos = usos.get(&nombre_para_windows(&e.abrir)).copied().unwrap_or(0);
     }
     lista
 }
@@ -201,13 +201,25 @@ fn usos_segun_windows() -> HashMap<String, u32> {
             }
             break;
         }
-        if bytes >= 8 {
-            let veces = u32::from_le_bytes([datos[4], datos[5], datos[6], datos[7]]);
-            usos.insert(descorrer(&String::from_utf16_lossy(&nombre[..letras as usize])).to_lowercase(), veces);
+        if bytes >= 16 {
+            let numero = |desde: usize| u32::from_le_bytes([datos[desde], datos[desde + 1], datos[desde + 2], datos[desde + 3]]);
+            // Las veces que se abrió desde Windows y los milisegundos que estuvo al frente. Lo segundo cuenta
+            // aunque se haya abierto desde otro lado, como un dock: es lo que mejor dice cuánto se usa.
+            let (veces, al_frente) = (numero(4), numero(12));
+            let puntos = (al_frente / 1000).saturating_add(veces.saturating_mul(30));
+            let nombre = descorrer(&String::from_utf16_lossy(&nombre[..letras as usize])).to_lowercase();
+            let anotado = usos.entry(nombre).or_insert(0u32);
+            *anotado = (*anotado).max(puntos);
         }
     }
     let _ = unsafe { RegCloseKey(abierta) };
     usos
+}
+
+/// Cómo llama Windows a esa app en su cuenta de usos: sin el camino por la carpeta de apps, y en minúsculas.
+fn nombre_para_windows(abrir: &str) -> String {
+    let minusculas = abrir.to_lowercase();
+    minusculas.strip_prefix("shell:appsfolder\\").map(str::to_string).unwrap_or(minusculas)
 }
 
 /// Devuelve cada letra a su lugar: la a es n, la b es o, y así.
@@ -311,6 +323,8 @@ impl Buscador {
     /// `zona` es la parte de la pantalla donde se puede poner, y `u` su escala. `inicio`: como menú Inicio.
     #[allow(clippy::too_many_arguments)]
     pub fn abrir(instancia: HINSTANCE, clase: PCWSTR, zona: RECT, u: f32, lista: Arc<Vec<Entrada>>, tema: &Tema, letra: &str, inicio: bool) -> Result<Self> {
+        // El menú Inicio se agranda con la pantalla, para ocupar cerca de la mitad de su ancho en cualquiera.
+        let u = if inicio { u * ((zona.right - zona.left) as f32 / (1500.0 * u)).clamp(1.0, 1.7) } else { u };
         let (ancho, alto) =
             if inicio { (ANCHO_DE_INICIO, ARRIBA + HILERAS as f32 * CELDA + 2.0 * MARGEN + PIE) } else { (ANCHO, ARRIBA + FILAS as f32 * FILA + MARGEN) };
         let (ancho, alto) = ((ancho * u).round() as i32, (alto * u).round() as i32);
@@ -663,6 +677,13 @@ mod pruebas {
         assert_eq!(orden[0], ultima, "la más usada sale primero aunque su nombre vaya al final");
         let resto: Vec<_> = orden[1..].iter().map(|&i| l[i].clave.clone()).collect();
         assert!(resto.windows(2).all(|p| p[0] <= p[1]), "las demás siguen por orden alfabético");
+    }
+
+    #[test]
+    fn el_nombre_se_compara_sin_la_carpeta_de_apps() {
+        assert_eq!(nombre_para_windows("shell:AppsFolder\\Chrome"), "chrome");
+        assert_eq!(nombre_para_windows("shell:AppsFolder\\{6D809377}\\Blender\\blender.exe"), "{6d809377}\\blender\\blender.exe");
+        assert_eq!(nombre_para_windows("C:\\Juegos\\Uno.lnk"), "c:\\juegos\\uno.lnk");
     }
 
     #[test]
