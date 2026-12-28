@@ -7,12 +7,15 @@
 //! para que suelte su franja de la pantalla, y además esconder su ventana, para que no asome con el mouse.
 //! Lo que había antes queda anotado en el registro: si la app se cae, la próxima vez lo devuelve igual.
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 
 use windows::Win32::Foundation::{HWND, LPARAM};
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, REG_DWORD, RRF_RT_REG_DWORD, RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW};
+use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
 use windows::Win32::UI::Shell::{ABM_GETSTATE, ABM_SETSTATE, ABS_AUTOHIDE, APPBARDATA, SHAppBarMessage};
-use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, FindWindowW, IsWindowVisible, SW_HIDE, SW_SHOWNOACTIVATE, ShowWindow};
+use windows::Win32::UI::WindowsAndMessaging::{
+    EVENT_OBJECT_SHOW, FindWindowExW, FindWindowW, IsWindowVisible, SW_HIDE, SW_SHOWNOACTIVATE, ShowWindow, WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS,
+};
 use windows::core::{PCWSTR, w};
 
 const CLAVE: PCWSTR = w!("Software\\RUSTLEEN");
@@ -22,6 +25,8 @@ const SIEMPRE_A_LA_VISTA: u32 = 1;
 const YA_SE_OCULTABA: u32 = 2;
 
 static ESCONDIDA: AtomicBool = AtomicBool::new(false);
+/// El aviso de Windows de que una ventana se mostró. Cero si no está puesto.
+static AVISO: AtomicIsize = AtomicIsize::new(0);
 
 /// Deja la barra de Windows escondida o como estaba, según el ajuste.
 pub fn poner(esconder: bool) {
@@ -53,11 +58,28 @@ fn esconder() {
         }
     }
     ESCONDIDA.store(true, Ordering::Relaxed);
+    // Al acercar el mouse a su borde, Windows la vuelve a mostrar: se le pide avisar, para esconderla en el acto.
+    if AVISO.load(Ordering::Relaxed) == 0 {
+        let modo = WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS;
+        let aviso = unsafe { SetWinEventHook(EVENT_OBJECT_SHOW, EVENT_OBJECT_SHOW, None, Some(al_mostrarse), 0, 0, modo) };
+        AVISO.store(aviso.0 as isize, Ordering::Relaxed);
+    }
+}
+
+unsafe extern "system" fn al_mostrarse(_: HWINEVENTHOOK, _: u32, ventana: HWND, objeto: i32, _: i32, _: u32, _: u32) {
+    // Solo la ventana entera, no lo que tiene adentro.
+    if objeto == 0 && ESCONDIDA.load(Ordering::Relaxed) && ventanas().contains(&ventana) {
+        let _ = unsafe { ShowWindow(ventana, SW_HIDE) };
+    }
 }
 
 /// La deja como estaba antes de esconderla. Si no se había tocado, no hace nada.
 pub fn devolver() {
     ESCONDIDA.store(false, Ordering::Relaxed);
+    let aviso = AVISO.swap(0, Ordering::Relaxed);
+    if aviso != 0 {
+        let _ = unsafe { UnhookWinEvent(HWINEVENTHOOK(aviso as _)) };
+    }
     let Some(antes) = anotado() else { return };
     let todas = ventanas();
     for v in &todas {
