@@ -94,6 +94,8 @@ Reiniciar = Reiniciar
 Apagar = Desligar
 Buscando tus apps… = Procurando seus apps…
 Ninguna app se llama así = Nenhum app tem esse nome
+Haz clic otra vez para apagar = Clique de novo para desligar
+Haz clic otra vez para reiniciar = Clique de novo para reiniciar
 
 # caidas.rs
 RUSTLEEN se cerró por un error. = O RUSTLEEN fechou por causa de um erro.

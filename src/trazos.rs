@@ -76,6 +76,10 @@ pub enum Icono {
     Duplicar,
     AlFrente,
     Lapiz,
+    // El menú Inicio.
+    Luna,
+    Reiniciar,
+    Apagar,
 }
 
 const SOL: Color = Color::nuevo(255, 196, 61, 255);
@@ -397,6 +401,21 @@ pub fn dibujar(l: &mut Lienzo, que: Icono, c: Caja, color: Color, tema: &Tema) {
         }
         Icono::Lapiz => {
             d.trazo(&[(2.4, 13.6), (3.2, 10.4), (11.0, 2.6), (13.4, 5.0), (5.6, 12.8), (2.4, 13.6)]);
+        }
+        Icono::Luna => {
+            let borde = [(10.6, 2.6), (8.2, 2.4), (5.6, 3.4), (3.6, 5.6), (3.0, 8.4), (3.8, 11.0), (5.8, 13.0), (8.6, 13.6), (11.2, 12.8), (13.0, 10.8)];
+            let hueco = [(10.6, 11.0), (8.4, 10.0), (7.2, 8.0), (7.6, 5.4), (9.0, 3.6), (10.6, 2.6)];
+            d.trazo(&[&borde[..], &hueco[..]].concat());
+        }
+        Icono::Reiniciar => {
+            let centro = d.p(8.0, 8.4);
+            d.l.anillo(centro, 4.8 * s, 1.4 * s, 0.14, 0.76, color);
+            d.trazo(&[(11.9, 1.8), (12.0, 5.2), (8.8, 5.4)]);
+        }
+        Icono::Apagar => {
+            let centro = d.p(8.0, 8.8);
+            d.l.anillo(centro, 5.0 * s, 1.4 * s, 0.11, 0.78, color);
+            d.trazo(&[(8.0, 2.0), (8.0, 8.0)]);
         }
     }
 }
