@@ -33,10 +33,25 @@ fn bibliotecas() -> Vec<PathBuf> {
     let Some(steam) = carpeta_de_steam() else { return Vec::new() };
     let lista = std::fs::read_to_string(steam.join("steamapps").join("libraryfolders.vdf")).unwrap_or_default();
     let mut carpetas = rutas_en(&lista);
-    if !carpetas.contains(&steam) {
-        carpetas.insert(0, steam);
-    }
+    carpetas.insert(0, steam);
+    sin_repetir(carpetas)
+}
+
+/// La misma carpeta escrita de dos maneras cuenta una vez: Steam anota la suya en minúsculas en el registro
+/// y con mayúsculas en su lista, y con las dos todos los fondos salían dobles.
+fn sin_repetir(carpetas: Vec<PathBuf>) -> Vec<PathBuf> {
+    let igual = |c: &PathBuf| c.to_string_lossy().replace('/', "\\").trim_end_matches('\\').to_lowercase();
+    let mut vistas = Vec::new();
     carpetas
+        .into_iter()
+        .filter(|c| {
+            let k = igual(c);
+            !vistas.contains(&k) && {
+                vistas.push(k);
+                true
+            }
+        })
+        .collect()
 }
 
 fn carpeta_de_steam() -> Option<PathBuf> {
@@ -79,7 +94,8 @@ pub fn obras() -> Vec<Obra> {
         .flatten()
         .filter_map(|e| leer(&e.ok()?.path().join("project.json")))
         .collect();
-    lista.sort_by_key(|o| o.titulo.to_lowercase());
+    lista.sort_by_key(|o| (o.titulo.to_lowercase(), o.proyecto.to_lowercase()));
+    lista.dedup_by_key(|o| o.proyecto.to_lowercase());
     lista
 }
 
@@ -164,5 +180,12 @@ mod pruebas {
         assert_eq!(o.color, Some(Color::nuevo(0, 127, 255, 255)));
         let escena = obra_desde(&Json::leer(r#"{"type":"scene","file":"scene.json","preview":"..\\..\\x.jpg"}"#).unwrap(), ruta).unwrap();
         assert_eq!((escena.titulo.as_str(), escena.video, escena.vista.as_str()), ("Sin título", None, ""), "no sale de su carpeta");
+    }
+
+    #[test]
+    fn la_carpeta_de_steam_no_se_cuenta_dos_veces() {
+        let c = |t: &str| PathBuf::from(t);
+        let dadas = vec![c("c:\\program files (x86)\\steam"), c("C:\\Program Files (x86)\\Steam"), c("D:\\SteamLibrary\\"), c("d:/steamlibrary")];
+        assert_eq!(sin_repetir(dadas), [c("c:\\program files (x86)\\steam"), c("D:\\SteamLibrary\\")]);
     }
 }

@@ -8,6 +8,7 @@
 - **Áreas de trabalho virtuais na barra.** Um módulo novo mostra um ponto para cada área de trabalho virtual do Windows e marca em qual você está. Com um clique ou com a rolagem você passa para a do lado. Adicione em Configurações > Barra.
 - **Busca de apps.** Alt + Espaço abre uma caixa para digitar parte do nome de um app e abri-lo com Enter. Também dá para colocar como botão na barra, e o atalho pode ser trocado ou removido em Configurações > Geral.
 - **Tempo antes de esconder.** Se a barra ou o dock se escondem sozinhos, agora você escolhe quantos segundos eles esperam, em Configurações > Barra e Configurações > Dock.
+- **Correção:** os papéis de parede do Wallpaper Engine não aparecem mais repetidos na lista.
 
 ## 1.1.0
 

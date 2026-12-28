@@ -8,6 +8,7 @@
 - **Virtual desktops on the bar.** A new module shows one dot per Windows virtual desktop and marks the one you are on. Click or scroll to switch to the next one. Add it in Settings > Bar.
 - **App search.** Alt + Space opens a box where you type part of an app's name and press Enter to open it. You can also add it to the bar as a button, and change or remove the shortcut in Settings > General.
 - **Time before hiding.** If the bar or the dock hide on their own, you now choose how many seconds they wait, in Settings > Bar and Settings > Dock.
+- **Fix:** Wallpaper Engine wallpapers no longer show up twice in the list.
 
 ## 1.1.0
 
