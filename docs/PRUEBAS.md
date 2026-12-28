@@ -11,7 +11,7 @@ Con cada cambio, GitHub la usa en tres equipos: Windows 11 (en un procesador ARM
 - el fondo animado queda detrás de los íconos;
 - llegan el clima y el dólar;
 - recupera unos ajustes dañados, y vuelve a abrirse aunque se haya cerrado recién;
-- quieta, con seis widgets, usa menos del 1 % de un núcleo del procesador. La memoria anduvo entre 6 y 16 MB.
+- quieta, con seis widgets, usa menos del 1 % de un núcleo del procesador. La memoria anduvo entre 6 y 16 MB. En un PC con dos pantallas se ha visto cerca de 30 MB.
 
 En un PC con Windows 11 y dos pantallas de distinta escala se revisaron además, con versiones anteriores:
 

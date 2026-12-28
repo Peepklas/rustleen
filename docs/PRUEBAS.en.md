@@ -11,7 +11,7 @@ With every change, GitHub runs the app on three machines: Windows 11 (on an ARM 
 - the animated wallpaper stays behind the icons;
 - the weather and the exchange rate load;
 - it recovers from damaged settings, and reopens even if it was closed moments ago;
-- sitting idle with six widgets, it uses less than 1% of one processor core. Memory stayed between 6 and 16 MB.
+- sitting idle with six widgets, it uses less than 1% of one processor core. Memory stayed between 6 and 16 MB. On a PC with two screens it has been seen near 30 MB.
 
 On a Windows 11 PC with two displays at different scaling, the following was also checked, with earlier versions:
 

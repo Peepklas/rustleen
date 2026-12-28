@@ -11,7 +11,7 @@ A cada mudança, o GitHub usa o app em três computadores: Windows 11 (em um pro
 - o papel de parede animado fica atrás dos ícones;
 - o clima e o dólar chegam;
 - ele recupera configurações corrompidas, e abre de novo mesmo que tenha acabado de ser fechado;
-- em repouso, com seis widgets, usa menos de 1 % de um núcleo do processador. A memória ficou entre 6 e 16 MB.
+- em repouso, com seis widgets, usa menos de 1 % de um núcleo do processador. A memória ficou entre 6 e 16 MB. Em um PC com duas telas já foi vista perto de 30 MB.
 
 Em um PC com Windows 11 e duas telas com escalas diferentes também foram verificados, com versões anteriores:
 
