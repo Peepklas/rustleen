@@ -60,6 +60,8 @@ pub enum Num {
     Aumento,
     Paleta,
     Velocidad,
+    EsperaBarra,
+    EsperaDock,
 }
 
 /// Un ajuste con varias opciones. Se guarda y se compara por la clave de cada una.
@@ -143,7 +145,7 @@ const SIES: [DatoSi; 23] = [
     si(Si::AvisarVersion, "avisar_version", "Avisar cuando salga una versión nueva", true),
 ];
 
-const NUMS: [DatoNum; 14] = [
+const NUMS: [DatoNum; 16] = [
     num(Num::Letra, "tamano_letra", "Tamaño de la letra", 100.0, (80.0, 140.0, 5.0), " %"),
     num(Num::Esquinas, "esquinas", "Esquinas redondas", 100.0, (0.0, 200.0, 10.0), " %"),
     num(Num::TamanoBarra, "tamano_barra", "Tamaño", 100.0, (70.0, 150.0, 5.0), " %"),
@@ -158,6 +160,8 @@ const NUMS: [DatoNum; 14] = [
     num(Num::Aumento, "aumento", "Crecer al pasar el mouse", 0.0, (0.0, 100.0, 5.0), " %"),
     num(Num::Paleta, "paleta", "Colores", 0.0, (0.0, 20.0, 1.0), ""),
     num(Num::Velocidad, "velocidad", "Velocidad", 100.0, (20.0, 200.0, 10.0), " %"),
+    num(Num::EsperaBarra, "espera_barra", "Tiempo antes de esconderse", 1.0, (0.0, 10.0, 0.5), " s"),
+    num(Num::EsperaDock, "espera_dock", "Tiempo antes de esconderse", 1.0, (0.0, 10.0, 0.5), " s"),
 ];
 
 const OPS: [DatoOp; 10] = [

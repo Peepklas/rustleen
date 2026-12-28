@@ -348,6 +348,8 @@ impl App {
         }
 
         let (cede_barra, cede_dock) = if a_prueba { (false, false) } else { self.cede() };
+        let espera = |n| Duration::from_secs_f32(self.ajustes.num(n).max(0.0));
+        let (espera_barra, espera_dock) = (espera(Num::EsperaBarra), espera(Num::EsperaDock));
         // Con todo escondido no importa: se mira antes de mostrar algo.
         let importa = cede_barra || cede_dock || self.superficies().any(|s| s.a_la_vista);
         if importa && self.seelen_revisado.elapsed() >= CADA_SEELEN {
@@ -356,7 +358,7 @@ impl App {
         for i in 0..self.barras.len() {
             let retener = ocupado || self.panel.is_some();
             let s = &mut self.barras[i].s;
-            match if cede_barra { s.ceder() } else { s.vigilar(p, arrastrando, retener, a_prueba || !self.ajustes.si(Si::EsconderBarra)) } {
+            match if cede_barra { s.ceder() } else { s.vigilar(p, arrastrando, retener, a_prueba || !self.ajustes.si(Si::EsconderBarra), espera_barra) } {
                 Orden::Mostrar => self.mostrar_barra(i),
                 Orden::Esconder => {
                     self.barras[i].s.esconder();
@@ -370,7 +372,7 @@ impl App {
         }
         for i in 0..self.docks.len() {
             let s = &mut self.docks[i].s;
-            match if cede_dock { s.ceder() } else { s.vigilar(p, arrastrando, ocupado, a_prueba || !self.ajustes.si(Si::EsconderDock)) } {
+            match if cede_dock { s.ceder() } else { s.vigilar(p, arrastrando, ocupado, a_prueba || !self.ajustes.si(Si::EsconderDock), espera_dock) } {
                 // Sin sus íconos se vería a medio hacer: aparece apenas lleguen.
                 Orden::Mostrar if self.docks[i].incompleto && self.creadas.elapsed() < ESPERA_ICONOS => {}
                 Orden::Mostrar => self.mostrar_dock(i),

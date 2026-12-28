@@ -1171,6 +1171,7 @@ impl PanelAjustes {
             Fila::Num(Num::TransparenciaBarra),
             Fila::Num(Num::MargenBarra),
             Fila::Si(Si::EsconderBarra),
+            Fila::Num(Num::EsperaBarra),
         ]);
         ui.seccion(tr("Fecha y hora"));
         ui.tarjeta(&[Fila::Op(Op::Fecha), Fila::Si(Si::Hora12), Fila::Si(Si::Segundos)]);
@@ -1559,6 +1560,7 @@ fn pagina_dock(ui: &mut Ui, v: &Vista) {
         Fila::Op(Op::MarcaDock),
         Fila::Si(Si::NombresDock),
         Fila::Si(Si::EsconderDock),
+        Fila::Num(Num::EsperaDock),
     ]);
     ui.seccion(tr("Qué mostrar"));
     ui.tarjeta(&[Fila::Si(Si::VerInicio), Fila::Si(Si::VerEscritorio), Fila::Si(Si::VerPapelera), Fila::Si(Si::IconosDeWindows)]);

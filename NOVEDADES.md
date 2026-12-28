@@ -7,6 +7,7 @@
 - **Aviso de versión nueva.** Cuando sale una, aparece en los ajustes y en el menú de la barra, con un botón para ir a bajarla. La app pregunta a GitHub una vez al día, no instala nada sola y se puede apagar en Ajustes > General.
 - **Escritorios virtuales en la barra.** Un módulo nuevo muestra un punto por cada escritorio virtual de Windows y marca en cuál estás. Con un clic o con la rueda pasas al de al lado. Se agrega en Ajustes > Barra.
 - **Buscador de apps.** Con Alt + Espacio se abre un cuadro para escribir parte del nombre de una app y abrirla con Enter. También se puede poner como botón en la barra, y el atajo se cambia o se quita en Ajustes > General.
+- **Tiempo antes de esconderse.** Si la barra o el dock se esconden solos, ahora eliges cuántos segundos esperan, en Ajustes > Barra y Ajustes > Dock.
 
 ## 1.1.0
 

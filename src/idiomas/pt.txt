@@ -42,6 +42,7 @@ Espacio por dentro = Espaço interno
 Crecer al pasar el mouse = Aumentar ao passar o mouse
 Colores = Cores
 Velocidad = Velocidade
+Tiempo antes de esconderse = Tempo antes de esconder
 Modo = Modo
 Como Windows = Como o Windows
 Oscuro = Escuro
@@ -68,12 +69,12 @@ Marca de las abiertas = Marca dos apps abertos
 Puntos y raya = Pontos e traço
 Solo puntos = Só pontos
 Ninguna = Nenhuma
+Idioma = Idioma
+El de Windows [idioma] = O do Windows
 Buscador de apps = Busca de apps
 Alt + Espacio = Alt + Espaço
 Ctrl + Alt + Espacio = Ctrl + Alt + Espaço
 Sin atajo = Sem atalho
-Idioma = Idioma
-El de Windows [idioma] = O do Windows
 Explorador de archivos = Explorador de Arquivos
 
 # app.rs

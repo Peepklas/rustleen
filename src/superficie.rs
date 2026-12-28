@@ -16,7 +16,6 @@ use windows::core::{PCWSTR, Result, w};
 
 // Los mismos tiempos de Seelen UI, para que se sienta igual.
 const ANTES_DE_MOSTRAR: Duration = Duration::from_millis(100);
-const ANTES_DE_ESCONDER: Duration = Duration::from_millis(800);
 /// Lo que dura el movimiento, en segundos.
 const MOVIMIENTO: f32 = 0.16;
 
@@ -157,8 +156,8 @@ impl Superficie {
     // ---- Aparecer y esconderse ----
 
     /// Decide según dónde está el mouse. `siempre`: no se esconde, salvo a pantalla completa.
-    /// `retener`: hay un menú o un panel abierto que depende de ella.
-    pub fn vigilar(&mut self, p: POINT, arrastrando: impl Fn() -> bool, retener: bool, siempre: bool) -> Orden {
+    /// `retener`: hay un menú o un panel abierto que depende de ella. `espera`: cuánto aguanta a la vista sin el mouse.
+    pub fn vigilar(&mut self, p: POINT, arrastrando: impl Fn() -> bool, retener: bool, siempre: bool, espera: Duration) -> Orden {
         self.fija = siempre;
         let toca = self.toca_borde(p) && !arrastrando();
         // Saber si hay algo a pantalla completa cuesta un poco: se mira seguido solo si importa ahora.
@@ -185,7 +184,7 @@ impl Superficie {
         }
         if siempre || retener || toca || self.encima(p) {
             self.afuera = None;
-        } else if self.afuera.get_or_insert_with(Instant::now).elapsed() >= ANTES_DE_ESCONDER {
+        } else if self.afuera.get_or_insert_with(Instant::now).elapsed() >= espera {
             self.afuera = None;
             return Orden::Esconder;
         }

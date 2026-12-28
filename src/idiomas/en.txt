@@ -42,6 +42,7 @@ Espacio por dentro = Padding
 Crecer al pasar el mouse = Magnify on hover
 Colores = Colors
 Velocidad = Speed
+Tiempo antes de esconderse = Time before hiding
 Modo = Mode
 Como Windows = Same as Windows
 Oscuro = Dark
@@ -68,12 +69,12 @@ Marca de las abiertas = Open app indicator
 Puntos y raya = Dots and dash
 Solo puntos = Dots only
 Ninguna = None
+Idioma = Language
+El de Windows [idioma] = Same as Windows
 Buscador de apps = App search
 Alt + Espacio = Alt + Space
 Ctrl + Alt + Espacio = Ctrl + Alt + Space
 Sin atajo = No shortcut
-Idioma = Language
-El de Windows [idioma] = Same as Windows
 Explorador de archivos = File Explorer
 
 # app.rs
