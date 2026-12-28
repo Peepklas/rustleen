@@ -6,6 +6,7 @@
 use crate::ajustes::{self, Ajustes, Muestra, Num, Op, Si};
 use crate::apps::{self, Clic};
 use crate::audio::{self, Audio};
+use crate::aviso_volumen::AvisoVolumen;
 use crate::ayudante::{self, Icono};
 use crate::barra::{self, Accion as Toca, Barra, Estado, Zona};
 use crate::bateria;
@@ -119,6 +120,9 @@ pub struct App {
     /// Lo que se está escribiendo en una nota del escritorio.
     escribir: Option<Escribir>,
     buscador: Option<Buscador>,
+    aviso_volumen: Option<AvisoVolumen>,
+    /// Cómo estaba puesto el aviso de volumen la última vez que se miró.
+    volumen_visto: Option<(bool, &'static str, &'static str, f32)>,
     /// Las apps instaladas, tal como se leyeron la última vez.
     instaladas: Arc<Vec<Entrada>>,
     historial: Historial,
@@ -183,6 +187,8 @@ impl App {
             panel_ajustes: None,
             escribir: None,
             buscador: None,
+            aviso_volumen: None,
+            volumen_visto: None,
             instaladas: Arc::default(),
             color_del_fondo: None,
             agarre: None,
@@ -212,7 +218,7 @@ impl App {
 
     pub fn cerrar(mut self) {
         crate::barra_windows::devolver();
-        crate::tecla_windows::poner(false);
+        crate::tecla_windows::poner(false, false);
         self.cerrar_panel();
         self.cerrar_ajustes();
         self.dejar_de_escribir(true);
@@ -782,10 +788,70 @@ impl App {
     pub fn actualizar_volumen(&mut self) {
         let nuevo = self.leer_volumen();
         if nuevo != self.estado.datos.volumen {
+            // Al partir no hay un valor anterior: eso no es un cambio que alguien hizo.
+            let cambio = self.estado.datos.volumen.is_some();
             self.estado.datos.volumen = nuevo;
             self.pintar_barras();
             self.vuelta_widgets();
+            if cambio {
+                self.avisar_volumen();
+            }
         }
+    }
+
+    /// Muestra el aviso propio de volumen por un rato, en la pantalla donde está el mouse.
+    fn avisar_volumen(&mut self) {
+        let Some(v) = self.estado.datos.volumen else { return };
+        if !self.ajustes.si(Si::VolumenPropio) {
+            return;
+        }
+        let tema = self.estado.tema;
+        if self.aviso_volumen.is_none() {
+            let m = mouse().map_or_else(|| monitores().first().copied(), |p| Some(unsafe { MonitorFromPoint(p, MONITOR_DEFAULTTONEAREST) }));
+            let Some((zona, u)) = m.and_then(pantalla) else { return };
+            let libre = self.entre_las_barras(zona, zona);
+            let u = u * self.ajustes.num(Num::TamanoVolumen) / 100.0;
+            let lugar = (self.ajustes.opcion(Op::AlturaVolumen), self.ajustes.opcion(Op::LadoVolumen));
+            self.aviso_volumen = AvisoVolumen::abrir(self.instancia, CLASE_VOLUMEN, libre, u, lugar, &tema).ok();
+        }
+        if let Some(a) = &mut self.aviso_volumen {
+            a.pintar(v, &tema, &self.textos);
+            // Cada cambio le da otro rato a la vista.
+            temporizador(T_VOLUMEN, (self.ajustes.num(Num::RatoVolumen) * 1000.0) as u32);
+        }
+    }
+
+    /// La app atiende las teclas de volumen, para que no salga el aviso de Windows. Sube y baja de a dos, como él.
+    pub fn tecla_de_volumen(&mut self, cual: usize) {
+        let Some(audio) = &self.audio else { return };
+        match cual {
+            0 => audio.alternar_silencio(),
+            1 => audio.mover(-2.0),
+            _ => audio.mover(2.0),
+        }
+        self.actualizar_volumen();
+        // Aunque ya estuviera al tope: la tecla se apretó, y algo tiene que responder.
+        self.avisar_volumen();
+    }
+
+    /// Si se cambió cómo se ve el aviso, lo muestra para ver cómo queda.
+    pub fn probar_aviso_volumen(&mut self) {
+        let a = &self.ajustes;
+        let nueva = (a.si(Si::VolumenPropio), a.opcion(Op::AlturaVolumen), a.opcion(Op::LadoVolumen), a.num(Num::TamanoVolumen));
+        if self.volumen_visto.replace(nueva).is_some_and(|antes| antes != nueva) {
+            self.cerrar_aviso_volumen();
+            self.avisar_volumen();
+        }
+    }
+
+    pub fn cerrar_aviso_volumen(&mut self) {
+        if let Some(a) = self.aviso_volumen.take() {
+            a.cerrar();
+        }
+    }
+
+    pub fn copiar_aviso_volumen(&mut self) -> bool {
+        self.aviso_volumen.as_ref().map(AvisoVolumen::copiar).is_some()
     }
 
     pub fn cambiar_parlante(&mut self) {
@@ -1150,8 +1216,10 @@ impl App {
     /// Esconde la barra de tareas de Windows o la deja como estaba, según el ajuste.
     pub fn barra_de_windows(&self) {
         crate::barra_windows::poner(self.ajustes.si(Si::EsconderBarraDeWindows));
-        // La tecla Windows solo se mira si abre el menú propio.
-        crate::tecla_windows::poner(self.ajustes.si(Si::InicioPropio) && self.ajustes.si(Si::TeclaWindows));
+        // La tecla Windows solo se mira si abre el menú propio, y las de volumen si se usa el aviso propio.
+        // Sin un parlante que manejar, se le dejan a Windows.
+        let a = &self.ajustes;
+        crate::tecla_windows::poner(a.si(Si::InicioPropio) && a.si(Si::TeclaWindows), a.si(Si::VolumenPropio) && self.audio.is_some());
     }
 
     /// El botón de inicio: el menú propio, o el de Windows si así se eligió.
@@ -1818,6 +1886,7 @@ impl App {
         }
         self.poner_atajo();
         self.barra_de_windows();
+        self.probar_aviso_volumen();
         self.textos.poner(&self.ajustes.letra, self.ajustes.num(Num::Letra) / 100.0);
         self.estado.datos.hora12 = self.ajustes.si(Si::Hora12);
         self.estado.datos.icono_reproductor = self.ajustes.si(Si::IconoReproductor);

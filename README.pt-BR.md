@@ -61,6 +61,8 @@ Não tem contas, publicidade nem estatísticas de uso. Só se conecta à interne
 - **Logos:** cada página que estiver nos seus atalhos, ou aberta como app no dock, recebe um pedido do logo dela uma vez por mês.
 - **Versão nova:** uma vez por dia ele pergunta ao GitHub qual é a última. Não envia nada seu nem instala nada, e pode ser desativado em Configurações > Geral.
 
+A tecla Windows abre o menu do app e as de volume mostram o aviso dele. Para isso ele observa o teclado, mas de cada tecla só vê se é uma dessas: não guarda nem envia o que você digita. Dá para desativar em Configurações > Geral.
+
 Suas configurações, notas e tarefas ficam no seu computador, em `%APPDATA%\RUSTLEEN`. São arquivos de texto sem criptografia, então não guarde senhas ali.
 
 Em [SECURITY.pt-BR.md](SECURITY.pt-BR.md) você vê como o app se protege e como avisar em particular se encontrar uma falha de segurança.

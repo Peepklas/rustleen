@@ -13,6 +13,7 @@ mod app;
 mod apps;
 mod archivos;
 mod audio;
+mod aviso_volumen;
 mod ayudante;
 mod barra;
 mod barra_windows;
@@ -126,6 +127,8 @@ pub const WM_CERRAR_BUSCADOR: u32 = WM_APP + 19;
 pub const WM_INSTALADAS: u32 = WM_APP + 20;
 /// Abrir el buscador, o cerrarlo si está abierto.
 pub const WM_BUSCADOR: u32 = WM_APP + 21;
+/// Se apretó una tecla de volumen: 0 silencio, 1 bajar, 2 subir.
+pub const WM_TECLA_VOLUMEN: u32 = WM_APP + 22;
 /// Un cambio en Windows, y cuál.
 const WM_CAMBIO: u32 = WM_APP + 17;
 const CAMBIO_DE_TEMA: usize = 0;
@@ -147,6 +150,8 @@ const T_DEMO: usize = 8;
 pub const T_WIDGETS: usize = 9;
 const T_CERRAR: usize = 10;
 pub const T_ESCRITORIO: usize = 11;
+/// Pasó el rato en que el aviso de volumen queda a la vista.
+pub const T_VOLUMEN: usize = 12;
 
 pub const CLASE_CONTROL: PCWSTR = w!("RustleenControl");
 pub const CLASE_BARRA: PCWSTR = w!("RustleenBarra");
@@ -156,6 +161,7 @@ pub const CLASE_AJUSTES: PCWSTR = w!("RustleenAjustes");
 pub const CLASE_WIDGET: PCWSTR = w!("RustleenWidget");
 pub const CLASE_ESCRIBIR: PCWSTR = w!("RustleenEscribir");
 pub const CLASE_BUSCADOR: PCWSTR = w!("RustleenBuscador");
+pub const CLASE_VOLUMEN: PCWSTR = w!("RustleenVolumen");
 
 /// Ventana invisible que recibe los avisos de Windows.
 static CONTROL: AtomicIsize = AtomicIsize::new(0);
@@ -223,12 +229,14 @@ fn correr() -> Result<()> {
         registrar(instancia, CLASE_WIDGET, proc_widget)?;
         registrar(instancia, CLASE_ESCRIBIR, proc_escribir)?;
         registrar(instancia, CLASE_BUSCADOR, proc_buscador)?;
+        registrar(instancia, CLASE_VOLUMEN, proc_volumen)?;
 
         let control = CreateWindowExW(WS_EX_TOOLWINDOW, CLASE_CONTROL, w!("RUSTLEEN"), WS_POPUP, 0, 0, 0, 0, None, None, Some(instancia), None)?;
         CONTROL.store(control.0 as isize, Ordering::Relaxed);
         APP.set(Some(App::nueva(instancia, Some(al_cambiar_ventana))?));
         con_app(|a| a.poner_atajo());
         con_app(|a| a.barra_de_windows());
+        con_app(App::probar_aviso_volumen);
 
         let aviso = HANDLE(control.0);
         let _ = RegisterPowerSettingNotification(aviso, &GUID_BATTERY_PERCENTAGE_REMAINING, DEVICE_NOTIFY_WINDOW_HANDLE);
@@ -367,6 +375,7 @@ unsafe extern "system" fn proc_control(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                             }
                             T_UBICAR => con_app(App::ubicar),
                             T_ESCRITORIO => con_app(App::vigilar_escritorio),
+                            T_VOLUMEN => con_app(App::cerrar_aviso_volumen),
                             T_MONITORES => con_app(|a| {
                                 let _ = a.crear_superficies();
                             }),
@@ -381,6 +390,9 @@ unsafe extern "system" fn proc_control(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             }
             WM_VOLUMEN => {
                 con_app(App::actualizar_volumen);
+            }
+            WM_TECLA_VOLUMEN => {
+                con_app(|a| a.tecla_de_volumen(wp.0));
             }
             WM_EQUIPO => {
                 con_app(App::cambiar_parlante);
@@ -679,6 +691,17 @@ unsafe extern "system" fn proc_escribir(v: HWND, msg: u32, wp: WPARAM, lp: LPARA
             _ => return DefWindowProcW(v, msg, wp, lp),
         }
         LRESULT(0)
+    }
+}
+
+/// El aviso de volumen: solo se dibuja.
+unsafe extern "system" fn proc_volumen(v: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    unsafe {
+        match msg {
+            WM_PAINT if con_app(App::copiar_aviso_volumen) == Some(true) => LRESULT(0),
+            WM_ERASEBKGND => LRESULT(1),
+            _ => DefWindowProcW(v, msg, wp, lp),
+        }
     }
 }
 

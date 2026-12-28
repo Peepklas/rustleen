@@ -44,6 +44,7 @@ pub enum Si {
     EsconderBarraDeWindows,
     InicioPropio,
     TeclaWindows,
+    VolumenPropio,
 }
 
 /// Un ajuste con cifra.
@@ -65,6 +66,8 @@ pub enum Num {
     Velocidad,
     EsperaBarra,
     EsperaDock,
+    TamanoVolumen,
+    RatoVolumen,
 }
 
 /// Un ajuste con varias opciones. Se guarda y se compara por la clave de cada una.
@@ -80,6 +83,8 @@ pub enum Op {
     MarcaDock,
     Idioma,
     AtajoBuscador,
+    AlturaVolumen,
+    LadoVolumen,
 }
 
 pub struct DatoSi {
@@ -122,7 +127,7 @@ const fn op(cual: Op, clave: &'static str, texto: &'static str, opciones: &'stat
 }
 
 // En el mismo orden que `Si`, `Num` y `Op`.
-const SIES: [DatoSi; 26] = [
+const SIES: [DatoSi; 27] = [
     si(Si::Borde, "borde", "Borde fino", true),
     si(Si::VerBarra, "ver_barra", "Mostrar la barra", true),
     si(Si::EsconderBarra, "esconder_barra", "Esconder cuando no la uso", false),
@@ -149,9 +154,10 @@ const SIES: [DatoSi; 26] = [
     si(Si::EsconderBarraDeWindows, "esconder_barra_de_windows", "Esconder la barra de tareas de Windows", false),
     si(Si::InicioPropio, "inicio_propio", "Menú Inicio de RUSTLEEN", true),
     si(Si::TeclaWindows, "tecla_windows", "Abrirlo con la tecla Windows", true),
+    si(Si::VolumenPropio, "volumen_propio", "Aviso de volumen de RUSTLEEN", true),
 ];
 
-const NUMS: [DatoNum; 16] = [
+const NUMS: [DatoNum; 18] = [
     num(Num::Letra, "tamano_letra", "Tamaño de la letra", 100.0, (80.0, 140.0, 5.0), " %"),
     num(Num::Esquinas, "esquinas", "Esquinas redondas", 100.0, (0.0, 200.0, 10.0), " %"),
     num(Num::TamanoBarra, "tamano_barra", "Tamaño", 100.0, (70.0, 150.0, 5.0), " %"),
@@ -168,9 +174,11 @@ const NUMS: [DatoNum; 16] = [
     num(Num::Velocidad, "velocidad", "Velocidad", 100.0, (20.0, 200.0, 10.0), " %"),
     num(Num::EsperaBarra, "espera_barra", "Tiempo antes de esconderse", 1.0, (0.0, 10.0, 0.5), " s"),
     num(Num::EsperaDock, "espera_dock", "Tiempo antes de esconderse", 1.0, (0.0, 10.0, 0.5), " s"),
+    num(Num::TamanoVolumen, "tamano_volumen", "Tamaño", 100.0, (70.0, 160.0, 5.0), " %"),
+    num(Num::RatoVolumen, "rato_volumen", "Tiempo a la vista", 1.5, (0.5, 5.0, 0.5), " s"),
 ];
 
-const OPS: [DatoOp; 10] = [
+const OPS: [DatoOp; 12] = [
     op(Op::Modo, "modo", "Modo", &[("windows", "Como Windows"), ("oscuro", "Oscuro"), ("claro", "Claro")]),
     op(Op::Acento, "acento", "Color principal", &[("fondo", "Del fondo"), ("windows", "De Windows"), ("propio", "Elegirlo")]),
     op(Op::Pantallas, "pantallas", "Mostrar la barra y el dock en", &[("todas", "Todas las pantallas"), ("principal", "Solo la principal")]),
@@ -182,6 +190,8 @@ const OPS: [DatoOp; 10] = [
     // Cada idioma lleva su nombre como se escribe en él: así lo encuentra quien no entiende el que está puesto.
     op(Op::Idioma, "idioma", "Idioma", &[("windows", "El de Windows [idioma]"), ("es", "Español"), ("en", "English"), ("pt", "Português")]),
     op(Op::AtajoBuscador, "atajo_buscador", "Buscador de apps", &[("alt", "Alt + Espacio"), ("ctrl_alt", "Ctrl + Alt + Espacio"), ("nada", "Sin atajo")]),
+    op(Op::AlturaVolumen, "altura_volumen", "Altura", &[("abajo", "Abajo"), ("medio", "Al medio"), ("arriba", "Arriba")]),
+    op(Op::LadoVolumen, "lado_volumen", "Lado", &[("centro", "Centro"), ("izquierda", "Izquierda"), ("derecha", "Derecha")]),
 ];
 
 impl DatoSi {

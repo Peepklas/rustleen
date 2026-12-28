@@ -1473,6 +1473,14 @@ impl PanelAjustes {
             ciudad(ui.a),
         ]);
         nota_del_clima(ui);
+        ui.seccion(tr("Volumen"));
+        ui.tarjeta(&[
+            Fila::Si(Si::VolumenPropio),
+            Fila::Op(Op::AlturaVolumen),
+            Fila::Op(Op::LadoVolumen),
+            Fila::Num(Num::TamanoVolumen),
+            Fila::Num(Num::RatoVolumen),
+        ]);
         ui.seccion(tr("Tu configuración"));
         ui.tarjeta(&[
             Fila::Botones(vec![

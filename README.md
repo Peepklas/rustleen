@@ -61,6 +61,8 @@ It has no accounts, ads, or usage statistics. It connects to the internet only f
 - **Logos:** each page you have in your shortcuts, or open as an app in the dock, gets one request for its logo once a month.
 - **New version:** once a day it asks GitHub which one is the latest. It sends nothing of yours and installs nothing, and you can turn it off in Settings > General.
 
+The Windows key opens the app's menu, and the volume keys show its indicator. To do that it watches the keyboard, but for each key it only checks whether it is one of those: it doesn't store or send what you type. You can turn it off in Settings > General.
+
 Your settings, notes, and tasks stay on your PC, in `%APPDATA%\RUSTLEEN`. They're unencrypted text files, so don't keep passwords there.
 
 [SECURITY.md](SECURITY.md) explains how the app is protected and how to report a security flaw privately if you find one.
